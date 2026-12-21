@@ -1,3 +1,10 @@
+```text
+┌─ lipe@termux: ~/pocketdev-kit ─────────────────────────────┐
+│  >_ PocketDev Kit                                           │
+│  seu PC de programar é o celular                            │
+└─────────────────────────────────────────────────────────────┘
+```
+
 # PocketDev Kit — seu PC de programar é o celular
 
 Muito dev não tem PC, mas tem um celular Android. O PocketDev Kit transforma
@@ -16,7 +23,7 @@ esse celular num ambiente de desenvolvimento de verdade, com um comando:
 | **Gitea local** (opcional) | seu próprio servidor Git no celular, só em 127.0.0.1 |
 | git, ripgrep, fzf, fd, bat, eza | o kit de ferramentas moderno |
 
-## Instalação
+## ~/instalacao
 
 Pré-requisito: Termux instalado pelo **F-Droid ou GitHub** (a versão da
 Play Store é antiga).
@@ -56,7 +63,7 @@ Sem `--yes`, o instalador só mostra o plano e não muda nada (dry-run).
 Configs existentes são salvas em `~/.pocketdev-backup-<data>` antes de
 qualquer alteração. Pra voltar atrás, copie os arquivos de lá de volta.
 
-## Atualizar
+## ~/atualizar
 
 Já clonou? Não precisa clonar de novo — dentro da pasta do kit:
 
@@ -70,7 +77,7 @@ O `git pull` baixa só o que mudou. Rodar o `install.sh` de novo aplica as
 novidades (com backup das configs atuais, como sempre) e você escolhe o
 perfil no menu outra vez — pode manter o mesmo ou trocar.
 
-## Uso no dia a dia
+## ~/uso-no-dia-a-dia
 
 ```sh
 dev ~/meu-projeto     # abre a sessão: agent | editor | files | dev | git
@@ -83,7 +90,7 @@ proj                  # pula pra uma pasta de projeto com busca fuzzy
 
 Atalhos completos em `CHEATSHEET.md`.
 
-## Notas honestas
+## ~/notas-honestas
 
 - A primeira abertura do Neovim baixa os plugins (precisa de internet, uma vez).
   Sem internet ele abre mesmo assim, só sem plugins:
@@ -96,7 +103,7 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
-## Novidades da v0.3
+## ~/novidades-v0.3
 
 Configs revisadas a partir de um setup real de Termux: Neovim modular
 (init + config/lazy + plugins), tmux em `usr/etc` com truecolor e
@@ -105,6 +112,12 @@ htop ordenado por CPU, teclas extras de programação no
 `termux.properties`, atalhos de Git/Python/Node no fish e Gitea local
 opcional. Nada de dado pessoal: sessão, usuário e segredos são seus.
 
-## Licença
+```text
+lipe@termux ~ doctor
+PocketDev score: 92/100
+Verdict: ready to code from your phone.
+```
+
+## ~/licenca
 
 MIT — usa, modifica e compartilha. Veja `LICENSE`.
