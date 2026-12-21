@@ -1,0 +1,217 @@
+#!/bin/sh
+# PocketDev Kit installer v0.3.0 — dev environment for Android/Termux.
+# Safe by default: without --yes it only prints the plan (dry-run).
+# Existing configs are backed up before anything is overwritten.
+#
+# Usage:
+#   sh install.sh                              # dry-run, essential profile
+#   sh install.sh --yes                        # install essential
+#   sh install.sh --yes --profile full         # + node, python, gh, lazygit...
+#   sh install.sh --yes --profile ai           # full + OpenCode (Hope2333 build)
+#   sh install.sh --yes --set-fish-shell       # also make fish the login shell
+#   sh install.sh --yes --configs-only         # only copy configs (no pkg)
+#   sh install.sh --yes --profile full --with-gitea  # + local Gitea (127.0.0.1:3000)
+
+set -u
+VERSION="0.3.0"
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PROFILE="essential"
+YES=0
+CONFIGS_ONLY=0
+SET_FISH=0
+WITH_OPENCODE=0
+WITH_GITEA=0
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --yes) YES=1 ;;
+    --dry-run) YES=0 ;;
+    --configs-only) CONFIGS_ONLY=1 ;;
+    --set-fish-shell) SET_FISH=1 ;;
+    --with-opencode) WITH_OPENCODE=1 ;;
+    --with-gitea) WITH_GITEA=1 ;;
+    --profile)
+      shift
+      PROFILE="${1:-essential}"
+      ;;
+    --profile=*) PROFILE="${1#--profile=}" ;;
+    -h|--help)
+      sed -n '2,14p' "$0"
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      echo "Try: sh install.sh --help" >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
+
+case "$PROFILE" in
+  essential|full|ai) ;;
+  *)
+    echo "Invalid profile: $PROFILE (use essential, full or ai)" >&2
+    exit 2
+    ;;
+esac
+[ "$PROFILE" = "ai" ] && WITH_OPENCODE=1
+
+ESSENTIAL_PKGS="fish tmux neovim ranger fastfetch htop git ripgrep fzf fd bat eza curl unzip zip jq tree"
+FULL_PKGS="nodejs-lts python openssh gh lazygit zoxide ncdu rsync wget"
+PKGS="$ESSENTIAL_PKGS"
+if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then
+  PKGS="$PKGS $FULL_PKGS"
+fi
+
+echo "PocketDev Kit v$VERSION — profile: $PROFILE"
+echo ""
+echo "Packages: $PKGS"
+[ "$WITH_OPENCODE" = "1" ] && echo "Plus: OpenCode via Hope2333/opencode-termux installer"
+echo "Configs: fish, tmux (usr/etc), neovim, ranger, fastfetch, htop, termux.properties (with backup)"
+[ "$WITH_GITEA" = "1" ] && echo "Plus: Gitea local-only (127.0.0.1:3000, registration off)"
+echo ""
+
+if [ "$YES" != "1" ]; then
+  echo "Dry-run only. Nothing was installed or changed."
+  echo "To install: sh install.sh --yes --profile $PROFILE"
+  exit 0
+fi
+
+# --- packages ---------------------------------------------------------------
+FAILED=""
+if [ "$CONFIGS_ONLY" != "1" ]; then
+  if ! command -v pkg >/dev/null 2>&1; then
+    echo "pkg not found — this installer targets Termux on Android." >&2
+    echo "Use --configs-only to copy just the config files." >&2
+    exit 1
+  fi
+  echo "Updating package lists..."
+  pkg update -y || echo "Warning: pkg update failed, continuing anyway."
+  [ "$WITH_GITEA" = "1" ] && PKGS="$PKGS gitea"
+  for p in $PKGS; do
+    echo "Installing $p..."
+    if ! pkg install -y "$p"; then
+      FAILED="$FAILED $p"
+      echo "  skipped (failed): $p"
+    fi
+  done
+fi
+
+# --- OpenCode (explicit opt-in only) ---------------------------------------
+if [ "$WITH_OPENCODE" = "1" ] && [ "$CONFIGS_ONLY" != "1" ]; then
+  if command -v opencode >/dev/null 2>&1 || command -v opencode1 >/dev/null 2>&1; then
+    echo "OpenCode already present, skipping."
+  else
+    echo ""
+    echo "Installing OpenCode from Hope2333/opencode-termux:"
+    echo "  https://github.com/Hope2333/opencode-termux"
+    echo "This runs their official install script."
+    if curl -fsSL https://hope2333.github.io/repo/install.sh | sh -s -- --install opencode; then
+      echo "OpenCode installed."
+    else
+      FAILED="$FAILED opencode"
+      echo "OpenCode install failed — see the repo above for manual options."
+    fi
+  fi
+fi
+
+# --- configs with backup ----------------------------------------------------
+STAMP=$(date +%Y%m%d-%H%M%S)
+BACKUP_DIR="$HOME/.pocketdev-backup-$STAMP"
+BACKED_UP=0
+
+install_config() {
+  src="$1"; dst="$2"
+  mkdir -p "$(dirname "$dst")"
+  if [ -e "$dst" ]; then
+    mkdir -p "$BACKUP_DIR"
+    rel="${dst#$HOME/}"
+    [ "$rel" = "$dst" ] && rel=$(printf '%s' "$dst" | sed 's|^/||; s|/|_|g')
+    mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+    cp "$dst" "$BACKUP_DIR/$rel"
+    BACKED_UP=1
+  fi
+  cp "$src" "$dst"
+  echo "config: $dst"
+}
+
+TMUX_DST="${PREFIX:-$HOME/../usr}/etc/tmux.conf"
+install_config "$SCRIPT_DIR/configs/fish/config.fish"      "$HOME/.config/fish/config.fish"
+install_config "$SCRIPT_DIR/configs/fish/conf.d/dev.fish"  "$HOME/.config/fish/conf.d/dev.fish"
+install_config "$SCRIPT_DIR/configs/tmux/tmux.conf"        "$TMUX_DST"
+install_config "$SCRIPT_DIR/configs/nvim/init.lua"         "$HOME/.config/nvim/init.lua"
+install_config "$SCRIPT_DIR/configs/nvim/lua/config/lazy.lua"   "$HOME/.config/nvim/lua/config/lazy.lua"
+install_config "$SCRIPT_DIR/configs/nvim/lua/plugins/init.lua"  "$HOME/.config/nvim/lua/plugins/init.lua"
+install_config "$SCRIPT_DIR/configs/nvim/lua/plugins/termux.lua" "$HOME/.config/nvim/lua/plugins/termux.lua"
+install_config "$SCRIPT_DIR/configs/nvim/lua/plugins/ui.lua"    "$HOME/.config/nvim/lua/plugins/ui.lua"
+install_config "$SCRIPT_DIR/configs/ranger/rc.conf"        "$HOME/.config/ranger/rc.conf"
+install_config "$SCRIPT_DIR/configs/ranger/rifle.conf"     "$HOME/.config/ranger/rifle.conf"
+install_config "$SCRIPT_DIR/configs/ranger/scope.sh"       "$HOME/.config/ranger/scope.sh"
+install_config "$SCRIPT_DIR/configs/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
+install_config "$SCRIPT_DIR/configs/htop/htoprc"           "$HOME/.config/htop/htoprc"
+install_config "$SCRIPT_DIR/configs/termux/termux.properties" "$HOME/.termux/termux.properties"
+install_config "$SCRIPT_DIR/configs/npmrc"                 "$HOME/.npmrc"
+if [ "$WITH_OPENCODE" = "1" ]; then
+  install_config "$SCRIPT_DIR/configs/opencode/cli.json"   "$HOME/.config/opencode/cli.json"
+  install_config "$SCRIPT_DIR/configs/opencode/plugins/sidebar-extras/tui.tsx" "$HOME/.config/opencode/plugins/sidebar-extras/tui.tsx"
+  for k in "$HOME"/.config/opencode/*.key; do
+    [ -e "$k" ] && chmod 600 "$k"
+  done
+fi
+chmod +x "$HOME/.config/ranger/scope.sh"
+echo "Run termux-reload-settings to apply termux.properties (extra keys)."
+
+# PocketDev scripts in ~/bin
+mkdir -p "$HOME/bin"
+cp "$SCRIPT_DIR/doctor.sh"  "$HOME/bin/pocketdev-doctor"
+cp "$SCRIPT_DIR/session.sh" "$HOME/bin/pocketdev-session"
+chmod +x "$HOME/bin/pocketdev-doctor" "$HOME/bin/pocketdev-session"
+echo "scripts: ~/bin/pocketdev-doctor, ~/bin/pocketdev-session"
+
+if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then
+  if command -v git >/dev/null 2>&1; then
+    # Behavior only: existing name/e-mail are preserved.
+    git config --global init.defaultBranch main
+    git config --global pull.rebase true
+    git config --global fetch.prune true
+    git config --global push.autoSetupRemote true
+    git config --global core.editor nvim
+    git config --global alias.st 'status -sb'
+    git config --global alias.lg 'log --oneline --graph --decorate -15'
+  fi
+fi
+
+if [ "$WITH_GITEA" = "1" ]; then
+  install_config "$SCRIPT_DIR/configs/gitea/app.ini.template" "$HOME/.config/gitea/app.ini.template"
+  for f in gitea-setup gitea-start gitea-stop gitea-backup; do
+    cp "$SCRIPT_DIR/scripts/$f" "$HOME/bin/$f"
+  done
+  chmod +x "$HOME"/bin/gitea-*
+  if command -v gitea >/dev/null 2>&1; then
+    "$HOME/bin/gitea-setup" || echo "Warning: gitea-setup failed; run ~/bin/gitea-setup manually."
+  else
+    echo "Gitea scripts installed; run ~/bin/gitea-setup after: pkg install gitea"
+  fi
+fi
+
+if [ "$SET_FISH" = "1" ]; then
+  if command -v chsh >/dev/null 2>&1 && command -v fish >/dev/null 2>&1; then
+    chsh -s fish && echo "Login shell set to fish (open a new Termux session)."
+  else
+    echo "Could not set fish as login shell (chsh or fish missing)."
+  fi
+fi
+
+echo ""
+[ "$BACKED_UP" = "1" ] && echo "Old configs backed up to: $BACKUP_DIR"
+if [ -n "$FAILED" ]; then
+  echo "Some packages failed:$FAILED"
+  echo "The kit still works without them; retry later with: pkg install$FAILED"
+fi
+echo ""
+echo "Done. Next steps:"
+echo "  1. Open a new Termux session (fastfetch should greet you if fish is your shell)"
+echo "  2. Run: ~/bin/pocketdev-doctor"
+echo "  3. Start coding: ~/bin/pocketdev-session \"\$HOME\""
+echo "  4. First Neovim launch downloads plugins (needs internet, one time)"

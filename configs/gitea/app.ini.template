@@ -1,0 +1,52 @@
+; Gitea no Termux — gerado por ~/bin/gitea-setup a partir deste template.
+; Padrão seguro: só escuta em 127.0.0.1 (o próprio celular).
+; Pra acessar de outro aparelho na rede local, troque HTTP_ADDR pra
+; 0.0.0.0 e ROOT_URL pro IP do celular — e saiba que é HTTP sem TLS.
+
+APP_NAME = PocketDev Gitea
+RUN_USER = __USER__
+WORK_PATH = __HOME__/gitea
+RUN_MODE = prod
+
+[repository]
+ROOT = __HOME__/gitea/repos
+DEFAULT_BRANCH = main
+
+[server]
+HTTP_ADDR = 127.0.0.1
+HTTP_PORT = 3000
+ROOT_URL = http://127.0.0.1:3000/
+DISABLE_SSH = true
+START_SSH_SERVER = false
+LFS_START_SERVER = true
+OFFLINE_MODE = false
+
+[database]
+DB_TYPE = sqlite3
+PATH = __HOME__/gitea/data/gitea.db
+
+[service]
+DISABLE_REGISTRATION = true
+REQUIRE_SIGNIN_VIEW = true
+ENABLE_NOTIFY_MAIL = false
+
+[security]
+INSTALL_LOCK = true
+SECRET_KEY = __SECRET_KEY__
+INTERNAL_TOKEN = __INTERNAL_TOKEN__
+PASSWORD_HASH_ALGO = pbkdf2
+
+[session]
+PROVIDER = file
+COOKIE_SECURE = false
+
+[log]
+MODE = file
+LEVEL = Info
+ROOT_PATH = __HOME__/gitea/log
+
+[indexer]
+REPO_INDEXER_ENABLED = false
+
+[ui]
+DEFAULT_THEME = arc-green

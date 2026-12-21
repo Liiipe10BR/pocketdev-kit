@@ -1,0 +1,48 @@
+#!/bin/sh
+# Prepara o Gitea local: pastas, app.ini com segredos gerados na hora.
+# Não sobrescreve um app.ini existente sem backup.
+set -eu
+
+CONFIG_DIR="$HOME/.config/gitea"
+CONFIG="$CONFIG_DIR/app.ini"
+TEMPLATE="$CONFIG_DIR/app.ini.template"
+DATA_DIR="$HOME/gitea"
+
+if ! command -v gitea >/dev/null 2>&1; then
+  echo "gitea não encontrado. Instale com: pkg install gitea" >&2
+  exit 1
+fi
+if [ ! -f "$TEMPLATE" ]; then
+  echo "Template não encontrado: $TEMPLATE" >&2
+  exit 1
+fi
+
+mkdir -p "$DATA_DIR/data" "$DATA_DIR/repos" "$DATA_DIR/log" "$CONFIG_DIR"
+
+if [ -f "$CONFIG" ]; then
+  echo "app.ini já existe, mantendo: $CONFIG"
+  echo "Pra gerar outro, mova esse arquivo e rode de novo."
+  exit 0
+fi
+
+SECRET_KEY=$(gitea generate secret SECRET_KEY)
+INTERNAL_TOKEN=$(gitea generate secret INTERNAL_TOKEN)
+USER_NAME=$(whoami)
+
+sed -e "s|__HOME__|$HOME|g" \
+    -e "s|__USER__|$USER_NAME|g" \
+    -e "s|__SECRET_KEY__|$SECRET_KEY|g" \
+    -e "s|__INTERNAL_TOKEN__|$INTERNAL_TOKEN|g" \
+    "$TEMPLATE" > "$CONFIG"
+chmod 600 "$CONFIG"
+
+echo "Gitea configurado: $CONFIG"
+echo "Dados em: $DATA_DIR"
+echo ""
+echo "Próximos passos:"
+echo "  1. Crie seu usuário admin (registro público está desligado):"
+echo "     gitea admin user create --admin --username SEU-USUARIO \\"
+echo "       --email SEU-EMAIL --password 'SUA-SENHA' \\"
+echo "       --config $CONFIG --work-path $DATA_DIR"
+echo "  2. gitea-start"
+echo "  3. Abra http://127.0.0.1:3000 no navegador do celular."

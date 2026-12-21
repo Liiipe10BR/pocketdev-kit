@@ -1,0 +1,4 @@
+*.key
+.env
+pocketdev-report.txt
+.DS_Store

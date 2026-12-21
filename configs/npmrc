@@ -1,0 +1,3 @@
+# Node.js no Termux: menos ruído e menos rede à toa.
+fund=false
+update-notifier=false

@@ -1,0 +1,34 @@
+#!/bin/sh
+# Sobe o Gitea local em segundo plano (sobrevive ao fechar o painel,
+# mas não a reiniciar o celular nem ao Android matar o Termux).
+set -eu
+
+CONFIG="$HOME/.config/gitea/app.ini"
+DATA_DIR="$HOME/gitea"
+LOG="$DATA_DIR/log/gitea.log"
+
+command -v gitea >/dev/null 2>&1 || { echo "Instale antes: pkg install gitea" >&2; exit 1; }
+[ -f "$CONFIG" ] || "$HOME/bin/gitea-setup"
+mkdir -p "$DATA_DIR/log"
+
+if pgrep -f "gitea web" >/dev/null 2>&1; then
+  echo "Gitea já está rodando: http://127.0.0.1:3000"
+  exit 0
+fi
+
+termux-wake-lock 2>/dev/null || true
+nohup gitea web --config "$CONFIG" --work-path "$DATA_DIR" >>"$LOG" 2>&1 &
+echo "Subindo o Gitea (log: $LOG)..."
+
+i=0
+while [ "$i" -lt 30 ]; do
+  if command -v curl >/dev/null 2>&1 && curl -fsS -o /dev/null http://127.0.0.1:3000/ 2>/dev/null; then
+    echo "No ar: http://127.0.0.1:3000"
+    exit 0
+  fi
+  i=$((i + 1))
+  sleep 1
+done
+
+echo "Não respondeu em 30s. Veja o log: tail -n 50 $LOG" >&2
+exit 1

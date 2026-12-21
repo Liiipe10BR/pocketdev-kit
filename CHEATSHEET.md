@@ -1,0 +1,40 @@
+# PocketDev — atalhos pra tela pequena
+
+## Sessão (tmux)
+- `dev ~/projeto` — abre/reconecta na sessão PocketDev
+- `Ctrl-a` depois `1`–`5` — troca de janela (agent, editor, files, dev, git)
+- `Ctrl-a` depois `|` — divide a tela na vertical; `-` na horizontal
+- `Ctrl-a` depois `h/j/k/l` — move entre painéis
+- `Ctrl-a` depois `d` — sai da sessão sem matar nada (reconecta com `dev`)
+- Toque na barra inferior também troca de janela (mouse ligado)
+
+## fish
+- `ai` OpenCode · `v` Neovim · `rr` ranger · `doctor` diagnóstico
+- `gs` git status · `gl` git log bonito · `ga/gc/gp/gpl` add/commit/push/pull
+- `ll` lista detalhada · `lt` árvore de pastas · `proj` pula pra projeto
+- `mkcd pasta` cria e entra · `..` / `...` sobe pastas
+- Seta pra direita aceita a sugestão cinza do fish
+
+## Neovim (líder = Espaço)
+- `Espaço f f` buscar arquivo · `Espaço f g` buscar texto no projeto
+- `Espaço f b` buffers abertos · `Espaço f r` arquivos recentes
+- `Espaço w` salvar · `Espaço q` sair · `Espaço e` explorador
+- `Espaço |` / `Espaço -` dividir tela · `Ctrl-h/j/k/l` trocar de painel
+- `gcc` comentar linha · `Espaço` sozinho mostra os atalhos (which-key)
+
+## ranger
+- Setas ou `h/j/k/l` navega · `Enter` abre · `e` abre no Neovim
+- `zh` mostra/esconde arquivos ocultos
+- `gh` home · `gp` ~/projects · `gd` Downloads
+- `q` sai (com `rr`, você fica na pasta onde parou)
+
+## OpenCode no Termux
+- O teclado virtual não manda `Shift+Tab`: use `Ctrl-x` depois `a`
+  pra trocar de agente (build/plan)
+- Rode sempre dentro do tmux (`dev`) pra sessão não morrer ao trocar de app
+- Tarefa grande? Peça plano primeiro, aprove, depois deixe executar
+
+## Dev (perfil full)
+- `g` git · `py` python · `pip` python -m pip · `venv` cria/ativa .venv
+- `nr` npm run · `ni` npm install
+- `gitea-start` / `gitea-stop` / `gitea-backup` — Gitea local (se instalou)

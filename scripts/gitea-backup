@@ -1,0 +1,16 @@
+#!/bin/sh
+# Backup completo do Gitea (banco, repositórios e config) num zip.
+# O zip contém segredos do app.ini: guarde como arquivo privado.
+set -eu
+
+CONFIG="$HOME/.config/gitea/app.ini"
+DATA_DIR="$HOME/gitea"
+DEST="$HOME/gitea-backups"
+[ -d "$HOME/storage/downloads" ] && DEST="$HOME/storage/downloads"
+mkdir -p "$DEST"
+
+cd "$DEST"
+gitea dump --config "$CONFIG" --work-path "$DATA_DIR" \
+  --file "gitea-backup-$(date +%Y%m%d-%H%M%S).zip"
+ls -lh "$DEST"/gitea-backup-*.zip | tail -n 1
+echo "Backup salvo em $DEST (contém segredos, não compartilhe)."

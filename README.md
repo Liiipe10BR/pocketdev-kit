@@ -1,0 +1,79 @@
+# PocketDev Kit — seu PC de programar é o celular
+
+Muito dev não tem PC, mas tem um celular Android. O PocketDev Kit transforma
+esse celular num ambiente de desenvolvimento de verdade, com um comando:
+
+| Peça | Pra quê |
+|---|---|
+| **Termux** | terminal Linux no Android, sem root |
+| **fish** | shell com autocomplete e sugestões (digitar menos no celular) |
+| **tmux** | sessões que sobrevivem ao trocar de app |
+| **OpenCode** (build do Hope2333) | agente de IA programando com você |
+| **Neovim + plugins** | editor leve: tema, busca fuzzy, git, atalhos |
+| **ranger** | gerenciador de arquivos no terminal, com preview |
+| **fastfetch + htop** | info do sistema e processos, em versão enxuta pra celular |
+| **Git, Python, Node.js LTS** | a base pra programar de verdade (perfil full) |
+| **Gitea local** (opcional) | seu próprio servidor Git no celular, só em 127.0.0.1 |
+| git, ripgrep, fzf, fd, bat, eza | o kit de ferramentas moderno |
+
+## Instalação
+
+Pré-requisito: Termux instalado pelo **F-Droid ou GitHub** (a versão da
+Play Store é antiga). Depois, dentro da pasta do kit:
+
+```sh
+sh install.sh --yes --profile ai --set-fish-shell
+```
+
+Perfis:
+- `essential` — fish, tmux, Neovim, ranger, fastfetch, htop e ferramentas base
+- `full` — essential + Node.js LTS, Python, SSH, GitHub CLI, lazygit, zoxide
+- `ai` — full + OpenCode (build nativa do Hope2333/opencode-termux)
+- `--with-gitea` — soma um Gitea local (só 127.0.0.1:3000, registro fechado,
+  scripts `gitea-start`/`gitea-stop`/`gitea-backup`)
+
+Sem `--yes`, o instalador só mostra o plano e não muda nada (dry-run).
+Configs existentes são salvas em `~/.pocketdev-backup-<data>` antes de
+qualquer alteração. Pra voltar atrás, copie os arquivos de lá de volta.
+
+## Uso no dia a dia
+
+```sh
+dev ~/meu-projeto     # abre a sessão: agent | editor | files | dev | git
+doctor                # avalia seu setup e lista o que falta
+ai                    # OpenCode direto
+v arquivo.js          # Neovim
+rr                    # ranger (sai na pasta onde você parou)
+proj                  # pula pra uma pasta de projeto com busca fuzzy
+```
+
+Atalhos completos em `CHEATSHEET.md`.
+
+## Notas honestas
+
+- A primeira abertura do Neovim baixa os plugins (precisa de internet, uma vez).
+  Sem internet ele abre mesmo assim, só sem plugins:
+  `POCKETDEV_NVIM_NO_PLUGINS=1 nvim`
+- Treesitter é opcional (`POCKETDEV_TREESITTER=1 nvim`) porque compilar
+  parsers num celular é lento e gasta bateria.
+- O OpenCode do perfil `ai` usa o instalador oficial do projeto
+  Hope2333/opencode-termux. Se você já tem OpenCode, ele é mantido.
+- Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
+  máquina de trabalho, não seu backup.
+
+## PocketDev como produto
+
+O kit é a isca gratuita. O que pode virar receita (em validação):
+sincronização/restauração de configs entre celulares, templates de projeto
+prontos pra deploy pelo celular, e setup guiado pra quem está começando.
+Critérios e textos de validação continuam no kit anterior
+(`pocketdev-validacao`); a landing atualizada está em `landing/`.
+
+## Novidades da v0.3
+
+Configs revisadas a partir de um setup real de Termux: Neovim modular
+(init + config/lazy + plugins), tmux em `usr/etc` com truecolor e
+clipboard do Android, fastfetch enxuto, ranger com preview leve,
+htop ordenado por CPU, teclas extras de programação no
+`termux.properties`, atalhos de Git/Python/Node no fish e Gitea local
+opcional. Nada de dado pessoal: sessão, usuário e segredos são seus.
