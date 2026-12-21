@@ -4,11 +4,31 @@
 # No network. No secrets. It never prints config contents, tokens, e-mail,
 # device model, serial, IP, or file contents. Existence checks only.
 # Usage:
-#   sh pocketdev-doctor.sh
+#   sh pocketdev-doctor.sh [--profile raiz|vibe|ambos]
 #   sh pocketdev-doctor.sh --report   # also writes ./pocketdev-report.txt
+# Profile defaults to ~/.config/pocketdev/profile (written by install.sh).
+# "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.3.0"
+VERSION="0.3.1"
+PROFILE=""
+REPORT=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --report) REPORT=1 ;;
+    --profile) shift; PROFILE="${1:-}" ;;
+    --profile=*) PROFILE="${1#--profile=}" ;;
+  esac
+  shift
+done
+if [ -z "$PROFILE" ] && [ -r "$HOME/.config/pocketdev/profile" ]; then
+  PROFILE=$(head -n 1 "$HOME/.config/pocketdev/profile")
+fi
+case "$PROFILE" in
+  full) PROFILE="raiz" ;;
+  ai) PROFILE="ambos" ;;
+  essential) PROFILE="vibe" ;;
+esac
 SCORE=0
 MAX=0
 WARNINGS=""
@@ -56,6 +76,7 @@ check_file() {
 run() {
   emit "PocketDev Doctor v$VERSION"
   emit "Read-only. No network. No secrets printed."
+  [ -n "$PROFILE" ] && emit "profile: $PROFILE"
   emit ""
 
   emit "== Environment =="
@@ -84,7 +105,14 @@ run() {
   emit ""
 
   emit "== Core tools =="
-  # OpenCode: either generation counts.
+  # OpenCode: either generation counts. Dev raiz chose no AI: not a gap.
+  if [ "$PROFILE" = "raiz" ]; then
+    if command -v opencode >/dev/null 2>&1 || command -v opencode1 >/dev/null 2>&1; then
+      emit "[ok]   opencode present (optional in Dev raiz)"
+    else
+      emit "[info] opencode not installed (fine: Dev raiz is no-AI)"
+    fi
+  else
   MAX=$((MAX + 25))
   if command -v opencode >/dev/null 2>&1 || command -v opencode1 >/dev/null 2>&1; then
     SCORE=$((SCORE + 25)); emit "[ok]   opencode present"
@@ -97,6 +125,7 @@ run() {
   else
     emit "[miss] opencode"
     warn "OpenCode missing. On Termux, use a native/community build (e.g. Hope2333/opencode-termux) or proot-distro; plain npm install is unreliable on Android."
+  fi
   fi
   check_cmd "tmux (sessions survive app switches)" 15 tmux "pkg install tmux"
   check_cmd "git" 15 git "pkg install git"
@@ -120,7 +149,9 @@ run() {
   emit ""
 
   emit "== Config & safety =="
-  if [ -e "$HOME/.config/opencode/opencode.json" ] || [ -e "$HOME/.config/opencode/opencode.jsonc" ] || [ -e "$HOME/.config/opencode/cli.json" ]; then
+  if [ "$PROFILE" = "raiz" ]; then
+    emit "[info] opencode config not required (Dev raiz)"
+  elif [ -e "$HOME/.config/opencode/opencode.json" ] || [ -e "$HOME/.config/opencode/opencode.jsonc" ] || [ -e "$HOME/.config/opencode/cli.json" ]; then
     MAX=$((MAX + 10)); SCORE=$((SCORE + 10)); emit "[ok]   opencode config exists (contents not read)"
   else
     MAX=$((MAX + 10)); emit "[miss] opencode config"
@@ -170,7 +201,7 @@ run() {
   emit "Your phone is a dev machine, not a backup."
 }
 
-if [ "${1:-}" = "--report" ]; then
+if [ "$REPORT" = "1" ]; then
   run | tee pocketdev-report.txt
   emit ""
   emit "Report written to ./pocketdev-report.txt (safe to share: no secrets, no device model)."

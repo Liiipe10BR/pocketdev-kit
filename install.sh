@@ -199,6 +199,8 @@ cp "$SCRIPT_DIR/doctor.sh"  "$HOME/bin/pocketdev-doctor"
 cp "$SCRIPT_DIR/session.sh" "$HOME/bin/pocketdev-session"
 chmod +x "$HOME/bin/pocketdev-doctor" "$HOME/bin/pocketdev-session"
 echo "scripts: ~/bin/pocketdev-doctor, ~/bin/pocketdev-session"
+mkdir -p "$HOME/.config/pocketdev"
+printf '%s\n' "$PROFILE" > "$HOME/.config/pocketdev/profile"
 
 if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then
   if command -v git >/dev/null 2>&1; then
