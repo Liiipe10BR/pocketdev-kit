@@ -79,13 +79,6 @@ Atalhos completos em `CHEATSHEET.md`.
 - Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
   máquina de trabalho, não seu backup.
 
-## PocketDev como produto
-
-O kit é a isca gratuita. O que pode virar receita (em validação):
-sincronização/restauração de configs entre celulares, templates de projeto
-prontos pra deploy pelo celular, e setup guiado pra quem está começando.
-Critérios e textos de validação continuam no kit anterior
-(`pocketdev-validacao`); a landing atualizada está em `landing/`.
 
 ## Novidades da v0.3
 
@@ -95,3 +88,7 @@ clipboard do Android, fastfetch enxuto, ranger com preview leve,
 htop ordenado por CPU, teclas extras de programação no
 `termux.properties`, atalhos de Git/Python/Node no fish e Gitea local
 opcional. Nada de dado pessoal: sessão, usuário e segredos são seus.
+
+## Licença
+
+MIT — usa, modifica e compartilha. Veja `LICENSE`.
