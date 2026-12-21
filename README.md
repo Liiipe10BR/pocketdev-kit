@@ -19,9 +19,27 @@ esse celular num ambiente de desenvolvimento de verdade, com um comando:
 ## Instalação
 
 Pré-requisito: Termux instalado pelo **F-Droid ou GitHub** (a versão da
-Play Store é antiga). Depois, dentro da pasta do kit:
+Play Store é antiga).
+
+Jeito recomendado — **git clone** (dá pra ler o código antes de rodar e
+atualizar depois com `git pull`):
 
 ```sh
+pkg install git
+git clone https://github.com/Liiipe10BR/pocketdev-kit
+cd pocketdev-kit
+sh install.sh --profile ai          # dry-run: só mostra o plano
+sh install.sh --yes --profile ai --set-fish-shell
+```
+
+Sem git, o plano B é baixar o tarball com curl — baixar, olhar, e só
+então rodar. Nada de `curl | sh` às cegas:
+
+```sh
+pkg install curl tar
+curl -L https://github.com/Liiipe10BR/pocketdev-kit/archive/refs/heads/main.tar.gz -o pocketdev.tar.gz
+tar xzf pocketdev.tar.gz
+cd pocketdev-kit-main
 sh install.sh --yes --profile ai --set-fish-shell
 ```
 
