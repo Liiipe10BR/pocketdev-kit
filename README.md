@@ -56,6 +56,20 @@ Sem `--yes`, o instalador só mostra o plano e não muda nada (dry-run).
 Configs existentes são salvas em `~/.pocketdev-backup-<data>` antes de
 qualquer alteração. Pra voltar atrás, copie os arquivos de lá de volta.
 
+## Atualizar
+
+Já clonou? Não precisa clonar de novo — dentro da pasta do kit:
+
+```sh
+cd ~/pocketdev-kit
+git pull
+sh install.sh
+```
+
+O `git pull` baixa só o que mudou. Rodar o `install.sh` de novo aplica as
+novidades (com backup das configs atuais, como sempre) e você escolhe o
+perfil no menu outra vez — pode manter o mesmo ou trocar.
+
 ## Uso no dia a dia
 
 ```sh
