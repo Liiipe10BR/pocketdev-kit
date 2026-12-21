@@ -28,8 +28,7 @@ atualizar depois com `git pull`):
 pkg install git
 git clone https://github.com/Liiipe10BR/pocketdev-kit
 cd pocketdev-kit
-sh install.sh --profile ai          # dry-run: só mostra o plano
-sh install.sh --yes --profile ai --set-fish-shell
+sh install.sh                       # menu: Dev + AI / Dev raiz / Vibe code
 ```
 
 Sem git, o plano B é baixar o tarball com curl — baixar, olhar, e só
@@ -40,10 +39,13 @@ pkg install curl tar
 curl -L https://github.com/Liiipe10BR/pocketdev-kit/archive/refs/heads/main.tar.gz -o pocketdev.tar.gz
 tar xzf pocketdev.tar.gz
 cd pocketdev-kit-main
-sh install.sh --yes --profile ai --set-fish-shell
+sh install.sh                       # menu: Dev + AI / Dev raiz / Vibe code
 ```
 
-Perfis:
+O menu pergunta seu estilo: **1) Dev + AI** (tudo), **2) Dev raiz**
+(editor e ferramentas, sem IA) ou **3) Vibe code** (OpenCode como
+agente, kit enxuto).
+Sem menu, os atalhos são `--profile raiz|vibe|ambos`. Perfis técnicos:
 - `essential` — fish, tmux, Neovim, ranger, fastfetch, htop e ferramentas base
 - `full` — essential + Node.js LTS, Python, SSH, GitHub CLI, lazygit, zoxide
 - `ai` — full + OpenCode (build nativa do Hope2333/opencode-termux)

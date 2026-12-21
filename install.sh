@@ -4,7 +4,8 @@
 # Existing configs are backed up before anything is overwritten.
 #
 # Usage:
-#   sh install.sh                              # dry-run, essential profile
+#   sh install.sh                              # menu interativo (dev raiz / vibe code / ambos)
+#   sh install.sh --profile raiz|vibe|ambos    # atalhos do menu
 #   sh install.sh --yes                        # install essential
 #   sh install.sh --yes --profile full         # + node, python, gh, lazygit...
 #   sh install.sh --yes --profile ai           # full + OpenCode (Hope2333 build)
@@ -15,7 +16,8 @@
 set -u
 VERSION="0.3.0"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-PROFILE="essential"
+PROFILE=""
+MENU=0
 YES=0
 CONFIGS_ONLY=0
 SET_FISH=0
@@ -30,6 +32,7 @@ while [ $# -gt 0 ]; do
     --set-fish-shell) SET_FISH=1 ;;
     --with-opencode) WITH_OPENCODE=1 ;;
     --with-gitea) WITH_GITEA=1 ;;
+    --menu) MENU=1 ;;
     --profile)
       shift
       PROFILE="${1:-essential}"
@@ -48,10 +51,38 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+# Menu interativo: sem --profile num terminal de verdade, pergunta o estilo.
+if [ -z "$PROFILE" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
+  echo "PocketDev Kit v$VERSION — como você programa?"
+  echo ""
+  echo "  1) Dev + AI   — tudo: dev raiz + vibe code. (full + IA)"
+  echo "  2) Dev raiz   — editor, terminal e ferramentas. Sem IA. (full)"
+  echo "  3) Vibe code  — OpenCode como agente, kit enxuto. (essential + IA)"
+  echo ""
+  printf "Escolha [1/2/3] (Enter = 1): "
+  read -r CHOICE || CHOICE=""
+  case "$CHOICE" in
+    1|"") PROFILE="ambos" ;;
+    2) PROFILE="raiz" ;;
+    3) PROFILE="vibe" ;;
+    *) echo "Opção inválida: $CHOICE" >&2; exit 2 ;;
+  esac
+  if [ "$YES" != "1" ]; then
+    printf "Instalar agora? [s/N] (N = só mostra o plano): "
+    read -r CONFIRM || CONFIRM=""
+    case "$CONFIRM" in s|S|sim|SIM) YES=1 ;; esac
+  fi
+  echo ""
+fi
+[ -z "$PROFILE" ] && PROFILE="essential"
+
 case "$PROFILE" in
   essential|full|ai) ;;
+  raiz)  PROFILE="full" ;;
+  vibe)  PROFILE="essential"; WITH_OPENCODE=1 ;;
+  ambos) PROFILE="ai" ;;
   *)
-    echo "Invalid profile: $PROFILE (use essential, full or ai)" >&2
+    echo "Invalid profile: $PROFILE (use raiz, vibe, ambos, essential, full or ai)" >&2
     exit 2
     ;;
 esac
