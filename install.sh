@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.3.2 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.3.3 — dev environment for Android/Termux.
 # Safe by default: without --yes it only prints the plan (dry-run).
 # Existing configs are backed up before anything is overwritten.
 #
@@ -15,7 +15,7 @@
 #   sh install.sh --yes --with-yazi    # + yazi file manager (optional, ranger stays)
 
 set -u
-VERSION="0.3.2"
+VERSION="0.3.3"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROFILE=""
 MENU=0
@@ -70,10 +70,26 @@ if [ -z "$PROFILE" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
     3) PROFILE="vibe" ;;
     *) echo "Opção inválida: $CHOICE" >&2; exit 2 ;;
   esac
+  # Extras opcionais: pergunta em vez de exigir flag escondida.
+  if [ "$WITH_YAZI" != "1" ]; then
+    printf "Adicionar o yazi (gerenciador de arquivos opcional)? [s/N]: "
+    read -r EXTRA || EXTRA=""
+    case "$EXTRA" in s|S|sim|SIM|y|Y|yes|YES) WITH_YAZI=1 ;; esac
+  fi
+  if [ "$WITH_GITEA" != "1" ]; then
+    printf "Adicionar Gitea local (seu servidor Git em 127.0.0.1)? [s/N]: "
+    read -r EXTRA || EXTRA=""
+    case "$EXTRA" in s|S|sim|SIM|y|Y|yes|YES) WITH_GITEA=1 ;; esac
+  fi
+  if [ "$SET_FISH" != "1" ]; then
+    printf "Definir o fish como shell padrão do Termux? [s/N]: "
+    read -r EXTRA || EXTRA=""
+    case "$EXTRA" in s|S|sim|SIM|y|Y|yes|YES) SET_FISH=1 ;; esac
+  fi
   if [ "$YES" != "1" ]; then
     printf "Instalar agora? [s/N] (N = só mostra o plano): "
     read -r CONFIRM || CONFIRM=""
-    case "$CONFIRM" in s|S|sim|SIM) YES=1 ;; esac
+    case "$CONFIRM" in s|S|sim|SIM|y|Y|yes|YES) YES=1 ;; esac
   fi
   echo ""
 fi

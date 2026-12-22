@@ -6,7 +6,8 @@
 # itself be undone.
 #
 # Usage:
-#   sh restore.sh                  # dry-run with the newest backup
+#   sh restore.sh                  # interactive menu (terminal) / dry-run (script)
+#   sh restore.sh --menu           # force the interactive menu
 #   sh restore.sh --yes            # restore the newest backup
 #   sh restore.sh --list           # list available backups
 #   sh restore.sh ~/.pocketdev-backup-20261221-193330 --yes
@@ -16,9 +17,11 @@
 #   sh restore.sh --prune=5 --yes  # keep the newest 5 instead
 
 set -u
-VERSION="0.3.2"
+VERSION="0.3.3"
 YES=0
 LIST=0
+MENU=0
+MENU_PICK=0
 PRUNE=0
 KEEP=3
 BACKUP_DIR=""
@@ -28,9 +31,10 @@ while [ $# -gt 0 ]; do
     --yes) YES=1 ;;
     --dry-run) YES=0 ;;
     --list) LIST=1 ;;
+    --menu) MENU=1 ;;
     --prune) PRUNE=1 ;;
     --prune=*) PRUNE=1; KEEP="${1#--prune=}" ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     -*) echo "Unknown option: $1" >&2; echo "Try: sh restore.sh --help" >&2; exit 2 ;;
     *)
       if [ -n "$BACKUP_DIR" ]; then
@@ -40,6 +44,58 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+# --- interactive menu -----------------------------------------------------------
+# In a real terminal with no explicit backup/flags, show numbered backups
+# (newest first) instead of making anyone remember folder names.
+if [ "$LIST" != "1" ] && [ "$PRUNE" != "1" ] && [ -z "$BACKUP_DIR" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
+  BACKUPS=""
+  for d in "$HOME"/.pocketdev-backup-*; do
+    [ -d "$d" ] && BACKUPS="$d
+$BACKUPS"
+  done
+  if [ -z "$BACKUPS" ]; then
+    echo "No PocketDev backup found in $HOME" >&2
+    echo "Backups are created by install.sh as ~/.pocketdev-backup-<timestamp>" >&2
+    exit 1
+  fi
+  echo "PocketDev restore v$VERSION — escolha um backup / choose a backup:"
+  echo ""
+  i=0
+  printf '%s' "$BACKUPS" | while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    i=$((i + 1))
+    count=$(find "$d" -type f | wc -l | tr -d ' ')
+    size=$(du -sh "$d" 2>/dev/null | cut -f1)
+    echo "  $i) $(basename "$d")  ($count files, ${size:-?})"
+  done
+  echo ""
+  echo "  p) Limpar backups antigos / prune old backups (keep newest 3)"
+  echo "  q) Sair / quit"
+  echo ""
+  printf "Escolha / Choose [1] (Enter = mais novo/newest): "
+  read -r CHOICE || CHOICE=""
+  case "$CHOICE" in
+    ""|1) CHOICE=1 ;;
+    q|Q) echo "Nada feito / nothing done."; exit 0 ;;
+    p|P)
+      PRUNE=1
+      printf "Apagar os antigos mantendo os 3 mais novos? [s/N]: "
+      read -r CONFIRM || CONFIRM=""
+      case "$CONFIRM" in s|S|sim|SIM|y|Y|yes|YES) YES=1 ;; esac
+      ;;
+    *[!0-9]*)
+      echo "Opção inválida / invalid option: $CHOICE" >&2; exit 2 ;;
+  esac
+  if [ "$PRUNE" != "1" ]; then
+    BACKUP_DIR=$(printf '%s' "$BACKUPS" | sed -n "${CHOICE}p")
+    if [ -z "$BACKUP_DIR" ] || [ ! -d "$BACKUP_DIR" ]; then
+      echo "Opção inválida / invalid option: $CHOICE" >&2; exit 2
+    fi
+    MENU_PICK=1
+  fi
+  echo ""
+fi
 
 # --- list mode --------------------------------------------------------------
 if [ "$LIST" = "1" ]; then
@@ -131,6 +187,13 @@ printf '%s\n' "$FILES" | while IFS= read -r rel; do
   echo "  $rel  ->  $(dest_for "$rel")"
 done
 echo ""
+
+if [ "$YES" != "1" ] && [ "$MENU_PICK" = "1" ]; then
+  printf "Restaurar agora? / Restore now? [s/N]: "
+  read -r CONFIRM || CONFIRM=""
+  case "$CONFIRM" in s|S|sim|SIM|y|Y|yes|YES) YES=1 ;; esac
+  echo ""
+fi
 
 if [ "$YES" != "1" ]; then
   echo "Dry-run only. Nothing was restored or changed."

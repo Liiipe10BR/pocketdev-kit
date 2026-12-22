@@ -1,0 +1,82 @@
+# Changelog — PocketDev Kit
+
+🇺🇸 English first, 🇧🇷 português logo abaixo, em cada versão.
+Regra da casa: sem entrada aqui, sem release. / House rule: no entry
+here, no release.
+
+## v0.3.3 — 2026-12-22
+
+🇺🇸 The kit went bilingual and easier to drive: README in English
+(`README.md`) and Portuguese (`README.pt-BR.md`), an interactive
+restore menu (pick a backup by number, prune included), optional
+extras as yes/no questions in the installer menu (yazi, local
+Gitea, fish as default shell), fastfetch greeting inside the
+first tmux pane (it used to hide behind the tmux screen), and
+this changelog with the full
+version history.
+
+🇧🇷 O kit ficou bilíngue e mais fácil de operar: README em inglês
+(`README.md`) e português (`README.pt-BR.md`), menu interativo no
+restore (escolhe o backup pelo número, com prune), extras opcionais
+como perguntas sim/não no menu do instalador (yazi, Gitea local,
+fish como shell padrão), fastfetch de boas-vindas dentro do
+primeiro painel do tmux (antes ficava escondido atrás da tela
+do tmux) e este changelog com o histórico completo.
+
+## v0.3.2 — 2026-12-22
+
+🇺🇸 Born from r/termux feedback: **`restore.sh`** to roll back to
+backed-up configs — dry-run by default like the installer, it saves
+your current configs before restoring (a restore can itself be
+undone), reinstalling creates no duplicate backup for unchanged
+configs, and `--prune` cleans old backups keeping the newest ones.
+tmux is no longer the shell: `Ctrl+A d` (detach) returns to fish
+instead of closing Termux, fastfetch only shows when the session is
+created (no duplicates on reattach or new Termux sessions), and if
+the session is already attached elsewhere, a new Termux session
+stays in plain fish. **yazi** joined as an option (`--with-yazi`,
+shortcut `yy`) for those who prefer it over ranger — ranger stays.
+
+🇧🇷 A partir do feedback da comunidade no r/termux: chegou o
+**`restore.sh`** pra voltar pras configs salvas no backup — dry-run
+por padrão igual ao instalador, ele salva suas configs atuais antes
+de restaurar (o restore também tem volta), reinstalar não cria
+backup duplicado de config que não mudou, e `--prune` limpa os
+backups antigos mantendo os mais novos. E o tmux não é mais o
+shell: `Ctrl+A d` (detach) volta pro fish em vez de fechar o
+Termux, o fastfetch só aparece na criação da sessão (não duplica
+ao reanexar nem ao abrir outra sessão do Termux) e, se a sessão já
+estiver anexada em outro lugar, a nova sessão fica no fish puro. E
+o **yazi** entrou como opção (`--with-yazi`, atalho `yy`) pra quem
+prefere ele ao ranger, sem tirar o ranger de ninguém.
+
+## v0.3.1 — 2026-12-21
+
+🇺🇸 The **GitHub CLI (`gh`)** now ships in every profile — Dev + AI,
+Dev raiz and Vibe code — to clone, create repositories and publish
+projects straight from the phone. Doctor also started checking that
+`gh` is installed. After installing, connect your account once with
+`gh auth login`.
+
+🇧🇷 O **GitHub CLI (`gh`)** agora entra em todos os perfis — Dev +
+AI, Dev raiz e Vibe code — pra clonar, criar repositórios e
+publicar projetos direto do celular. O Doctor também passou a
+conferir se o `gh` está instalado. Depois de instalar, conecte sua
+conta uma vez com `gh auth login`.
+
+## v0.3 — 2026-12-21
+
+🇺🇸 Configs revised from a real Termux setup: modular Neovim (init
++ config/lazy + plugins), tmux in `usr/etc` with truecolor and
+Android clipboard, lean fastfetch, ranger with light previews, htop
+sorted by CPU, lean extra keys in `termux.properties`, Git/Python/
+Node shortcuts in fish and optional local Gitea. No personal data:
+session, user and secrets are yours.
+
+🇧🇷 Configs revisadas a partir de um setup real de Termux: Neovim
+modular (init + config/lazy + plugins), tmux em `usr/etc` com
+truecolor e clipboard do Android, fastfetch enxuto, ranger com
+preview leve, htop ordenado por CPU, teclas extras enxutas no
+`termux.properties`, atalhos de Git/Python/Node no fish e Gitea
+local opcional. Nada de dado pessoal: sessão, usuário e segredos
+são seus.

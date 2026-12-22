@@ -1,5 +1,5 @@
 # PocketDev Kit — fish config
-# fastfetch e tmux rodam uma vez por abertura do Termux, não em cada painel.
+# fastfetch roda uma vez, dentro do primeiro painel do tmux.
 
 if status is-interactive
     # ─── Cosmético ─────────────────────────────────────────────
@@ -21,6 +21,19 @@ if status is-interactive
         zoxide init fish | source
     end
 
+    # ─── Fastfetch dentro do tmux, só no primeiro painel ───────
+    # O fish de fora deixa um marcador ao criar a sessão; o
+    # primeiro painel mostra o fastfetch e apaga o marcador, então
+    # painel/janela nova não repete. Arquivo, não variável de
+    # ambiente: o servidor do tmux nem sempre repassa o ambiente
+    # do cliente pros painéis.
+    if set -q TMUX; and test -f $HOME/.cache/pocketdev-greeting
+        rm -f $HOME/.cache/pocketdev-greeting
+        if type -q fastfetch
+            fastfetch
+        end
+    end
+
     # ─── Só fora do tmux: abertura do Termux ───────────────────
     # Dentro do tmux (cada janela/painel novo) nada disso roda de novo.
     if not set -q TMUX
@@ -37,8 +50,8 @@ if status is-interactive
         # ─── Auto-anexa ao tmux, sem virar o shell ─────────────
         # Nada de `exec`: o tmux roda como filho do fish, então
         # Ctrl+A d (detach) volta pro fish em vez de fechar o
-        # Termux. O fastfetch só aparece na criação da sessão —
-        # reanexar ou abrir outra sessão do Termux não duplica.
+        # Termux. O fastfetch aparece dentro do primeiro painel,
+        # só na criação da sessão — reanexar não duplica.
         if type -q tmux
             if tmux has-session -t pocketdev 2>/dev/null
                 # Sessão existe: reanexa só se ninguém estiver nela.
@@ -48,9 +61,11 @@ if status is-interactive
                     tmux attach-session -t pocketdev
                 end
             else
-                if type -q fastfetch
-                    fastfetch
-                end
+                # Marca pro primeiro painel mostrar o fastfetch lá
+                # dentro — fora do tmux ele ficaria escondido atrás
+                # da tela do tmux e só apareceria no detach.
+                mkdir -p $HOME/.cache
+                touch $HOME/.cache/pocketdev-greeting
                 tmux new-session -s pocketdev
             end
         else if type -q fastfetch

@@ -30,7 +30,8 @@
 
 ## Backup e restore
 - `pd-restore --list` — lista os backups de config
-- `pd-restore` — mostra o plano (dry-run, não muda nada)
+- `sh restore.sh` no terminal abre menu interativo: escolhe o backup pelo número (Enter = mais novo), `p` limpa antigos, `q` sai
+- `pd-restore` — no terminal abre o menu; fora dele, mostra o plano (dry-run, não muda nada)
 - `pd-restore --yes` — restaura o backup mais novo (salva o atual antes)
 - `pd-restore --prune` — mostra backups antigos além dos 3 mais novos (`--yes` apaga)
 
