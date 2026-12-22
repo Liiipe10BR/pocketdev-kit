@@ -4,6 +4,20 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.3.7 — 2026-12-22
+
+🇺🇸 Uninstaller: `uninstall.sh` / `pd-uninstall`, dry-run by
+default. Removes kit configs only when identical to the kit's
+(your modifications stay), removes generated files and scripts,
+`--restore` brings the newest backup back first, `--packages`
+also uninstalls kit packages. Backups are never deleted.
+
+🇧🇷 Desinstalador: `uninstall.sh` / `pd-uninstall`, dry-run por
+padrão. Remove configs do kit só quando idênticas às do kit (suas
+modificações ficam), remove arquivos gerados e scripts,
+`--restore` traz o backup mais novo de volta antes, `--packages`
+desinstala também os pacotes do kit. Backups nunca são apagados.
+
 ## v0.3.6 — 2026-12-22
 
 🇺🇸 Optional services extra, mirroring the maintainer's own

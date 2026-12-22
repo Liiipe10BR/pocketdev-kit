@@ -27,6 +27,7 @@ end
     alias rr ranger
     alias yy yazi
     alias pd-restore '$HOME/bin/pocketdev-restore'
+    alias pd-uninstall '$HOME/bin/pocketdev-uninstall'
     # proj: pula pra uma pasta conhecida com busca fuzzy (zoxide)
     function proj
         if type -q zi

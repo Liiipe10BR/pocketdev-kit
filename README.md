@@ -138,6 +138,14 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.3.7
+
+Didn't like it? Now there's a way out: `pd-uninstall` (or
+`sh uninstall.sh`) removes the kit — dry-run by default, configs
+you modified are kept, `--restore` brings your newest backup
+back, and `--packages` also removes the kit's packages. Your
+backups are never deleted by the uninstaller.
+
 ## ~/whats-new-v0.3.6
 
 Optional services extra, like the maintainer's own phone:

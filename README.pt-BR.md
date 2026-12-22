@@ -137,6 +137,14 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.3.7
+
+Não gostou? Agora tem saída: `pd-uninstall` (ou
+`sh uninstall.sh`) remove o kit — dry-run por padrão, configs
+que você modificou ficam, `--restore` traz seu backup mais novo
+de volta e `--packages` remove também os pacotes do kit. Seus
+backups nunca são apagados pelo desinstalador.
+
 ## ~/novidades-v0.3.6
 
 Extra de serviços opcional, igual ao celular do autor: responde

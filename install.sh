@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.3.6 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.3.7 — dev environment for Android/Termux.
 # Safe by default: without --yes it only prints the plan (dry-run).
 # Existing configs are backed up before anything is overwritten.
 #
@@ -16,7 +16,7 @@
 #   sh install.sh --yes --with-services # + sshd + wake-lock on every fish start
 
 set -u
-VERSION="0.3.6"
+VERSION="0.3.7"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROFILE=""
 MENU=0
@@ -261,8 +261,9 @@ mkdir -p "$HOME/bin"
 cp "$SCRIPT_DIR/doctor.sh"  "$HOME/bin/pocketdev-doctor"
 cp "$SCRIPT_DIR/session.sh" "$HOME/bin/pocketdev-session"
 cp "$SCRIPT_DIR/restore.sh" "$HOME/bin/pocketdev-restore"
-chmod +x "$HOME/bin/pocketdev-doctor" "$HOME/bin/pocketdev-session" "$HOME/bin/pocketdev-restore"
-echo "scripts: ~/bin/pocketdev-doctor, ~/bin/pocketdev-session, ~/bin/pocketdev-restore"
+cp "$SCRIPT_DIR/uninstall.sh" "$HOME/bin/pocketdev-uninstall"
+chmod +x "$HOME/bin/pocketdev-doctor" "$HOME/bin/pocketdev-session" "$HOME/bin/pocketdev-restore" "$HOME/bin/pocketdev-uninstall"
+echo "scripts: ~/bin/pocketdev-doctor, ~/bin/pocketdev-session, ~/bin/pocketdev-restore, ~/bin/pocketdev-uninstall"
 mkdir -p "$HOME/.config/pocketdev"
 printf '%s\n' "$PROFILE" > "$HOME/.config/pocketdev/profile"
 
