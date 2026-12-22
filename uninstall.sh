@@ -8,6 +8,7 @@
 #   sh uninstall.sh --yes --restore    # + restaura o backup mais novo
 #   sh uninstall.sh --yes --packages   # + desinstala os pacotes do kit
 #   sh uninstall.sh --yes --restore --packages
+#   sh uninstall.sh --menu             # menu interativo
 #
 # Regras de segurança:
 # - Config modificada por você NÃO é apagada (só some se for idêntica
@@ -17,11 +18,12 @@
 # - Backups ~/.pocketdev-backup-* nunca são apagados aqui.
 
 set -u
-VERSION="0.3.7"
+VERSION="0.3.8"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 YES=0
 RESTORE=0
 PACKAGES=0
+MENU=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -29,11 +31,41 @@ while [ $# -gt 0 ]; do
     --dry-run) YES=0 ;;
     --restore) RESTORE=1 ;;
     --packages) PACKAGES=1 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    --menu) MENU=1 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
   shift
 done
+
+# Menu interativo: sem --yes num terminal, pergunta o nível da remoção.
+if [ "$YES" != "1" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
+  echo "PocketDev Kit uninstaller v$VERSION — o que você quer remover?"
+  echo ""
+  echo "  1) Só o kit          — configs do kit + scripts (pacotes ficam)"
+  echo "  2) Kit + restaurar   — volta suas configs do backup mais novo"
+  echo "  3) Kit + pacotes     — remove também fish, tmux, neovim, ranger..."
+  echo "  4) Tudo              — restaurar backup + remover pacotes"
+  echo "  q) Cancelar"
+  echo ""
+  printf "Escolha [1/2/3/4/q] (Enter = 1): "
+  read -r CHOICE || CHOICE=""
+  case "$CHOICE" in
+    1|"") ;;
+    2) RESTORE=1 ;;
+    3) PACKAGES=1 ;;
+    4) RESTORE=1; PACKAGES=1 ;;
+    q|Q) echo "Cancelado. Nada foi removido."; exit 0 ;;
+    *) echo "Opção inválida: $CHOICE" >&2; exit 2 ;;
+  esac
+  printf "Confirmar a remoção? [s/N]: "
+  read -r CONFIRM || CONFIRM=""
+  case "$CONFIRM" in
+    s|S|sim|SIM|y|Y|yes|YES) YES=1 ;;
+    *) echo "Cancelado. Nada foi removido."; exit 0 ;;
+  esac
+  echo ""
+fi
 
 TMUX_DST="${PREFIX:-$HOME/../usr}/etc/tmux.conf"
 # Pares: config do kit -> destino instalado

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.3.7 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.3.8 — dev environment for Android/Termux.
 # Safe by default: without --yes it only prints the plan (dry-run).
 # Existing configs are backed up before anything is overwritten.
 #
@@ -16,7 +16,7 @@
 #   sh install.sh --yes --with-services # + sshd + wake-lock on every fish start
 
 set -u
-VERSION="0.3.7"
+VERSION="0.3.8"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROFILE=""
 MENU=0

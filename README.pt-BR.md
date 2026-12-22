@@ -137,6 +137,13 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.3.8
+
+O desinstalador ganhou menu também: roda `pd-uninstall` no
+terminal e escolhe — só o kit, kit + restaurar seu backup, kit +
+pacotes, ou tudo — e confirma. Flags e dry-run continuam
+funcionando fora de terminal.
+
 ## ~/novidades-v0.3.7
 
 Não gostou? Agora tem saída: `pd-uninstall` (ou

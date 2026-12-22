@@ -4,6 +4,16 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.3.8 — 2026-12-22
+
+🇺🇸 Interactive uninstall menu: kit only / + restore / +
+packages / everything, with confirmation. Flags and dry-run
+unchanged outside a terminal; `--menu` forces it.
+
+🇧🇷 Menu interativo no desinstalador: só o kit / + restaurar /
++ pacotes / tudo, com confirmação. Flags e dry-run iguais fora
+de terminal; `--menu` força o menu.
+
 ## v0.3.7 — 2026-12-22
 
 🇺🇸 Uninstaller: `uninstall.sh` / `pd-uninstall`, dry-run by

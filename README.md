@@ -138,6 +138,13 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.3.8
+
+The uninstaller got a menu too: run `pd-uninstall` in a terminal
+and pick — kit only, kit + restore your backup, kit + packages,
+or everything — then confirm. Flags and dry-run still work
+outside a terminal.
+
 ## ~/whats-new-v0.3.7
 
 Didn't like it? Now there's a way out: `pd-uninstall` (or
