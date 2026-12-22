@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.3.5 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.3.6 — dev environment for Android/Termux.
 # Safe by default: without --yes it only prints the plan (dry-run).
 # Existing configs are backed up before anything is overwritten.
 #
@@ -13,9 +13,10 @@
 #   sh install.sh --yes --configs-only         # only copy configs (no pkg)
 #   sh install.sh --yes --profile full --with-gitea  # + local Gitea (127.0.0.1:3000)
 #   sh install.sh --yes --with-yazi    # + yazi file manager (optional, ranger stays)
+#   sh install.sh --yes --with-services # + sshd + wake-lock on every fish start
 
 set -u
-VERSION="0.3.5"
+VERSION="0.3.6"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROFILE=""
 MENU=0
@@ -25,6 +26,7 @@ SET_FISH=0
 WITH_OPENCODE=0
 WITH_GITEA=0
 WITH_YAZI=0
+WITH_SERVICES=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -35,6 +37,7 @@ while [ $# -gt 0 ]; do
     --with-opencode) WITH_OPENCODE=1 ;;
     --with-gitea) WITH_GITEA=1 ;;
     --with-yazi) WITH_YAZI=1 ;;
+    --with-services) WITH_SERVICES=1 ;;
     --menu) MENU=1 ;;
     --profile)
       shift
@@ -42,7 +45,7 @@ while [ $# -gt 0 ]; do
       ;;
     --profile=*) PROFILE="${1#--profile=}" ;;
     -h|--help)
-      sed -n '2,15p' "$0"
+      sed -n '2,16p' "$0"
       exit 0
       ;;
     *)
@@ -81,6 +84,11 @@ if [ -z "$PROFILE" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
     read -r EXTRA || EXTRA=""
     case "$EXTRA" in s|S|sim|SIM|y|Y|yes|YES) WITH_GITEA=1 ;; esac
   fi
+  if [ "$WITH_SERVICES" != "1" ]; then
+    printf "Ligar sshd + wake-lock ao abrir o fish? (gasta bateria; use chave SSH) [s/N]: "
+    read -r EXTRA || EXTRA=""
+    case "$EXTRA" in s|S|sim|SIM|y|Y|yes|YES) WITH_SERVICES=1 ;; esac
+  fi
   if [ "$SET_FISH" != "1" ]; then
     printf "Definir o fish como shell padrão do Termux? [s/N]: "
     read -r EXTRA || EXTRA=""
@@ -115,6 +123,7 @@ if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then
 fi
 [ "$WITH_GITEA" = "1" ] && PKGS="$PKGS gitea"
 [ "$WITH_YAZI" = "1" ] && PKGS="$PKGS yazi"
+[ "$WITH_SERVICES" = "1" ] && case " $PKGS " in *" openssh "*) ;; *) PKGS="$PKGS openssh" ;; esac
 
 echo "PocketDev Kit v$VERSION — profile: $PROFILE"
 echo ""
@@ -123,6 +132,7 @@ echo "Packages: $PKGS"
 echo "Configs: fish, tmux (usr/etc), neovim, ranger, fastfetch, htop, termux.properties (with backup)"
 [ "$WITH_GITEA" = "1" ] && echo "Plus: Gitea local-only (127.0.0.1:3000, registration off)"
 [ "$WITH_YAZI" = "1" ] && echo "Plus: yazi file manager (optional; ranger stays installed)"
+[ "$WITH_SERVICES" = "1" ] && echo "Plus: services on fish start — sshd (key auth recommended) + termux-wake-lock (battery)"
 echo ""
 
 if [ "$YES" != "1" ]; then
@@ -217,6 +227,32 @@ if [ "$WITH_OPENCODE" = "1" ]; then
     [ -e "$k" ] && chmod 600 "$k"
   done
 fi
+# Serviços opcionais: arquivo gerado, fácil de desligar apagando ele.
+SERVICES_FILE="$HOME/.config/fish/conf.d/pocketdev-services.fish"
+if [ "$WITH_SERVICES" = "1" ]; then
+  mkdir -p "$(dirname "$SERVICES_FILE")"
+  cat > "$SERVICES_FILE" <<'EOF'
+# PocketDev services — gerado pelo install.sh (--with-services).
+# Desligar: apague este arquivo e rode termux-wake-unlock.
+if status is-interactive
+    # sshd: só sobe se não estiver rodando (evita erro de bind).
+    # Segurança: prefira chave SSH, sem senha
+    # (PasswordAuthentication no em $PREFIX/etc/ssh/sshd_config).
+    if type -q sshd
+        pgrep -x sshd >/dev/null; or sshd
+    end
+    # wake-lock: impede o Android de matar o Termux; drena bateria.
+    if type -q termux-wake-lock
+        termux-wake-lock
+    end
+end
+EOF
+  echo "services: sshd + wake-lock on fish start ($SERVICES_FILE)"
+elif [ -f "$SERVICES_FILE" ] && grep -q "PocketDev services" "$SERVICES_FILE"; then
+  rm -f "$SERVICES_FILE"
+  echo "services: desligados (arquivo removido; rode termux-wake-unlock se preciso)"
+fi
+
 chmod +x "$HOME/.config/ranger/scope.sh"
 echo "Run termux-reload-settings to apply termux.properties (extra keys)."
 

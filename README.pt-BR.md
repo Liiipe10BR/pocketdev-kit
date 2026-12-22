@@ -65,6 +65,8 @@ Sem menu, os atalhos são `--profile raiz|vibe|ambos`. Perfis técnicos:
   scripts `gitea-start`/`gitea-stop`/`gitea-backup`)
 - `--with-yazi` — soma o **yazi** como gerenciador de arquivos opcional
   (atalho `yy`); o ranger continua instalado, você escolhe
+- `--with-services` — o fish sobe **sshd + termux-wake-lock** a
+  cada abertura (gasta bateria; use chave SSH)
 
 Sem `--yes`, o instalador só mostra o plano e não muda nada (dry-run).
 Configs existentes são salvas em `~/.pocketdev-backup-<data>` antes de
@@ -134,6 +136,15 @@ Atalhos completos em `CHEATSHEET.md`.
 - Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
   máquina de trabalho, não seu backup.
 
+
+## ~/novidades-v0.3.6
+
+Extra de serviços opcional, igual ao celular do autor: responde
+sim no menu do instalador (ou `--with-services`) e o fish sobe
+**sshd + termux-wake-lock** a cada abertura. Desligado por padrão
+— gasta bateria, e SSH deve usar chave. Pra desligar, reinstala
+sem o extra ou apaga
+`~/.config/fish/conf.d/pocketdev-services.fish`.
 
 ## ~/novidades-v0.3.5
 

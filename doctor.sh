@@ -10,7 +10,7 @@
 # "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.3.3"
+VERSION="0.3.4"
 PROFILE=""
 REPORT=0
 while [ $# -gt 0 ]; do
@@ -147,6 +147,7 @@ run() {
   check_cmd "eza" 3 eza "pkg install eza"
   check_cmd "htop" 3 htop "pkg install htop"
   if command -v gitea >/dev/null 2>&1; then emit "[ok]   gitea (optional local git server)"; else emit "[info] gitea not installed (optional: --with-gitea)"; fi
+  if [ -f "$HOME/.config/fish/conf.d/pocketdev-services.fish" ]; then emit "[ok]   services (sshd + wake-lock on fish start)"; else emit "[info] services off (optional: --with-services)"; fi
   if command -v yazi >/dev/null 2>&1; then emit "[ok]   yazi (optional file manager)"; else emit "[info] yazi not installed (optional: --with-yazi)"; fi
   if [ -e "$HOME/bin/pocketdev-restore" ]; then emit "[ok]   pocketdev-restore (undo a config install)"; else emit "[info] pocketdev-restore not installed (re-run install.sh)"; fi
   emit ""

@@ -4,6 +4,20 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.3.6 — 2026-12-22
+
+🇺🇸 Optional services extra, mirroring the maintainer's own
+phone: yes in the installer menu (or `--with-services`) makes fish
+start sshd + termux-wake-lock on every opening, via a generated
+`pocketdev-services.fish`. Off by default — battery cost, and SSH
+should use keys. Doctor reports whether services are on.
+
+🇧🇷 Extra de serviços opcional, espelhando o celular do autor:
+sim no menu do instalador (ou `--with-services`) faz o fish subir
+sshd + termux-wake-lock a cada abertura, via um
+`pocketdev-services.fish` gerado. Desligado por padrão — gasta
+bateria, e SSH deve usar chave. O Doctor mostra se está ligado.
+
 ## v0.3.5 — 2026-12-22
 
 🇺🇸 The `proj` shortcut the README promised now exists: it opens

@@ -66,6 +66,8 @@ Technical profiles:
   `gitea-start`/`gitea-stop`/`gitea-backup` scripts)
 - `--with-yazi` — adds **yazi** as an optional file manager
   (shortcut `yy`); ranger stays installed, you choose
+- `--with-services` — fish starts **sshd + termux-wake-lock** on
+  every opening (battery cost; use SSH keys)
 
 Without `--yes`, the installer only shows the plan and changes
 nothing (dry-run). Existing configs are saved to
@@ -135,6 +137,15 @@ Full shortcuts in `CHEATSHEET.md`.
   it's kept.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
+
+## ~/whats-new-v0.3.6
+
+Optional services extra, like the maintainer's own phone:
+answer yes in the installer menu (or `--with-services`) and fish
+starts **sshd + termux-wake-lock** on every opening. Off by
+default — it drains battery, and SSH should use keys. Turn it
+off by reinstalling without the extra or deleting
+`~/.config/fish/conf.d/pocketdev-services.fish`.
 
 ## ~/whats-new-v0.3.5
 
