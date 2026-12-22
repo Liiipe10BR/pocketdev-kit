@@ -24,11 +24,6 @@ if status is-interactive
     # ─── Só fora do tmux: abertura do Termux ───────────────────
     # Dentro do tmux (cada janela/painel novo) nada disso roda de novo.
     if not set -q TMUX
-        # Info do sistema (opcional)
-        if type -q fastfetch
-            fastfetch
-        end
-
         # Serviços
         # sshd: só sobe se não estiver rodando (evita erro de bind).
         # Segurança: confira se ele aceita só chave, sem senha
@@ -39,10 +34,27 @@ if status is-interactive
         # desligue com termux-wake-unlock quando não precisar.
         # termux-wake-lock
 
-        # ─── Auto-anexa ao tmux ────────────────────────────────
-        # exec = tmux substitui o shell; ao sair do tmux, o Termux fecha.
+        # ─── Auto-anexa ao tmux, sem virar o shell ─────────────
+        # Nada de `exec`: o tmux roda como filho do fish, então
+        # Ctrl+A d (detach) volta pro fish em vez de fechar o
+        # Termux. O fastfetch só aparece na criação da sessão —
+        # reanexar ou abrir outra sessão do Termux não duplica.
         if type -q tmux
-            exec tmux new-session -A -s pocketdev
+            if tmux has-session -t pocketdev 2>/dev/null
+                # Sessão existe: reanexa só se ninguém estiver nela.
+                # Se já estiver anexada em outra sessão do Termux,
+                # fica no fish puro (atalhos do Termux trocam de sessão).
+                if test (tmux list-clients -t pocketdev 2>/dev/null | count) -eq 0
+                    tmux attach-session -t pocketdev
+                end
+            else
+                if type -q fastfetch
+                    fastfetch
+                end
+                tmux new-session -s pocketdev
+            end
+        else if type -q fastfetch
+            fastfetch
         end
     end
 end

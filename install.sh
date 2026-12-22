@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.3.1 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.3.2 — dev environment for Android/Termux.
 # Safe by default: without --yes it only prints the plan (dry-run).
 # Existing configs are backed up before anything is overwritten.
 #
@@ -12,9 +12,10 @@
 #   sh install.sh --yes --set-fish-shell       # also make fish the login shell
 #   sh install.sh --yes --configs-only         # only copy configs (no pkg)
 #   sh install.sh --yes --profile full --with-gitea  # + local Gitea (127.0.0.1:3000)
+#   sh install.sh --yes --with-yazi    # + yazi file manager (optional, ranger stays)
 
 set -u
-VERSION="0.3.1"
+VERSION="0.3.2"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROFILE=""
 MENU=0
@@ -23,6 +24,7 @@ CONFIGS_ONLY=0
 SET_FISH=0
 WITH_OPENCODE=0
 WITH_GITEA=0
+WITH_YAZI=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -32,6 +34,7 @@ while [ $# -gt 0 ]; do
     --set-fish-shell) SET_FISH=1 ;;
     --with-opencode) WITH_OPENCODE=1 ;;
     --with-gitea) WITH_GITEA=1 ;;
+    --with-yazi) WITH_YAZI=1 ;;
     --menu) MENU=1 ;;
     --profile)
       shift
@@ -39,7 +42,7 @@ while [ $# -gt 0 ]; do
       ;;
     --profile=*) PROFILE="${1#--profile=}" ;;
     -h|--help)
-      sed -n '2,14p' "$0"
+      sed -n '2,15p' "$0"
       exit 0
       ;;
     *)
@@ -94,6 +97,8 @@ PKGS="$ESSENTIAL_PKGS"
 if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then
   PKGS="$PKGS $FULL_PKGS"
 fi
+[ "$WITH_GITEA" = "1" ] && PKGS="$PKGS gitea"
+[ "$WITH_YAZI" = "1" ] && PKGS="$PKGS yazi"
 
 echo "PocketDev Kit v$VERSION — profile: $PROFILE"
 echo ""
@@ -101,6 +106,7 @@ echo "Packages: $PKGS"
 [ "$WITH_OPENCODE" = "1" ] && echo "Plus: OpenCode via Hope2333/opencode-termux installer"
 echo "Configs: fish, tmux (usr/etc), neovim, ranger, fastfetch, htop, termux.properties (with backup)"
 [ "$WITH_GITEA" = "1" ] && echo "Plus: Gitea local-only (127.0.0.1:3000, registration off)"
+[ "$WITH_YAZI" = "1" ] && echo "Plus: yazi file manager (optional; ranger stays installed)"
 echo ""
 
 if [ "$YES" != "1" ]; then
@@ -119,7 +125,6 @@ if [ "$CONFIGS_ONLY" != "1" ]; then
   fi
   echo "Updating package lists..."
   pkg update -y || echo "Warning: pkg update failed, continuing anyway."
-  [ "$WITH_GITEA" = "1" ] && PKGS="$PKGS gitea"
   for p in $PKGS; do
     echo "Installing $p..."
     if ! pkg install -y "$p"; then
@@ -154,6 +159,12 @@ BACKED_UP=0
 
 install_config() {
   src="$1"; dst="$2"
+  # Already identical to the kit version: no copy, no backup.
+  # Re-running the installer must not pile up duplicate backups.
+  if [ -e "$dst" ] && cmp -s "$src" "$dst"; then
+    echo "unchanged: $dst"
+    return
+  fi
   mkdir -p "$(dirname "$dst")"
   if [ -e "$dst" ]; then
     mkdir -p "$BACKUP_DIR"
@@ -197,8 +208,9 @@ echo "Run termux-reload-settings to apply termux.properties (extra keys)."
 mkdir -p "$HOME/bin"
 cp "$SCRIPT_DIR/doctor.sh"  "$HOME/bin/pocketdev-doctor"
 cp "$SCRIPT_DIR/session.sh" "$HOME/bin/pocketdev-session"
-chmod +x "$HOME/bin/pocketdev-doctor" "$HOME/bin/pocketdev-session"
-echo "scripts: ~/bin/pocketdev-doctor, ~/bin/pocketdev-session"
+cp "$SCRIPT_DIR/restore.sh" "$HOME/bin/pocketdev-restore"
+chmod +x "$HOME/bin/pocketdev-doctor" "$HOME/bin/pocketdev-session" "$HOME/bin/pocketdev-restore"
+echo "scripts: ~/bin/pocketdev-doctor, ~/bin/pocketdev-session, ~/bin/pocketdev-restore"
 mkdir -p "$HOME/.config/pocketdev"
 printf '%s\n' "$PROFILE" > "$HOME/.config/pocketdev/profile"
 
@@ -238,6 +250,7 @@ fi
 
 echo ""
 [ "$BACKED_UP" = "1" ] && echo "Old configs backed up to: $BACKUP_DIR"
+[ "$BACKED_UP" = "1" ] && echo "Restore them anytime with: ~/bin/pocketdev-restore --yes"
 if [ -n "$FAILED" ]; then
   echo "Some packages failed:$FAILED"
   echo "The kit still works without them; retry later with: pkg install$FAILED"

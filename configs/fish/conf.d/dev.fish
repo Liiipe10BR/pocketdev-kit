@@ -25,6 +25,8 @@ end
     alias doctor '$HOME/bin/pocketdev-doctor'
     alias ai opencode
     alias rr ranger
+    alias yy yazi
+    alias pd-restore '$HOME/bin/pocketdev-restore'
     alias ll 'eza -la --icons'
     alias lt 'eza --tree --level=2 --icons'
     abbr -a ga 'git add'

@@ -59,10 +59,32 @@ Sem menu, os atalhos são `--profile raiz|vibe|ambos`. Perfis técnicos:
 - `ai` — full + OpenCode (build nativa do Hope2333/opencode-termux)
 - `--with-gitea` — soma um Gitea local (só 127.0.0.1:3000, registro fechado,
   scripts `gitea-start`/`gitea-stop`/`gitea-backup`)
+- `--with-yazi` — soma o **yazi** como gerenciador de arquivos opcional
+  (atalho `yy`); o ranger continua instalado, você escolhe
 
 Sem `--yes`, o instalador só mostra o plano e não muda nada (dry-run).
 Configs existentes são salvas em `~/.pocketdev-backup-<data>` antes de
-qualquer alteração. Pra voltar atrás, copie os arquivos de lá de volta.
+qualquer alteração.
+
+Pra voltar atrás, tem o **restore** — também seguro por padrão, sem
+`--yes` ele só mostra o plano:
+
+```sh
+sh restore.sh --list     # lista os backups disponíveis (com tamanho)
+sh restore.sh            # dry-run: mostra o que voltaria (backup mais novo)
+sh restore.sh --yes      # restaura de verdade
+sh restore.sh --prune    # mostra backups antigos além dos 3 mais novos
+sh restore.sh --prune --yes  # apaga os antigos, mantém os 3 mais novos
+```
+
+Reinstalar não duplica backup: config que já está idêntica à do kit
+é pulada (`unchanged`), então rodar o instalador de novo sem mudar
+nada não cria pasta nova.
+
+Antes de restaurar, suas configs atuais são salvas em
+`~/.pocketdev-pre-restore-<data>`, então dá pra desfazer o restore
+também. Depois de instalar, o mesmo script fica em
+`~/bin/pocketdev-restore`.
 
 ## ~/atualizar
 
@@ -86,6 +108,8 @@ doctor                # avalia seu setup e lista o que falta
 ai                    # OpenCode direto
 v arquivo.js          # Neovim
 rr                    # ranger (sai na pasta onde você parou)
+yy                    # yazi (se instalou com --with-yazi)
+pd-restore            # volta pro backup de configs (dry-run sem --yes)
 proj                  # pula pra uma pasta de projeto com busca fuzzy
 gh auth login         # conecta sua conta do GitHub (uma vez)
 gh repo create meu-projeto --public --source=. --push
@@ -105,6 +129,21 @@ Atalhos completos em `CHEATSHEET.md`.
 - Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
   máquina de trabalho, não seu backup.
 
+
+## ~/novidades-v0.3.2
+
+A partir do feedback da comunidade no r/termux: chegou o
+**`restore.sh`** pra voltar pras configs salvas no backup — dry-run
+por padrão igual ao instalador, ele salva suas configs atuais antes
+de restaurar (o restore também tem volta), reinstalar não cria
+backup duplicado de config que não mudou, e `--prune` limpa os
+backups antigos mantendo os mais novos. E o tmux não é mais o
+shell: `Ctrl+A d` (detach) volta pro fish em vez de fechar o
+Termux, o fastfetch só aparece na criação da sessão (não duplica
+ao reanexar nem ao abrir outra sessão do Termux) e, se a sessão já
+estiver anexada em outro lugar, a nova sessão fica no fish puro. E o **yazi** entrou
+como opção (`--with-yazi`, atalho `yy`) pra quem prefere ele ao
+ranger, sem tirar o ranger de ninguém.
 
 ## ~/novidades-v0.3.1
 

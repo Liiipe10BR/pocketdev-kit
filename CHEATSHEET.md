@@ -5,7 +5,7 @@
 - `Ctrl-a` depois `1`–`5` — troca de janela (agent, editor, files, dev, git)
 - `Ctrl-a` depois `|` — divide a tela na vertical; `-` na horizontal
 - `Ctrl-a` depois `h/j/k/l` — move entre painéis
-- `Ctrl-a` depois `d` — sai da sessão sem matar nada (reconecta com `dev`)
+- `Ctrl-a` depois `d` — detach: volta pro fish sem fechar o Termux nem matar a sessão (reconecta com `dev` ou reabrindo o Termux)
 - Toque na barra inferior também troca de janela (mouse ligado)
 
 ## fish
@@ -27,6 +27,16 @@
 - `zh` mostra/esconde arquivos ocultos
 - `gh` home · `gp` ~/projects · `gd` Downloads
 - `q` sai (com `rr`, você fica na pasta onde parou)
+
+## Backup e restore
+- `pd-restore --list` — lista os backups de config
+- `pd-restore` — mostra o plano (dry-run, não muda nada)
+- `pd-restore --yes` — restaura o backup mais novo (salva o atual antes)
+- `pd-restore --prune` — mostra backups antigos além dos 3 mais novos (`--yes` apaga)
+
+## yazi (opcional, `--with-yazi`)
+- `yy` abre · setas ou `h/j/k/l` navega · `Enter` abre · `q` sai
+- O ranger (`rr`) continua instalado — usa o que preferir
 
 ## GitHub CLI (`gh`)
 - `gh auth login` — conecta sua conta do GitHub (uma vez por aparelho)
