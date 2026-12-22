@@ -137,6 +137,13 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.3.9
+
+Desinstalação justa: o instalador agora anota quais pacotes ele
+realmente instalou (`~/.config/pocketdev/installed-packages`).
+Pacote que você já tinha nunca é removido — e sem manifesto, o
+desinstalador não remove pacote nenhum.
+
 ## ~/novidades-v0.3.8
 
 O desinstalador ganhou menu também: roda `pd-uninstall` no

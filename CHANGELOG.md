@@ -4,6 +4,16 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.3.9 — 2026-12-22
+
+🇺🇸 Package manifest: installer records only the packages it
+installed; uninstaller removes exactly those, never packages you
+already had. No manifest, no package removal.
+
+🇧🇷 Manifesto de pacotes: o instalador anota só os pacotes que
+instalou; o desinstalador remove exatamente esses, nunca os que
+você já tinha. Sem manifesto, nenhum pacote é removido.
+
 ## v0.3.8 — 2026-12-22
 
 🇺🇸 Interactive uninstall menu: kit only / + restore / +

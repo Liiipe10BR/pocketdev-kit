@@ -13,12 +13,13 @@
 # Regras de segurança:
 # - Config modificada por você NÃO é apagada (só some se for idêntica
 #   à do kit, ou se você pedir --restore).
-# - Pacotes só saem com --packages, porque podem ser usados por
-#   outras coisas suas. Revise a lista no plano antes.
+# - Pacotes só saem com --packages E só os que o kit instalou
+#   (manifesto ~/.config/pocketdev/installed-packages). Pacote que
+#   você já tinha nunca é removido. Sem manifesto, nada sai.
 # - Backups ~/.pocketdev-backup-* nunca são apagados aqui.
 
 set -u
-VERSION="0.3.8"
+VERSION="0.3.9"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 YES=0
 RESTORE=0
@@ -44,7 +45,7 @@ if [ "$YES" != "1" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
   echo ""
   echo "  1) Só o kit          — configs do kit + scripts (pacotes ficam)"
   echo "  2) Kit + restaurar   — volta suas configs do backup mais novo"
-  echo "  3) Kit + pacotes     — remove também fish, tmux, neovim, ranger..."
+  echo "  3) Kit + pacotes     — remove só os pacotes que o kit instalou"
   echo "  4) Tudo              — restaurar backup + remover pacotes"
   echo "  q) Cancelar"
   echo ""
@@ -95,9 +96,12 @@ $HOME/bin/pocketdev-session
 $HOME/bin/pocketdev-restore
 $HOME/bin/pocketdev-uninstall
 $HOME/.config/pocketdev/profile
+$HOME/.config/pocketdev/installed-packages
 $HOME/.cache/pocketdev-greeting
 "
-KIT_PKGS="fish tmux neovim ranger fastfetch htop gh ripgrep fzf fd bat eza jq tree lazygit zoxide ncdu gitea yazi"
+MANIFEST="$HOME/.config/pocketdev/installed-packages"
+KIT_PKGS=""
+[ -f "$MANIFEST" ] && KIT_PKGS=$(tr "\n" " " < "$MANIFEST")
 
 # Backup mais novo (para --restore)
 NEWEST_BACKUP=""
@@ -118,8 +122,13 @@ else
 fi
 echo "Scripts e arquivos gerados do kit: removidos"
 if [ "$PACKAGES" = "1" ]; then
-  echo "Pacotes: serão desinstalados: $KIT_PKGS"
-  echo "  (git, python, node, curl etc. ficam — são de uso geral)"
+  if [ -n "$KIT_PKGS" ]; then
+    echo "Pacotes que o kit instalou e serão removidos: $KIT_PKGS"
+  else
+    echo "Pacotes: sem manifesto do kit — nenhum pacote será removido"
+    echo "  (não dá pra saber o que já era seu; segurança primeiro)"
+  fi
+  echo "  (pacote que você já tinha antes do kit nunca é removido)"
 else
   echo "Pacotes: ficam instalados (use --packages pra remover os do kit)"
 fi
@@ -164,7 +173,9 @@ rmdir "$HOME/.config/pocketdev" 2>/dev/null || true
 
 # 4) Pacotes, só se pedido
 if [ "$PACKAGES" = "1" ]; then
-  if command -v pkg >/dev/null 2>&1; then
+  if [ -z "$KIT_PKGS" ]; then
+    echo "Sem manifesto: nenhum pacote removido."
+  elif command -v pkg >/dev/null 2>&1; then
     # shellcheck disable=SC2086
     pkg uninstall -y $KIT_PKGS || echo "Warning: alguns pacotes não saíram; remova com: pkg uninstall $KIT_PKGS"
   else

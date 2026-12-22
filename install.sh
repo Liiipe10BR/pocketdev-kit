@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.3.8 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.3.9 — dev environment for Android/Termux.
 # Safe by default: without --yes it only prints the plan (dry-run).
 # Existing configs are backed up before anything is overwritten.
 #
@@ -16,7 +16,7 @@
 #   sh install.sh --yes --with-services # + sshd + wake-lock on every fish start
 
 set -u
-VERSION="0.3.8"
+VERSION="0.3.9"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROFILE=""
 MENU=0
@@ -151,9 +151,21 @@ if [ "$CONFIGS_ONLY" != "1" ]; then
   fi
   echo "Updating package lists..."
   pkg update -y || echo "Warning: pkg update failed, continuing anyway."
+  # Manifesto: anota quais pacotes o kit instalou (os que já existiam
+  # NÃO entram — o desinstalador só remove o que o kit trouxe).
+  MANIFEST_DIR="$HOME/.config/pocketdev"
+  MANIFEST="$MANIFEST_DIR/installed-packages"
+  mkdir -p "$MANIFEST_DIR"
+  touch "$MANIFEST"
   for p in $PKGS; do
+    if dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed"; then
+      echo "Already installed, keeping yours: $p"
+      continue
+    fi
     echo "Installing $p..."
-    if ! pkg install -y "$p"; then
+    if pkg install -y "$p"; then
+      grep -qx "$p" "$MANIFEST" || echo "$p" >> "$MANIFEST"
+    else
       FAILED="$FAILED $p"
       echo "  skipped (failed): $p"
     fi

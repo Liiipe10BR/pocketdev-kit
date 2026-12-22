@@ -138,6 +138,13 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.3.9
+
+Fair uninstall: the installer now records which packages it
+actually installed (`~/.config/pocketdev/installed-packages`).
+Packages you already had are never removed — and with no
+manifest, the uninstaller removes no packages at all.
+
 ## ~/whats-new-v0.3.8
 
 The uninstaller got a menu too: run `pd-uninstall` in a terminal
