@@ -28,6 +28,14 @@
 - `gh` home · `gp` ~/projects · `gd` Downloads
 - `q` sai (com `rr`, você fica na pasta onde parou)
 
+## GitHub CLI (`gh`)
+- `gh auth login` — conecta sua conta do GitHub (uma vez por aparelho)
+- `gh repo clone dono/repositorio` — clona um repositório
+- `gh repo create meu-projeto --public --source=. --push` — cria e publica a pasta atual
+- `gh repo view --web` — abre o repositório atual no navegador
+- `gh pr status` — PRs relacionados a você
+- `gh issue list` — issues do repositório atual
+
 ## OpenCode no Termux
 - O teclado virtual não manda `Shift+Tab`: use `Ctrl-x` depois `a`
   pra trocar de agente (build/plan)

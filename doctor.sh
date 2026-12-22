@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Doctor v0.3.0 — read-only diagnostic for the PocketDev Kit
+# PocketDev Doctor v0.3.2 — read-only diagnostic for the PocketDev Kit
 # (Termux + fish + tmux + Neovim + ranger + fastfetch + OpenCode).
 # No network. No secrets. It never prints config contents, tokens, e-mail,
 # device model, serial, IP, or file contents. Existence checks only.
@@ -10,7 +10,7 @@
 # "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.3.1"
+VERSION="0.3.2"
 PROFILE=""
 REPORT=0
 while [ $# -gt 0 ]; do
@@ -48,7 +48,7 @@ check_cmd() {
     SCORE=$((SCORE + points))
     ver=""
     case "$cmd" in
-      opencode|opencode1|tmux|git|node|bun|rg|curl|python3|fish|nvim|ranger|fastfetch|fzf|fd|bat|eza)
+      opencode|opencode1|tmux|git|gh|node|bun|rg|curl|python3|fish|nvim|ranger|fastfetch|fzf|fd|bat|eza)
         if command -v timeout >/dev/null 2>&1; then
           ver=$(timeout 5 "$cmd" --version 2>/dev/null | head -n 1)
           [ -z "$ver" ] && ver=$(timeout 5 "$cmd" -V 2>/dev/null | head -n 1)
@@ -129,6 +129,7 @@ run() {
   fi
   check_cmd "tmux (sessions survive app switches)" 15 tmux "pkg install tmux"
   check_cmd "git" 15 git "pkg install git"
+  check_cmd "GitHub CLI (gh)" 5 gh "pkg install gh"
   check_cmd "ripgrep (rg, used by agents)" 10 rg "pkg install ripgrep"
   check_cmd "curl" 5 curl "pkg install curl"
   check_cmd "node" 5 node "pkg install nodejs-lts"

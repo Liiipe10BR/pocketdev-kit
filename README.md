@@ -19,7 +19,8 @@ esse celular num ambiente de desenvolvimento de verdade, com um comando:
 | **Neovim + plugins** | editor leve: tema, busca fuzzy, git, atalhos |
 | **ranger** | gerenciador de arquivos no terminal, com preview |
 | **fastfetch + htop** | info do sistema e processos, em versão enxuta pra celular |
-| **Git, Python, Node.js LTS** | a base pra programar de verdade (perfil full) |
+| **Git + GitHub CLI (`gh`)** | versionar, clonar, criar repositórios e publicar direto do celular (todos os perfis) |
+| **Python, Node.js LTS** | a base pra programar de verdade (perfil full) |
 | **Gitea local** (opcional) | seu próprio servidor Git no celular, só em 127.0.0.1 |
 | git, ripgrep, fzf, fd, bat, eza | o kit de ferramentas moderno |
 
@@ -53,8 +54,8 @@ O menu pergunta seu estilo: **1) Dev + AI** (tudo), **2) Dev raiz**
 (editor e ferramentas, sem IA) ou **3) Vibe code** (OpenCode como
 agente, kit enxuto).
 Sem menu, os atalhos são `--profile raiz|vibe|ambos`. Perfis técnicos:
-- `essential` — fish, tmux, Neovim, ranger, fastfetch, htop e ferramentas base
-- `full` — essential + Node.js LTS, Python, SSH, GitHub CLI, lazygit, zoxide
+- `essential` — fish, tmux, Neovim, ranger, fastfetch, htop, Git, GitHub CLI e ferramentas base
+- `full` — essential + Node.js LTS, Python, SSH, lazygit, zoxide
 - `ai` — full + OpenCode (build nativa do Hope2333/opencode-termux)
 - `--with-gitea` — soma um Gitea local (só 127.0.0.1:3000, registro fechado,
   scripts `gitea-start`/`gitea-stop`/`gitea-backup`)
@@ -86,6 +87,8 @@ ai                    # OpenCode direto
 v arquivo.js          # Neovim
 rr                    # ranger (sai na pasta onde você parou)
 proj                  # pula pra uma pasta de projeto com busca fuzzy
+gh auth login         # conecta sua conta do GitHub (uma vez)
+gh repo create meu-projeto --public --source=. --push
 ```
 
 Atalhos completos em `CHEATSHEET.md`.
@@ -103,12 +106,20 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.3.1
+
+O **GitHub CLI (`gh`)** agora entra em todos os perfis — Dev + AI,
+Dev raiz e Vibe code — pra clonar, criar repositórios e publicar
+projetos direto do celular. O Doctor também passou a conferir se o
+`gh` está instalado. Depois de instalar, conecte sua conta uma vez
+com `gh auth login`.
+
 ## ~/novidades-v0.3
 
 Configs revisadas a partir de um setup real de Termux: Neovim modular
 (init + config/lazy + plugins), tmux em `usr/etc` com truecolor e
 clipboard do Android, fastfetch enxuto, ranger com preview leve,
-htop ordenado por CPU, teclas extras de programação no
+htop ordenado por CPU, teclas extras enxutas no
 `termux.properties`, atalhos de Git/Python/Node no fish e Gitea local
 opcional. Nada de dado pessoal: sessão, usuário e segredos são seus.
 

@@ -1,20 +1,20 @@
 #!/bin/sh
-# PocketDev Kit installer v0.3.0 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.3.1 — dev environment for Android/Termux.
 # Safe by default: without --yes it only prints the plan (dry-run).
 # Existing configs are backed up before anything is overwritten.
 #
 # Usage:
 #   sh install.sh                              # menu interativo (dev raiz / vibe code / ambos)
 #   sh install.sh --profile raiz|vibe|ambos    # atalhos do menu
-#   sh install.sh --yes                        # install essential
-#   sh install.sh --yes --profile full         # + node, python, gh, lazygit...
+#   sh install.sh --yes                        # install essential (inclui GitHub CLI)
+#   sh install.sh --yes --profile full         # + node, python, lazygit...
 #   sh install.sh --yes --profile ai           # full + OpenCode (Hope2333 build)
 #   sh install.sh --yes --set-fish-shell       # also make fish the login shell
 #   sh install.sh --yes --configs-only         # only copy configs (no pkg)
 #   sh install.sh --yes --profile full --with-gitea  # + local Gitea (127.0.0.1:3000)
 
 set -u
-VERSION="0.3.0"
+VERSION="0.3.1"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROFILE=""
 MENU=0
@@ -88,8 +88,8 @@ case "$PROFILE" in
 esac
 [ "$PROFILE" = "ai" ] && WITH_OPENCODE=1
 
-ESSENTIAL_PKGS="fish tmux neovim ranger fastfetch htop git ripgrep fzf fd bat eza curl unzip zip jq tree"
-FULL_PKGS="nodejs-lts python openssh gh lazygit zoxide ncdu rsync wget"
+ESSENTIAL_PKGS="fish tmux neovim ranger fastfetch htop git gh ripgrep fzf fd bat eza curl unzip zip jq tree"
+FULL_PKGS="nodejs-lts python openssh lazygit zoxide ncdu rsync wget"
 PKGS="$ESSENTIAL_PKGS"
 if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then
   PKGS="$PKGS $FULL_PKGS"
@@ -247,4 +247,5 @@ echo "Done. Next steps:"
 echo "  1. Open a new Termux session (fastfetch should greet you if fish is your shell)"
 echo "  2. Run: ~/bin/pocketdev-doctor"
 echo "  3. Start coding: ~/bin/pocketdev-session \"\$HOME\""
-echo "  4. First Neovim launch downloads plugins (needs internet, one time)"
+echo "  4. Optional: gh auth login (GitHub CLI, pra criar/clonar repos do celular)"
+echo "  5. First Neovim launch downloads plugins (needs internet, one time)"
