@@ -11,7 +11,8 @@
 ## fish
 - `ai` OpenCode · `v` Neovim · `rr` ranger · `doctor` diagnóstico
 - `gs` git status · `gl` git log bonito · `ga/gc/gp/gpl` add/commit/push/pull
-- `ll` lista detalhada · `lt` árvore de pastas · `proj` pula pra projeto
+- `ll` lista detalhada · `lt` árvore de pastas
+- `z <nome>` pula pra pasta conhecida (zoxide) · `zi`/`proj` escolhe com busca fuzzy
 - `mkcd pasta` cria e entra · `..` / `...` sobe pastas
 - Seta pra direita aceita a sugestão cinza do fish
 

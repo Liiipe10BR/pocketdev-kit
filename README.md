@@ -136,6 +136,12 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.3.5
+
+The promised `proj` shortcut now actually exists: it opens
+zoxide's fuzzy folder picker (`zi`), with a clear message if
+zoxide isn't installed.
+
 ## ~/whats-new-v0.3.4
 
 Fastfetch greeting in both places now: inside the first tmux

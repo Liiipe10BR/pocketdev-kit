@@ -135,6 +135,12 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.3.5
+
+O atalho `proj`, que o README prometia, agora existe de verdade:
+abre a busca fuzzy de pastas do zoxide (`zi`), com mensagem
+clara se o zoxide não estiver instalado.
+
 ## ~/novidades-v0.3.4
 
 Fastfetch de boas-vindas nos dois lugares: dentro do primeiro

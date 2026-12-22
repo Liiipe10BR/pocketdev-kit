@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.3.4 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.3.5 — dev environment for Android/Termux.
 # Safe by default: without --yes it only prints the plan (dry-run).
 # Existing configs are backed up before anything is overwritten.
 #
@@ -15,7 +15,7 @@
 #   sh install.sh --yes --with-yazi    # + yazi file manager (optional, ranger stays)
 
 set -u
-VERSION="0.3.4"
+VERSION="0.3.5"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 PROFILE=""
 MENU=0

@@ -4,6 +4,16 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.3.5 — 2026-12-22
+
+🇺🇸 The `proj` shortcut the README promised now exists: it opens
+zoxide's fuzzy folder picker (`zi`), with a clear message when
+zoxide isn't installed. CHEATSHEET gained the `z`/`zi` shortcuts.
+
+🇧🇷 O atalho `proj` que o README prometia agora existe: abre a
+busca fuzzy de pastas do zoxide (`zi`), com mensagem clara quando
+o zoxide não está instalado. CHEATSHEET ganhou os atalhos `z`/`zi`.
+
 ## v0.3.4 — 2026-12-22
 
 🇺🇸 Fastfetch greeting in both places: inside the first tmux pane

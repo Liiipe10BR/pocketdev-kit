@@ -27,6 +27,14 @@ end
     alias rr ranger
     alias yy yazi
     alias pd-restore '$HOME/bin/pocketdev-restore'
+    # proj: pula pra uma pasta conhecida com busca fuzzy (zoxide)
+    function proj
+        if type -q zi
+            zi $argv
+        else
+            echo "proj precisa do zoxide (perfil full): pkg install zoxide"
+        end
+    end
     alias ll 'eza -la --icons'
     alias lt 'eza --tree --level=2 --icons'
     abbr -a ga 'git add'
