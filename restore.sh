@@ -17,7 +17,7 @@
 #   sh restore.sh --prune=5 --yes  # keep the newest 5 instead
 
 set -u
-VERSION="0.3.3"
+VERSION="0.3.4"
 YES=0
 LIST=0
 MENU=0

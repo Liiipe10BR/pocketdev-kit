@@ -135,6 +135,12 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.3.4
+
+Fastfetch de boas-vindas nos dois lugares: dentro do primeiro
+painel do tmux ao criar a sessão, e na sessão normal do fish
+ao desanexar (ou quando uma nova sessão do Termux fica no fish).
+
 ## ~/novidades-v0.3.3
 
 O kit ficou bilíngue e mais fácil de operar: **README em inglês e

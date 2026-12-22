@@ -136,6 +136,12 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.3.4
+
+Fastfetch greeting in both places now: inside the first tmux
+pane when the session is created, and in the plain fish session
+after detaching (or when a new Termux session stays in fish).
+
 ## ~/whats-new-v0.3.3
 
 The kit went bilingual and easier to drive: **README in English and

@@ -59,6 +59,14 @@ if status is-interactive
                 # fica no fish puro (atalhos do Termux trocam de sessão).
                 if test (tmux list-clients -t pocketdev 2>/dev/null | count) -eq 0
                     tmux attach-session -t pocketdev
+                    # Voltou do tmux (detach ou sessão encerrada):
+                    # fastfetch também na sessão normal.
+                    if type -q fastfetch
+                        fastfetch
+                    end
+                else if type -q fastfetch
+                    # Sessão normal, fish puro: greeting aqui também.
+                    fastfetch
                 end
             else
                 # Marca pro primeiro painel mostrar o fastfetch lá
@@ -67,6 +75,9 @@ if status is-interactive
                 mkdir -p $HOME/.cache
                 touch $HOME/.cache/pocketdev-greeting
                 tmux new-session -s pocketdev
+                if type -q fastfetch
+                    fastfetch
+                end
             end
         else if type -q fastfetch
             fastfetch

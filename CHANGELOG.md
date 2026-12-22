@@ -4,6 +4,18 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.3.4 — 2026-12-22
+
+🇺🇸 Fastfetch greeting in both places: inside the first tmux pane
+on session creation, and in the plain fish session after detaching
+(or when a new Termux session stays in fish while tmux is attached
+elsewhere).
+
+🇧🇷 Fastfetch de boas-vindas nos dois lugares: dentro do primeiro
+painel do tmux ao criar a sessão, e na sessão normal do fish ao
+desanexar (ou quando uma nova sessão do Termux fica no fish com o
+tmux anexado em outro lugar).
+
 ## v0.3.3 — 2026-12-22
 
 🇺🇸 The kit went bilingual and easier to drive: README in English
