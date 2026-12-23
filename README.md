@@ -39,7 +39,7 @@ it, and update later with `git pull`):
 pkg install git
 git clone https://github.com/Liiipe10BR/pocketdev-kit
 cd pocketdev-kit
-sh install.sh                       # menu: Dev + AI / Dev raiz / Vibe code
+sh pocketdev.sh                     # central menu: Enter installs the kit
 ```
 
 No git? Plan B is downloading the tarball with curl — download, look,
@@ -50,10 +50,14 @@ pkg install curl tar
 curl -L https://github.com/Liiipe10BR/pocketdev-kit/archive/refs/heads/main.tar.gz -o pocketdev.tar.gz
 tar xzf pocketdev.tar.gz
 cd pocketdev-kit-main
-sh install.sh                       # menu: Dev + AI / Dev raiz / Vibe code
+sh pocketdev.sh                     # central menu: Enter installs the kit
 ```
 
-The menu asks your style: **1) Dev + AI** (everything), **2) Dev raiz**
+`pocketdev.sh` is the kit's **central menu**: tmux session, Doctor,
+install/update, restore, cheatsheet and uninstall, all numbered in
+one place (once installed it becomes the `pocketdev` command, alias
+`pd`). The first time, Enter installs — then the installer asks your
+style: **1) Dev + AI** (everything), **2) Dev raiz**
 (editor and tools, no AI) or **3) Vibe code** (OpenCode as the agent,
 lean kit) — then the optional extras: yazi, local Gitea and fish as
 the default shell, all yes/no, no flags to memorize.
@@ -77,11 +81,11 @@ To go back, there's **restore** — also safe by default, without
 `--yes` it only shows the plan:
 
 ```sh
-sh restore.sh            # interactive menu: pick a backup by number
-sh restore.sh --list     # list available backups (with sizes)
-sh restore.sh --yes      # restore the newest backup for real
-sh restore.sh --prune    # show old backups beyond the newest 3
-sh restore.sh --prune --yes  # delete the old ones, keep the newest 3
+pocketdev restore            # interactive menu: pick a backup by number
+pocketdev restore --list     # list available backups (with sizes)
+pocketdev restore --yes      # restore the newest backup for real
+pocketdev restore --prune    # show old backups beyond the newest 3
+pocketdev restore --prune --yes  # delete the old ones, keep the newest 3
 ```
 
 Reinstalling doesn't duplicate backups: a config that's already
@@ -100,10 +104,10 @@ Already cloned? No need to clone again — inside the kit folder:
 ```sh
 cd ~/pocketdev-kit
 git pull
-sh install.sh
+pocketdev                           # central menu, item 3 (or: sh lib/install.sh)
 ```
 
-`git pull` downloads only what changed. Running `install.sh` again
+`git pull` downloads only what changed. Running the installer again
 applies the new stuff (backing up your current configs, as always)
 and you pick your profile in the menu again — keep the same one or
 switch.
@@ -111,6 +115,7 @@ switch.
 ## ~/daily-use
 
 ```sh
+pocketdev             # central menu (alias: pd) — session, doctor, everything
 dev ~/my-project      # opens the session: agent | editor | files | dev | git
 doctor                # grades your setup and lists what's missing
 ai                    # OpenCode, straight away
@@ -138,6 +143,17 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.4.0
+
+Central menu: `pocketdev` (alias `pd`) puts session, Doctor,
+install/update, restore, cheatsheet and uninstall in one numbered
+menu that adapts to the phone — Enter installs the first time and
+opens the session afterwards. The menu only calls the existing
+scripts: dry-run, confirmations and the package manifest are
+unchanged, and the old shortcuts (`dev`, `doctor`, `pd-restore`)
+still work. Only `pocketdev.sh` sits at the repo root — the other
+scripts live in `lib/`.
+
 ## ~/whats-new-v0.3.9
 
 Fair uninstall: the installer now records which packages it
@@ -155,7 +171,7 @@ outside a terminal.
 ## ~/whats-new-v0.3.7
 
 Didn't like it? Now there's a way out: `pd-uninstall` (or
-`sh uninstall.sh`) removes the kit — dry-run by default, configs
+`pocketdev uninstall`) removes the kit — dry-run by default, configs
 you modified are kept, `--restore` brings your newest backup
 back, and `--packages` also removes the kit's packages. Your
 backups are never deleted by the uninstaller.
@@ -198,12 +214,6 @@ lipe@termux ~ doctor
 PocketDev score: 92/100
 Verdict: ready to code from your phone.
 ```
-## Support
-
-PocketDev Kit is free and open source. If it helps you code with or without a PC, consider supporting development and testing on weak hardware:
-
-- [GitHub Sponsors](https://github.com/sponsors/Liiipe10BR)
-- [Ko-fi](https://ko-fi.com/liiipe10br)
 
 ## ~/license
 

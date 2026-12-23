@@ -6,18 +6,18 @@
 # itself be undone.
 #
 # Usage:
-#   sh restore.sh                  # interactive menu (terminal) / dry-run (script)
-#   sh restore.sh --menu           # force the interactive menu
-#   sh restore.sh --yes            # restore the newest backup
-#   sh restore.sh --list           # list available backups
-#   sh restore.sh ~/.pocketdev-backup-20261221-193330 --yes
+#   sh lib/restore.sh                  # interactive menu (terminal) / dry-run (script)
+#   sh lib/restore.sh --menu           # force the interactive menu
+#   sh lib/restore.sh --yes            # restore the newest backup
+#   sh lib/restore.sh --list           # list available backups
+#   sh lib/restore.sh ~/.pocketdev-backup-20261221-193330 --yes
 #                                  # restore a specific backup
-#   sh restore.sh --prune          # show old backups beyond the newest 3
-#   sh restore.sh --prune --yes    # delete them (keeps the newest 3)
-#   sh restore.sh --prune=5 --yes  # keep the newest 5 instead
+#   sh lib/restore.sh --prune          # show old backups beyond the newest 3
+#   sh lib/restore.sh --prune --yes    # delete them (keeps the newest 3)
+#   sh lib/restore.sh --prune=5 --yes  # keep the newest 5 instead
 
 set -u
-VERSION="0.3.9"
+VERSION="0.4.0"
 YES=0
 LIST=0
 MENU=0
@@ -35,7 +35,7 @@ while [ $# -gt 0 ]; do
     --prune) PRUNE=1 ;;
     --prune=*) PRUNE=1; KEEP="${1#--prune=}" ;;
     -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
-    -*) echo "Unknown option: $1" >&2; echo "Try: sh restore.sh --help" >&2; exit 2 ;;
+    -*) echo "Unknown option: $1" >&2; echo "Try: sh lib/restore.sh --help" >&2; exit 2 ;;
     *)
       if [ -n "$BACKUP_DIR" ]; then
         echo "Only one backup folder at a time." >&2; exit 2
@@ -137,7 +137,7 @@ if [ "$PRUNE" = "1" ]; then
       echo "would delete: $d"
     fi
   done
-  [ "$YES" != "1" ] && echo "Dry-run only. To delete: sh restore.sh --prune=$KEEP --yes"
+  [ "$YES" != "1" ] && echo "Dry-run only. To delete: sh lib/restore.sh --prune=$KEEP --yes"
   exit 0
 fi
 
@@ -156,7 +156,7 @@ fi
 
 if [ ! -d "$BACKUP_DIR" ]; then
   echo "Backup folder not found: $BACKUP_DIR" >&2
-  echo "Run: sh restore.sh --list" >&2
+  echo "Run: sh lib/restore.sh --list" >&2
   exit 1
 fi
 
@@ -197,7 +197,7 @@ fi
 
 if [ "$YES" != "1" ]; then
   echo "Dry-run only. Nothing was restored or changed."
-  echo "To restore: sh restore.sh \"$BACKUP_DIR\" --yes"
+  echo "To restore: sh lib/restore.sh \"$BACKUP_DIR\" --yes"
   exit 0
 fi
 

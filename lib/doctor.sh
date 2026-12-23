@@ -1,16 +1,16 @@
 #!/bin/sh
-# PocketDev Doctor v0.3.3 — read-only diagnostic for the PocketDev Kit
+# PocketDev Doctor v0.4.0 — read-only diagnostic for the PocketDev Kit
 # (Termux + fish + tmux + Neovim + ranger + fastfetch + OpenCode).
 # No network. No secrets. It never prints config contents, tokens, e-mail,
 # device model, serial, IP, or file contents. Existence checks only.
 # Usage:
-#   sh pocketdev-doctor.sh [--profile raiz|vibe|ambos]
-#   sh pocketdev-doctor.sh --report   # also writes ./pocketdev-report.txt
+#   pocketdev doctor [--profile raiz|vibe|ambos]
+#   pocketdev doctor --report   # also writes ./pocketdev-report.txt
 # Profile defaults to ~/.config/pocketdev/profile (written by install.sh).
 # "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.3.4"
+VERSION="0.4.0"
 PROFILE=""
 REPORT=0
 while [ $# -gt 0 ]; do
@@ -149,7 +149,8 @@ run() {
   if command -v gitea >/dev/null 2>&1; then emit "[ok]   gitea (optional local git server)"; else emit "[info] gitea not installed (optional: --with-gitea)"; fi
   if [ -f "$HOME/.config/fish/conf.d/pocketdev-services.fish" ]; then emit "[ok]   services (sshd + wake-lock on fish start)"; else emit "[info] services off (optional: --with-services)"; fi
   if command -v yazi >/dev/null 2>&1; then emit "[ok]   yazi (optional file manager)"; else emit "[info] yazi not installed (optional: --with-yazi)"; fi
-  if [ -e "$HOME/bin/pocketdev-restore" ]; then emit "[ok]   pocketdev-restore (undo a config install)"; else emit "[info] pocketdev-restore not installed (re-run install.sh)"; fi
+  if [ -e "$HOME/bin/pocketdev-restore" ]; then emit "[ok]   pocketdev-restore (undo a config install)"; else emit "[info] pocketdev-restore not installed (re-run: pocketdev install)"; fi
+  if [ -e "$HOME/bin/pocketdev" ]; then emit "[ok]   pocketdev menu (session, doctor, install, restore, uninstall)"; else emit "[info] pocketdev menu not installed (re-run: pocketdev install)"; fi
   emit ""
 
   emit "== Config & safety =="

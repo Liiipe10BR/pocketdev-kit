@@ -3,12 +3,13 @@
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
 #
 # Usage:
-#   sh uninstall.sh                    # plano (dry-run)
-#   sh uninstall.sh --yes              # remove configs do kit + scripts
-#   sh uninstall.sh --yes --restore    # + restaura o backup mais novo
-#   sh uninstall.sh --yes --packages   # + desinstala os pacotes do kit
-#   sh uninstall.sh --yes --restore --packages
-#   sh uninstall.sh --menu             # menu interativo
+#   sh lib/uninstall.sh                    # plano (dry-run)
+#   sh lib/uninstall.sh --yes              # remove configs do kit + scripts
+#   sh lib/uninstall.sh --yes --restore    # + restaura o backup mais novo
+#   sh lib/uninstall.sh --yes --packages   # + desinstala os pacotes do kit
+#   sh lib/uninstall.sh --yes --restore --packages
+#   sh lib/uninstall.sh --menu             # menu interativo
+#   pocketdev uninstall                # pelo menu central
 #
 # Regras de segurança:
 # - Config modificada por você NÃO é apagada (só some se for idêntica
@@ -19,8 +20,9 @@
 # - Backups ~/.pocketdev-backup-* nunca são apagados aqui.
 
 set -u
-VERSION="0.3.9"
+VERSION="0.4.0"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 YES=0
 RESTORE=0
 PACKAGES=0
@@ -91,11 +93,13 @@ configs/gitea/app.ini.template|$HOME/.config/gitea/app.ini.template
 "
 GENERATED="
 $HOME/.config/fish/conf.d/pocketdev-services.fish
+$HOME/bin/pocketdev
 $HOME/bin/pocketdev-doctor
 $HOME/bin/pocketdev-session
 $HOME/bin/pocketdev-restore
 $HOME/bin/pocketdev-uninstall
 $HOME/.config/pocketdev/profile
+$HOME/.config/pocketdev/kit-dir
 $HOME/.config/pocketdev/installed-packages
 $HOME/.cache/pocketdev-greeting
 "
@@ -137,7 +141,7 @@ echo ""
 
 if [ "$YES" != "1" ]; then
   echo "Dry-run only. Nothing was removed."
-  echo "To uninstall: sh uninstall.sh --yes [--restore] [--packages]"
+  echo "To uninstall: sh lib/uninstall.sh --yes [--restore] [--packages]"
   exit 0
 fi
 
@@ -154,7 +158,7 @@ fi
 printf '%s\n' "$CONFIG_PAIRS" | while IFS='|' read -r src dst; do
   [ -n "$src" ] || continue
   [ -e "$dst" ] || continue
-  if [ -f "$SCRIPT_DIR/$src" ] && cmp -s "$SCRIPT_DIR/$src" "$dst"; then
+  if [ -f "$KIT_ROOT/$src" ] && cmp -s "$KIT_ROOT/$src" "$dst"; then
     rm -f "$dst" && echo "removed: $dst"
   elif [ "$RESTORE" = "1" ] && [ -n "$NEWEST_BACKUP" ]; then
     : # restore já cuidou; o que sobrou é seu

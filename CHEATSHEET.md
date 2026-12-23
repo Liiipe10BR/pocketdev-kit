@@ -1,5 +1,10 @@
 # PocketDev — atalhos pra tela pequena
 
+## Menu central
+- `pocketdev` (ou `pd`) — menu com sessão, doctor, instalar/atualizar, restore e desinstalar; Enter abre a sessão (ou instala, se o kit ainda não estiver instalado)
+- `pocketdev doctor` · `pocketdev session ~/projeto` · `pocketdev restore` — atalhos diretos, sem menu
+- No repo, antes de instalar: `sh pocketdev.sh`
+
 ## Sessão (tmux)
 - `dev ~/projeto` — abre/reconecta na sessão PocketDev
 - `Ctrl-a` depois `1`–`5` — troca de janela (agent, editor, files, dev, git)
@@ -9,7 +14,7 @@
 - Toque na barra inferior também troca de janela (mouse ligado)
 
 ## fish
-- `ai` OpenCode · `v` Neovim · `rr` ranger · `doctor` diagnóstico
+- `pd` menu central · `ai` OpenCode · `v` Neovim · `rr` ranger · `doctor` diagnóstico
 - `gs` git status · `gl` git log bonito · `ga/gc/gp/gpl` add/commit/push/pull
 - `ll` lista detalhada · `lt` árvore de pastas
 - `z <nome>` pula pra pasta conhecida (zoxide) · `zi`/`proj` escolhe com busca fuzzy
@@ -31,7 +36,7 @@
 
 ## Backup e restore
 - `pd-restore --list` — lista os backups de config
-- `sh restore.sh` no terminal abre menu interativo: escolhe o backup pelo número (Enter = mais novo), `p` limpa antigos, `q` sai
+- `pocketdev restore` no terminal abre menu interativo: escolhe o backup pelo número (Enter = mais novo), `p` limpa antigos, `q` sai
 - `pd-restore` — no terminal abre o menu; fora dele, mostra o plano (dry-run, não muda nada)
 - `pd-restore --yes` — restaura o backup mais novo (salva o atual antes)
 - `pd-restore --prune` — mostra backups antigos além dos 3 mais novos (`--yes` apaga)

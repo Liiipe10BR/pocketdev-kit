@@ -4,6 +4,34 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.4.0 — 2026-12-23
+
+🇺🇸 Central menu: `pocketdev` (alias `pd`) puts session, Doctor,
+install/update, restore, cheatsheet and uninstall in one numbered
+menu that adapts to the phone's state (Enter installs when the kit
+isn't installed yet, opens the tmux session afterwards). The menu
+only calls the existing scripts — dry-run, confirmations, flags and
+the package manifest are unchanged, and every script still works on
+its own (`pocketdev doctor`, `dev`, `pd-restore`...). The installer
+records the kit folder (`~/.config/pocketdev/kit-dir`) so
+update/uninstall work from anywhere; the uninstaller removes the
+menu and that record too. Doctor reports whether the menu is
+installed (info only, score unchanged). Only `pocketdev.sh` sits
+at the repo root now; the other scripts moved to `lib/`.
+
+🇧🇷 Menu central: `pocketdev` (atalho `pd`) junta sessão, Doctor,
+instalar/atualizar, restore, cheatsheet e desinstalar num menu
+numerado que se adapta ao estado do celular (Enter instala quando o
+kit ainda não está instalado, e abre a sessão tmux depois). O menu
+só chama os scripts que já existiam — dry-run, confirmações, flags
+e manifesto de pacotes iguais, e cada script continua funcionando
+sozinho (`pocketdev doctor`, `dev`, `pd-restore`...). O instalador
+anota a pasta do kit (`~/.config/pocketdev/kit-dir`) pra
+atualizar/desinstalar de qualquer lugar; o desinstalador remove o
+menu e esse registro também. O Doctor mostra se o menu está
+instalado (só informação, nota igual). Na raiz só fica o
+`pocketdev.sh`; os outros scripts foram pra `lib/`.
+
 ## v0.3.9 — 2026-12-22
 
 🇺🇸 Package manifest: installer records only the packages it

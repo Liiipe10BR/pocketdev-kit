@@ -20,7 +20,8 @@ if status is-interactive
     alias gitea-backup '$HOME/bin/gitea-backup'
 end
 
-    # PocketDev: sessão, diagnóstico e agente
+    # PocketDev: menu central, sessão, diagnóstico e agente
+    alias pd '$HOME/bin/pocketdev'
     alias dev '$HOME/bin/pocketdev-session'
     alias doctor '$HOME/bin/pocketdev-doctor'
     alias ai opencode

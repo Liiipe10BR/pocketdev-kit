@@ -1,23 +1,25 @@
 #!/bin/sh
-# PocketDev Kit installer v0.3.9 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.4.0 — dev environment for Android/Termux.
 # Safe by default: without --yes it only prints the plan (dry-run).
 # Existing configs are backed up before anything is overwritten.
 #
 # Usage:
-#   sh install.sh                              # menu interativo (dev raiz / vibe code / ambos)
-#   sh install.sh --profile raiz|vibe|ambos    # atalhos do menu
-#   sh install.sh --yes                        # install essential (inclui GitHub CLI)
-#   sh install.sh --yes --profile full         # + node, python, lazygit...
-#   sh install.sh --yes --profile ai           # full + OpenCode (Hope2333 build)
-#   sh install.sh --yes --set-fish-shell       # also make fish the login shell
-#   sh install.sh --yes --configs-only         # only copy configs (no pkg)
-#   sh install.sh --yes --profile full --with-gitea  # + local Gitea (127.0.0.1:3000)
-#   sh install.sh --yes --with-yazi    # + yazi file manager (optional, ranger stays)
-#   sh install.sh --yes --with-services # + sshd + wake-lock on every fish start
+#   sh pocketdev.sh                            # menu central (sessão, doctor, install, restore, uninstall)
+#   sh lib/install.sh                              # menu interativo (dev raiz / vibe code / ambos)
+#   sh lib/install.sh --profile raiz|vibe|ambos    # atalhos do menu
+#   sh lib/install.sh --yes                        # install essential (inclui GitHub CLI)
+#   sh lib/install.sh --yes --profile full         # + node, python, lazygit...
+#   sh lib/install.sh --yes --profile ai           # full + OpenCode (Hope2333 build)
+#   sh lib/install.sh --yes --set-fish-shell       # also make fish the login shell
+#   sh lib/install.sh --yes --configs-only         # only copy configs (no pkg)
+#   sh lib/install.sh --yes --profile full --with-gitea  # + local Gitea (127.0.0.1:3000)
+#   sh lib/install.sh --yes --with-yazi    # + yazi file manager (optional, ranger stays)
+#   sh lib/install.sh --yes --with-services # + sshd + wake-lock on every fish start
 
 set -u
-VERSION="0.3.9"
+VERSION="0.4.0"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""
 MENU=0
 YES=0
@@ -50,7 +52,7 @@ while [ $# -gt 0 ]; do
       ;;
     *)
       echo "Unknown option: $1" >&2
-      echo "Try: sh install.sh --help" >&2
+      echo "Try: sh lib/install.sh --help" >&2
       exit 2
       ;;
   esac
@@ -137,7 +139,7 @@ echo ""
 
 if [ "$YES" != "1" ]; then
   echo "Dry-run only. Nothing was installed or changed."
-  echo "To install: sh install.sh --yes --profile $PROFILE"
+  echo "To install: sh lib/install.sh --yes --profile $PROFILE"
   exit 0
 fi
 
@@ -217,24 +219,24 @@ install_config() {
 }
 
 TMUX_DST="${PREFIX:-$HOME/../usr}/etc/tmux.conf"
-install_config "$SCRIPT_DIR/configs/fish/config.fish"      "$HOME/.config/fish/config.fish"
-install_config "$SCRIPT_DIR/configs/fish/conf.d/dev.fish"  "$HOME/.config/fish/conf.d/dev.fish"
-install_config "$SCRIPT_DIR/configs/tmux/tmux.conf"        "$TMUX_DST"
-install_config "$SCRIPT_DIR/configs/nvim/init.lua"         "$HOME/.config/nvim/init.lua"
-install_config "$SCRIPT_DIR/configs/nvim/lua/config/lazy.lua"   "$HOME/.config/nvim/lua/config/lazy.lua"
-install_config "$SCRIPT_DIR/configs/nvim/lua/plugins/init.lua"  "$HOME/.config/nvim/lua/plugins/init.lua"
-install_config "$SCRIPT_DIR/configs/nvim/lua/plugins/termux.lua" "$HOME/.config/nvim/lua/plugins/termux.lua"
-install_config "$SCRIPT_DIR/configs/nvim/lua/plugins/ui.lua"    "$HOME/.config/nvim/lua/plugins/ui.lua"
-install_config "$SCRIPT_DIR/configs/ranger/rc.conf"        "$HOME/.config/ranger/rc.conf"
-install_config "$SCRIPT_DIR/configs/ranger/rifle.conf"     "$HOME/.config/ranger/rifle.conf"
-install_config "$SCRIPT_DIR/configs/ranger/scope.sh"       "$HOME/.config/ranger/scope.sh"
-install_config "$SCRIPT_DIR/configs/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
-install_config "$SCRIPT_DIR/configs/htop/htoprc"           "$HOME/.config/htop/htoprc"
-install_config "$SCRIPT_DIR/configs/termux/termux.properties" "$HOME/.termux/termux.properties"
-install_config "$SCRIPT_DIR/configs/npmrc"                 "$HOME/.npmrc"
+install_config "$KIT_ROOT/configs/fish/config.fish"      "$HOME/.config/fish/config.fish"
+install_config "$KIT_ROOT/configs/fish/conf.d/dev.fish"  "$HOME/.config/fish/conf.d/dev.fish"
+install_config "$KIT_ROOT/configs/tmux/tmux.conf"        "$TMUX_DST"
+install_config "$KIT_ROOT/configs/nvim/init.lua"         "$HOME/.config/nvim/init.lua"
+install_config "$KIT_ROOT/configs/nvim/lua/config/lazy.lua"   "$HOME/.config/nvim/lua/config/lazy.lua"
+install_config "$KIT_ROOT/configs/nvim/lua/plugins/init.lua"  "$HOME/.config/nvim/lua/plugins/init.lua"
+install_config "$KIT_ROOT/configs/nvim/lua/plugins/termux.lua" "$HOME/.config/nvim/lua/plugins/termux.lua"
+install_config "$KIT_ROOT/configs/nvim/lua/plugins/ui.lua"    "$HOME/.config/nvim/lua/plugins/ui.lua"
+install_config "$KIT_ROOT/configs/ranger/rc.conf"        "$HOME/.config/ranger/rc.conf"
+install_config "$KIT_ROOT/configs/ranger/rifle.conf"     "$HOME/.config/ranger/rifle.conf"
+install_config "$KIT_ROOT/configs/ranger/scope.sh"       "$HOME/.config/ranger/scope.sh"
+install_config "$KIT_ROOT/configs/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
+install_config "$KIT_ROOT/configs/htop/htoprc"           "$HOME/.config/htop/htoprc"
+install_config "$KIT_ROOT/configs/termux/termux.properties" "$HOME/.termux/termux.properties"
+install_config "$KIT_ROOT/configs/npmrc"                 "$HOME/.npmrc"
 if [ "$WITH_OPENCODE" = "1" ]; then
-  install_config "$SCRIPT_DIR/configs/opencode/cli.json"   "$HOME/.config/opencode/cli.json"
-  install_config "$SCRIPT_DIR/configs/opencode/plugins/sidebar-extras/tui.tsx" "$HOME/.config/opencode/plugins/sidebar-extras/tui.tsx"
+  install_config "$KIT_ROOT/configs/opencode/cli.json"   "$HOME/.config/opencode/cli.json"
+  install_config "$KIT_ROOT/configs/opencode/plugins/sidebar-extras/tui.tsx" "$HOME/.config/opencode/plugins/sidebar-extras/tui.tsx"
   for k in "$HOME"/.config/opencode/*.key; do
     [ -e "$k" ] && chmod 600 "$k"
   done
@@ -270,14 +272,18 @@ echo "Run termux-reload-settings to apply termux.properties (extra keys)."
 
 # PocketDev scripts in ~/bin
 mkdir -p "$HOME/bin"
+cp "$KIT_ROOT/pocketdev.sh" "$HOME/bin/pocketdev"
 cp "$SCRIPT_DIR/doctor.sh"  "$HOME/bin/pocketdev-doctor"
 cp "$SCRIPT_DIR/session.sh" "$HOME/bin/pocketdev-session"
 cp "$SCRIPT_DIR/restore.sh" "$HOME/bin/pocketdev-restore"
 cp "$SCRIPT_DIR/uninstall.sh" "$HOME/bin/pocketdev-uninstall"
-chmod +x "$HOME/bin/pocketdev-doctor" "$HOME/bin/pocketdev-session" "$HOME/bin/pocketdev-restore" "$HOME/bin/pocketdev-uninstall"
-echo "scripts: ~/bin/pocketdev-doctor, ~/bin/pocketdev-session, ~/bin/pocketdev-restore, ~/bin/pocketdev-uninstall"
+chmod +x "$HOME/bin/pocketdev" "$HOME/bin/pocketdev-doctor" "$HOME/bin/pocketdev-session" "$HOME/bin/pocketdev-restore" "$HOME/bin/pocketdev-uninstall"
+echo "scripts: ~/bin/pocketdev (menu central), ~/bin/pocketdev-doctor, ~/bin/pocketdev-session, ~/bin/pocketdev-restore, ~/bin/pocketdev-uninstall"
 mkdir -p "$HOME/.config/pocketdev"
 printf '%s\n' "$PROFILE" > "$HOME/.config/pocketdev/profile"
+# Onde o kit mora: o menu central usa pra achar o install.sh
+# (atualizar/mudar perfil) mesmo rodando de fora da pasta do repo.
+printf '%s\n' "$KIT_ROOT" > "$HOME/.config/pocketdev/kit-dir"
 
 if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then
   if command -v git >/dev/null 2>&1; then
@@ -293,9 +299,9 @@ if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then
 fi
 
 if [ "$WITH_GITEA" = "1" ]; then
-  install_config "$SCRIPT_DIR/configs/gitea/app.ini.template" "$HOME/.config/gitea/app.ini.template"
+  install_config "$KIT_ROOT/configs/gitea/app.ini.template" "$HOME/.config/gitea/app.ini.template"
   for f in gitea-setup gitea-start gitea-stop gitea-backup; do
-    cp "$SCRIPT_DIR/scripts/$f" "$HOME/bin/$f"
+    cp "$KIT_ROOT/scripts/$f" "$HOME/bin/$f"
   done
   chmod +x "$HOME"/bin/gitea-*
   if command -v gitea >/dev/null 2>&1; then
@@ -323,7 +329,7 @@ fi
 echo ""
 echo "Done. Next steps:"
 echo "  1. Open a new Termux session (fastfetch should greet you if fish is your shell)"
-echo "  2. Run: ~/bin/pocketdev-doctor"
+echo "  2. Run: pocketdev   (menu central — sessão, doctor, restore, tudo num lugar)"
 echo "  3. Start coding: ~/bin/pocketdev-session \"\$HOME\""
 echo "  4. Optional: gh auth login (GitHub CLI, pra criar/clonar repos do celular)"
 echo "  5. First Neovim launch downloads plugins (needs internet, one time)"
