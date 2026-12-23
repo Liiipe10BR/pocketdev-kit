@@ -1,7 +1,7 @@
 # PocketDev — atalhos pra tela pequena
 
 ## Menu central
-- `pocketdev` (ou `pd`) — menu com sessão, doctor, instalar/atualizar, restore e desinstalar; Enter abre a sessão (ou instala, se o kit ainda não estiver instalado)
+- `pocketdev` (ou `pd`) — menu com sessão, doctor, instalar/atualizar, restore e desinstalar; Enter abre a sessão (antes de instalar, o menu é enxuto: instalar, restore se tiver backup, ajuda)
 - `pocketdev doctor` · `pocketdev session ~/projeto` · `pocketdev restore` — atalhos diretos, sem menu
 - No repo, antes de instalar: `sh pocketdev.sh`
 
@@ -13,13 +13,13 @@
 - `Ctrl-a` depois `d` — detach: volta pro fish sem fechar o Termux nem matar a sessão (reconecta com `dev` ou reabrindo o Termux)
 - Toque na barra inferior também troca de janela (mouse ligado)
 
-## fish
-- `pd` menu central · `ai` OpenCode · `v` Neovim · `rr` ranger · `doctor` diagnóstico
+## Shell (fish ou zsh — os atalhos são os mesmos)
+- `pd` menu central · `ai` OpenCode · `v` editor escolhido · `rr` ranger · `yy` yazi · `doctor` diagnóstico
 - `gs` git status · `gl` git log bonito · `ga/gc/gp/gpl` add/commit/push/pull
 - `ll` lista detalhada · `lt` árvore de pastas
 - `z <nome>` pula pra pasta conhecida (zoxide) · `zi`/`proj` escolhe com busca fuzzy
 - `mkcd pasta` cria e entra · `..` / `...` sobe pastas
-- Seta pra direita aceita a sugestão cinza do fish
+- No fish, seta pra direita aceita a sugestão cinza; o zsh do kit é leve, sem plugins
 
 ## Neovim (líder = Espaço)
 - `Espaço f f` buscar arquivo · `Espaço f g` buscar texto no projeto
@@ -41,9 +41,12 @@
 - `pd-restore --yes` — restaura o backup mais novo (salva o atual antes)
 - `pd-restore --prune` — mostra backups antigos além dos 3 mais novos (`--yes` apaga)
 
-## yazi (opcional, `--with-yazi`)
+## yazi (se você escolheu na instalação)
 - `yy` abre · setas ou `h/j/k/l` navega · `Enter` abre · `q` sai
-- O ranger (`rr`) continua instalado — usa o que preferir
+- Escolheu os dois? `rr` ranger e `yy` yazi convivem
+
+## Vim (se você escolheu na instalação)
+- `Espaço w` salvar · `Espaço q` sair · `Espaço e` explorador (líder = Espaço, igual ao Neovim)
 
 ## GitHub CLI (`gh`)
 - `gh auth login` — conecta sua conta do GitHub (uma vez por aparelho)

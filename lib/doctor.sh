@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev Doctor v0.4.0 — read-only diagnostic for the PocketDev Kit
-# (Termux + fish + tmux + Neovim + ranger + fastfetch + OpenCode).
+# PocketDev Doctor v0.5.0 — read-only diagnostic for the PocketDev Kit
+# (Termux + tmux + fastfetch + OpenCode + your shell/editor/files choices).
 # No network. No secrets. It never prints config contents, tokens, e-mail,
 # device model, serial, IP, or file contents. Existence checks only.
 # Usage:
@@ -10,7 +10,7 @@
 # "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.4.0"
+VERSION="0.5.0"
 PROFILE=""
 REPORT=0
 while [ $# -gt 0 ]; do
@@ -29,6 +29,21 @@ case "$PROFILE" in
   ai) PROFILE="ambos" ;;
   essential) PROFILE="vibe" ;;
 esac
+# Escolhas da instalação (personalizar): o Doctor cobra só o que a
+# pessoa escolheu. Sem arquivo de escolhas (kit antigo), vale o
+# padrão do perfil.
+CHOICE_SHELL="fish"; CHOICE_FILES="ranger"; CHOICE_EDITOR="nvim"
+case "$PROFILE" in raiz|ambos) CHOICE_LANGS="both" ;; *) CHOICE_LANGS="none" ;; esac
+if [ -r "$HOME/.config/pocketdev/choices" ]; then
+  while IFS='=' read -r _k _v; do
+    case "$_k" in
+      shell) CHOICE_SHELL="$_v" ;;
+      files) CHOICE_FILES="$_v" ;;
+      editor) CHOICE_EDITOR="$_v" ;;
+      langs) CHOICE_LANGS="$_v" ;;
+    esac
+  done < "$HOME/.config/pocketdev/choices"
+fi
 SCORE=0
 MAX=0
 WARNINGS=""
@@ -48,7 +63,7 @@ check_cmd() {
     SCORE=$((SCORE + points))
     ver=""
     case "$cmd" in
-      opencode|opencode1|tmux|git|gh|node|bun|rg|curl|python3|fish|nvim|ranger|fastfetch|fzf|fd|bat|eza)
+      opencode|opencode1|tmux|git|gh|node|bun|rg|curl|python3|fish|zsh|nvim|vim|ranger|yazi|fastfetch|fzf|fd|bat|eza)
         if command -v timeout >/dev/null 2>&1; then
           ver=$(timeout 5 "$cmd" --version 2>/dev/null | head -n 1)
           [ -z "$ver" ] && ver=$(timeout 5 "$cmd" -V 2>/dev/null | head -n 1)
@@ -77,6 +92,7 @@ run() {
   emit "PocketDev Doctor v$VERSION"
   emit "Read-only. No network. No secrets printed."
   [ -n "$PROFILE" ] && emit "profile: $PROFILE"
+  emit "choices: shell=$CHOICE_SHELL files=$CHOICE_FILES editor=$CHOICE_EDITOR langs=$CHOICE_LANGS"
   emit ""
 
   emit "== Environment =="
@@ -132,14 +148,34 @@ run() {
   check_cmd "GitHub CLI (gh)" 5 gh "pkg install gh"
   check_cmd "ripgrep (rg, used by agents)" 10 rg "pkg install ripgrep"
   check_cmd "curl" 5 curl "pkg install curl"
-  check_cmd "node" 5 node "pkg install nodejs-lts"
-  check_cmd "python" 5 python "pkg install python"
-  check_cmd "ssh" 5 ssh "pkg install openssh"
+  case "$CHOICE_LANGS" in
+    both|node) check_cmd "node" 5 node "pkg install nodejs-lts" ;;
+    *) emit "[info] node not chosen (langs=$CHOICE_LANGS)" ;;
+  esac
+  case "$CHOICE_LANGS" in
+    both|python) check_cmd "python" 5 python "pkg install python" ;;
+    *) emit "[info] python not chosen (langs=$CHOICE_LANGS)" ;;
+  esac
+  case "$PROFILE" in
+    raiz|ambos) check_cmd "ssh" 5 ssh "pkg install openssh" ;;
+    *) emit "[info] ssh optional in this profile" ;;
+  esac
   emit ""
   emit "== PocketDev Kit tools =="
-  check_cmd "fish shell" 8 fish "pkg install fish"
-  check_cmd "neovim (nvim)" 8 nvim "pkg install neovim"
-  check_cmd "ranger file manager" 6 ranger "pkg install ranger"
+  check_cmd "$CHOICE_SHELL shell" 8 "$CHOICE_SHELL" "pkg install $CHOICE_SHELL"
+  if [ "$CHOICE_EDITOR" = "nvim" ]; then
+    check_cmd "neovim (nvim)" 8 nvim "pkg install neovim"
+  else
+    check_cmd "vim" 8 vim "pkg install vim"
+  fi
+  case "$CHOICE_FILES" in
+    ranger) check_cmd "ranger file manager" 6 ranger "pkg install ranger" ;;
+    yazi) check_cmd "yazi file manager" 6 yazi "pkg install yazi" ;;
+    both)
+      check_cmd "ranger file manager" 3 ranger "pkg install ranger"
+      check_cmd "yazi file manager" 3 yazi "pkg install yazi" ;;
+    none) emit "[info] no file manager chosen" ;;
+  esac
   check_cmd "fastfetch" 4 fastfetch "pkg install fastfetch"
   check_cmd "fzf fuzzy finder" 5 fzf "pkg install fzf"
   check_cmd "fd finder" 4 fd "pkg install fd"
@@ -147,8 +183,11 @@ run() {
   check_cmd "eza" 3 eza "pkg install eza"
   check_cmd "htop" 3 htop "pkg install htop"
   if command -v gitea >/dev/null 2>&1; then emit "[ok]   gitea (optional local git server)"; else emit "[info] gitea not installed (optional: --with-gitea)"; fi
-  if [ -f "$HOME/.config/fish/conf.d/pocketdev-services.fish" ]; then emit "[ok]   services (sshd + wake-lock on fish start)"; else emit "[info] services off (optional: --with-services)"; fi
-  if command -v yazi >/dev/null 2>&1; then emit "[ok]   yazi (optional file manager)"; else emit "[info] yazi not installed (optional: --with-yazi)"; fi
+  if [ -f "$HOME/.config/fish/conf.d/pocketdev-services.fish" ] || [ -f "$HOME/.config/pocketdev/services.zsh" ]; then emit "[ok]   services (sshd + wake-lock on shell start)"; else emit "[info] services off (optional: --with-services)"; fi
+  case "$CHOICE_FILES" in
+    ranger|none)
+      if command -v yazi >/dev/null 2>&1; then emit "[ok]   yazi (optional file manager)"; else emit "[info] yazi not installed (optional: pocketdev install, personalizar)"; fi ;;
+  esac
   if [ -e "$HOME/bin/pocketdev-restore" ]; then emit "[ok]   pocketdev-restore (undo a config install)"; else emit "[info] pocketdev-restore not installed (re-run: pocketdev install)"; fi
   if [ -e "$HOME/bin/pocketdev" ]; then emit "[ok]   pocketdev menu (session, doctor, install, restore, uninstall)"; else emit "[info] pocketdev menu not installed (re-run: pocketdev install)"; fi
   emit ""
@@ -169,7 +208,11 @@ run() {
     emit "[miss] tmux config"; warn "No tmux config found in usr/etc or ~/.tmux.conf."
   fi
   check_file "termux extra keys (~/.termux/termux.properties)" 3 "$HOME/.termux/termux.properties" "Extra keys make coding on a phone keyboard bearable."
-  check_file "neovim modular config (lua/plugins)" 3 "$HOME/.config/nvim/lua/plugins/init.lua" "PocketDev ships a modular Neovim config."
+  if [ "$CHOICE_EDITOR" = "nvim" ]; then
+    check_file "neovim modular config (lua/plugins)" 3 "$HOME/.config/nvim/lua/plugins/init.lua" "PocketDev ships a modular Neovim config."
+  else
+    check_file "vim config (~/.vimrc)" 3 "$HOME/.vimrc" "PocketDev ships a lean vimrc."
+  fi
   check_file "shared storage (~/storage)" 5 "$HOME/storage" "Run termux-setup-storage if you need access to Downloads/Documents."
   MAX=$((MAX + 5))
   if command -v git >/dev/null 2>&1 && git config --global user.name >/dev/null 2>&1; then

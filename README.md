@@ -56,22 +56,27 @@ sh pocketdev.sh                     # central menu: Enter installs the kit
 `pocketdev.sh` is the kit's **central menu**: tmux session, Doctor,
 install/update, restore, cheatsheet and uninstall, all numbered in
 one place (once installed it becomes the `pocketdev` command, alias
-`pd`). The first time, Enter installs — then the installer asks your
-style: **1) Dev + AI** (everything), **2) Dev raiz**
-(editor and tools, no AI) or **3) Vibe code** (OpenCode as the agent,
-lean kit) — then the optional extras: yazi, local Gitea and fish as
-the default shell, all yes/no, no flags to memorize.
-Without the menu, the shortcuts are `--profile raiz|vibe|ambos`.
+`pd`). Before it's installed, the menu shows only install, restore
+(when backups exist) and help. Installing asks your style —
+**1) Dev + AI** (everything), **2) Dev raiz** (editor and tools, no
+AI) or **3) Vibe code** (OpenCode as the agent, lean kit) — then
+**Recommended** (fish + Neovim + ranger, no extra questions) or
+**Customize**: shell **fish or zsh**, files **ranger, yazi, both or
+none**, editor **Neovim or Vim**, languages Python/Node/both/none,
+plus local Gitea and sshd + wake-lock extras. Your choices are saved
+and respected: the Doctor only scores what you picked, the tmux
+session opens your editor and file manager, and updating keeps them.
+Without the menu, the shortcuts are `--profile raiz|vibe|ambos` and
+`--shell fish|zsh --files ranger|yazi|both|none --editor nvim|vim
+--langs both|python|node|none --set-shell`.
 Technical profiles:
-- `essential` — fish, tmux, Neovim, ranger, fastfetch, htop, Git, GitHub CLI and base tools
-- `full` — essential + Node.js LTS, Python, SSH, lazygit, zoxide
+- `essential` — shell, tmux, editor, files, fastfetch, htop, Git, GitHub CLI and base tools
+- `full` — essential + Python, Node.js LTS, SSH, lazygit, zoxide
 - `ai` — full + OpenCode (native Hope2333/opencode-termux build)
 - `--with-gitea` — adds a local Gitea (127.0.0.1:3000 only, registration closed,
   `gitea-start`/`gitea-stop`/`gitea-backup` scripts)
-- `--with-yazi` — adds **yazi** as an optional file manager
-  (shortcut `yy`); ranger stays installed, you choose
-- `--with-services` — fish starts **sshd + termux-wake-lock** on
-  every opening (battery cost; use SSH keys)
+- `--with-services` — your shell starts **sshd + termux-wake-lock**
+  on every opening (battery cost; use SSH keys)
 
 Without `--yes`, the installer only shows the plan and changes
 nothing (dry-run). Existing configs are saved to
@@ -121,7 +126,7 @@ doctor                # grades your setup and lists what's missing
 ai                    # OpenCode, straight away
 v file.js             # Neovim
 rr                    # ranger (exits in the folder you stopped at)
-yy                    # yazi (if installed with --with-yazi)
+yy                    # yazi (if you chose it at install)
 pd-restore            # back to a config backup (dry-run without --yes)
 proj                  # jump to a project folder with fuzzy search
 gh auth login         # connect your GitHub account (once)
@@ -142,6 +147,15 @@ Full shortcuts in `CHEATSHEET.md`.
   it's kept.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
+
+## ~/whats-new-v0.5.0
+
+First install simplified, choices respected: the pre-install menu
+shows only install/restore/help, and installing is style →
+**Recommended** (zero extra questions) or **Customize** (fish or
+zsh, ranger or yazi, Neovim or Vim, Python/Node). Choices are saved
+to `~/.config/pocketdev/choices` — Doctor and tmux session follow
+them, updates keep them. Zsh and Vim ship real kit configs.
 
 ## ~/whats-new-v0.4.0
 

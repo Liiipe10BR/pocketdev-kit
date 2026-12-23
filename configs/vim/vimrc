@@ -1,0 +1,18 @@
+" PocketDev Kit — vimrc enxuto (opção leve ao Neovim, sem plugins)
+set nocompatible
+syntax on
+set number
+set mouse=a
+set tabstop=2 shiftwidth=2 expandtab
+set autoindent smartindent
+set incsearch hlsearch ignorecase smartcase
+set clipboard=unnamedplus
+set encoding=utf-8
+set laststatus=2
+set ruler
+set wildmenu
+" Líder = Espaço, igual ao Neovim do kit
+let mapleader = " "
+nnoremap <leader>w :w<CR>
+nnoremap <leader>q :q<CR>
+nnoremap <leader>e :Explore<CR>

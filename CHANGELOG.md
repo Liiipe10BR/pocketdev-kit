@@ -4,6 +4,41 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.0 — 2026-12-23
+
+🇺🇸 First install, simplified — and your choices, respected. Before
+the kit is installed, the central menu shows only what makes sense:
+install, restore (when backups exist) and help. Installing asks two
+things: your style (Dev + AI / Dev raiz / Vibe code), then
+**Recommended** (fish + Neovim + ranger, zero extra questions) or
+**Customize**: shell **fish or zsh** (zsh ships a real kit config
+with the same shortcuts, no plugins), files **ranger, yazi, both or
+none**, editor **Neovim or Vim** (lean vimrc included), languages
+Python/Node/both/none, plus the Gitea/services extras. One summary,
+one confirmation. Choices are saved to
+`~/.config/pocketdev/choices`: the Doctor only scores what you
+picked, the tmux session opens your editor and file manager, and
+updating keeps your choices. Same choices by flag:
+`--shell --files --editor --langs --set-shell`. Installer output is
+in Portuguese now, and the menu shortens paths (`~/pocketdev-kit`).
+
+🇧🇷 Primeira instalação simplificada — e suas escolhas respeitadas.
+Antes de instalar, o menu central mostra só o que faz sentido:
+instalar, restore (se tiver backup) e ajuda. Instalar pergunta duas
+coisas: seu estilo (Dev + AI / Dev raiz / Vibe code) e depois
+**Recomendado** (fish + Neovim + ranger, zero pergunta extra) ou
+**Personalizar**: shell **fish ou zsh** (o zsh ganha config de
+verdade do kit, mesmos atalhos, sem plugins), arquivos **ranger,
+yazi, os dois ou nenhum**, editor **Neovim ou Vim** (vimrc enxuto
+incluso), linguagens Python/Node/as duas/nenhuma, mais os extras
+Gitea/serviços. Um resumo, uma confirmação. As escolhas ficam em
+`~/.config/pocketdev/choices`: o Doctor só cobra o que você
+escolheu, a sessão tmux abre seu editor e gerenciador de arquivos,
+e atualizar mantém suas escolhas. As mesmas escolhas por flag:
+`--shell --files --editor --langs --set-shell`. A saída do
+instalador agora é em português, e o menu encurta caminhos
+(`~/pocketdev-kit`).
+
 ## v0.4.0 — 2026-12-23
 
 🇺🇸 Central menu: `pocketdev` (alias `pd`) puts session, Doctor,

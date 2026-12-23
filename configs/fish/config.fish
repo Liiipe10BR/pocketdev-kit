@@ -8,10 +8,20 @@ if status is-interactive
     # ─── Ambiente ──────────────────────────────────────────────
     set -gx EDITOR nvim
     set -gx VISUAL nvim
+    # Editor escolhido na instalação (personalizar): nvim ou vim.
+    if test -r $HOME/.config/pocketdev/choices
+        for line in (cat $HOME/.config/pocketdev/choices)
+            set -l parts (string split -m1 = -- $line)
+            if test "$parts[1]" = editor
+                set -gx EDITOR $parts[2]
+                set -gx VISUAL $parts[2]
+            end
+        end
+    end
     fish_add_path $HOME/bin
 
     # Atalhos curtos (digitar menos no celular)
-    alias v nvim
+    alias v $EDITOR
     alias gs 'git status -sb'
     alias gl 'git log --oneline --graph --decorate -15'
     abbr -a .. 'cd ..'

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev — menu central do PocketDev Kit v0.4.0.
+# PocketDev — menu central do PocketDev Kit v0.5.0.
 #
 # Um comando só pra tudo, sem juntar o código num script gigante:
 # este menu só chama os scripts que já existem (install, doctor,
@@ -21,7 +21,7 @@
 # (gravado pelo install.sh a cada instalação/atualização).
 
 set -u
-VERSION="0.4.0"
+VERSION="0.5.0"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 
@@ -89,6 +89,25 @@ backup_count() {
   printf '%s\n' "$_n"
 }
 
+short_path() {
+  case "$PWD" in
+    "$HOME") printf '~\n' ;;
+    "$HOME"/*) printf '~/%s\n' "${PWD#$HOME/}" ;;
+    *) printf '%s\n' "$PWD" ;;
+  esac
+}
+
+choices_summary() {
+  [ -r "$CONFIG_DIR/choices" ] || return 0
+  _sh=""; _fi=""; _ed=""
+  while IFS='=' read -r _k _v; do
+    case "$_k" in
+      shell) _sh="$_v" ;; files) _fi="$_v" ;; editor) _ed="$_v" ;;
+    esac
+  done < "$CONFIG_DIR/choices"
+  [ -n "$_sh" ] && printf '%s · %s · %s\n' "$_sh" "$_fi" "$_ed"
+}
+
 pause() {
   printf '\n%sEnter pra voltar ao menu...%s ' "$C_DIM" "$C_OFF"
   read -r _x || return 1
@@ -99,7 +118,7 @@ pause() {
 do_session() {
   _tool=$(find_tool session.sh pocketdev-session)
   if [ -z "$_tool" ]; then
-    echo "Sessão não encontrada. Instale o kit primeiro (item 3 do menu)."
+    echo "Sessão não encontrada. Instale o kit primeiro pelo menu."
     return 1
   fi
   # Sem pasta informada, a sessão abre onde a pessoa está agora.
@@ -109,7 +128,7 @@ do_session() {
 do_doctor() {
   _tool=$(find_tool doctor.sh pocketdev-doctor)
   if [ -z "$_tool" ]; then
-    echo "Doctor não encontrado. Instale o kit primeiro (item 3 do menu)."
+    echo "Doctor não encontrado. Instale o kit primeiro pelo menu."
     return 1
   fi
   sh "$_tool" "$@"
@@ -134,7 +153,7 @@ do_install() {
 do_restore() {
   _tool=$(find_tool restore.sh pocketdev-restore)
   if [ -z "$_tool" ]; then
-    echo "Restore não encontrado. Instale o kit primeiro (item 3 do menu)."
+    echo "Restore não encontrado. Instale o kit primeiro pelo menu."
     return 1
   fi
   [ $# -eq 0 ] && set -- --menu
@@ -203,35 +222,72 @@ esac
 # --- menu ---------------------------------------------------------------------
 
 while :; do
-  if session_active; then
-    SESSION_LABEL="Continuar a sessão tmux (agent | editor | files | dev | git)"
-  else
-    SESSION_LABEL="Iniciar a sessão tmux em $PWD"
-  fi
-  if is_installed; then
-    INSTALL_LABEL="Atualizar / mudar perfil ou extras"
-    DEFAULT_CHOICE="1"
-  else
-    INSTALL_LABEL="Instalar o PocketDev Kit"
-    DEFAULT_CHOICE="3"
-  fi
   BACKUPS=$(backup_count)
 
   printf '\n%s┌─ PocketDev Kit v%s ─────────────────────────%s\n' "$C_CYAN" "$VERSION" "$C_OFF"
-  printf '%s│%s  perfil: %s%s%s   backups: %s\n' "$C_CYAN" "$C_OFF" "$C_BOLD" "$(profile_name)" "$C_OFF" "$BACKUPS"
+  if is_installed; then
+    printf '%s│%s  perfil: %s%s%s   backups: %s\n' "$C_CYAN" "$C_OFF" "$C_BOLD" "$(profile_name)" "$C_OFF" "$BACKUPS"
+    _sum=$(choices_summary)
+    [ -n "$_sum" ] && printf '%s│%s  %s%s%s\n' "$C_CYAN" "$C_OFF" "$C_DIM" "$_sum" "$C_OFF"
+  else
+    printf '%s│%s  Primeira vez por aqui? Vamos instalar.\n' "$C_CYAN" "$C_OFF"
+    [ "$BACKUPS" -gt 0 ] && printf '%s│%s  %s backup(s) de configs antigas guardado(s)\n' "$C_CYAN" "$C_OFF" "$BACKUPS"
+  fi
   printf '%s└──────────────────────────────────────────────%s\n\n' "$C_CYAN" "$C_OFF"
 
-  printf '  %s1%s) %s\n' "$C_GREEN" "$C_OFF" "$SESSION_LABEL"
-  printf '  %s2%s) Doctor — diagnóstico do setup\n' "$C_GREEN" "$C_OFF"
-  printf '  %s3%s) %s\n' "$C_GREEN" "$C_OFF" "$INSTALL_LABEL"
-  printf '  %s4%s) Restore — voltar configs de um backup (%s)\n' "$C_GREEN" "$C_OFF" "$BACKUPS"
-  printf '  %s5%s) Ajuda — cheatsheet de atalhos\n' "$C_GREEN" "$C_OFF"
-  printf '  %s6%s) %sDesinstalar o kit%s\n' "$C_RED" "$C_OFF" "$C_RED" "$C_OFF"
-  printf '  %sq%s) Sair\n\n' "$C_DIM" "$C_OFF"
-  printf 'Escolha [1-6/q] (Enter = %s): ' "$DEFAULT_CHOICE"
+  if is_installed; then
+    if session_active; then
+      SESSION_LABEL="Continuar a sessão tmux (agent | editor | files | dev | git)"
+    else
+      SESSION_LABEL="Iniciar a sessão tmux em $(short_path)"
+    fi
+    printf '  %s1%s) %s\n' "$C_GREEN" "$C_OFF" "$SESSION_LABEL"
+    printf '  %s2%s) Doctor — diagnóstico do setup\n' "$C_GREEN" "$C_OFF"
+    printf '  %s3%s) Atualizar / mudar perfil ou escolhas\n' "$C_GREEN" "$C_OFF"
+    printf '  %s4%s) Restore — voltar configs de um backup (%s)\n' "$C_GREEN" "$C_OFF" "$BACKUPS"
+    printf '  %s5%s) Ajuda — cheatsheet de atalhos\n' "$C_GREEN" "$C_OFF"
+    printf '  %s6%s) %sDesinstalar o kit%s\n' "$C_RED" "$C_OFF" "$C_RED" "$C_OFF"
+    printf '  %sq%s) Sair\n\n' "$C_DIM" "$C_OFF"
+    printf 'Escolha [1-6/q] (Enter = 1): '
+    DEFAULT_CHOICE="1"
+  else
+    # Antes de instalar, só o que faz sentido: nada de sessão,
+    # Doctor ou desinstalar pra quem ainda nem tem o kit.
+    printf '  %s1%s) Instalar o PocketDev Kit\n' "$C_GREEN" "$C_OFF"
+    _n=1
+    if [ "$BACKUPS" -gt 0 ]; then
+      _n=$((_n + 1)); RESTORE_NUM="$_n"
+      printf '  %s%s%s) Restore — voltar configs de um backup (%s)\n' "$C_GREEN" "$_n" "$C_OFF" "$BACKUPS"
+    else
+      RESTORE_NUM=""
+    fi
+    _n=$((_n + 1)); HELP_NUM="$_n"
+    printf '  %s%s%s) Ajuda — o que é isso?\n' "$C_GREEN" "$_n" "$C_OFF"
+    printf '  %sq%s) Sair\n\n' "$C_DIM" "$C_OFF"
+    printf 'Escolha [1-%s/q] (Enter = 1): ' "$_n"
+    DEFAULT_CHOICE="1"
+  fi
 
   read -r CHOICE || { echo ""; break; }   # EOF (Ctrl-D): sai sem travar
   [ -z "$CHOICE" ] && CHOICE="$DEFAULT_CHOICE"
+
+  if ! is_installed; then
+    case "$CHOICE" in
+      1|i|install)
+        echo ""; do_install; pause || break ;;
+      "$RESTORE_NUM"|r|restore)
+        if [ -n "$RESTORE_NUM" ]; then echo ""; do_restore; pause || break;
+        else printf '%sOpção inválida: %s%s\n' "$C_RED" "$CHOICE" "$C_OFF"; fi ;;
+      "$HELP_NUM"|h|help)
+        echo ""; do_help; pause || break ;;
+      q|Q|sair|exit)
+        echo "Até mais. Com ou sem PC, sem desculpa."
+        break ;;
+      *)
+        printf '%sOpção inválida: %s%s\n' "$C_RED" "$CHOICE" "$C_OFF" ;;
+    esac
+    continue
+  fi
 
   case "$CHOICE" in
     1|s|session)

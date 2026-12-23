@@ -20,7 +20,7 @@
 # - Backups ~/.pocketdev-backup-* nunca são apagados aqui.
 
 set -u
-VERSION="0.4.0"
+VERSION="0.5.0"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 YES=0
@@ -75,6 +75,8 @@ TMUX_DST="${PREFIX:-$HOME/../usr}/etc/tmux.conf"
 CONFIG_PAIRS="
 configs/fish/config.fish|$HOME/.config/fish/config.fish
 configs/fish/conf.d/dev.fish|$HOME/.config/fish/conf.d/dev.fish
+configs/zsh/zshrc|$HOME/.zshrc
+configs/vim/vimrc|$HOME/.vimrc
 configs/tmux/tmux.conf|$TMUX_DST
 configs/nvim/init.lua|$HOME/.config/nvim/init.lua
 configs/nvim/lua/config/lazy.lua|$HOME/.config/nvim/lua/config/lazy.lua
@@ -93,6 +95,8 @@ configs/gitea/app.ini.template|$HOME/.config/gitea/app.ini.template
 "
 GENERATED="
 $HOME/.config/fish/conf.d/pocketdev-services.fish
+$HOME/.config/pocketdev/services.zsh
+$HOME/.config/pocketdev/choices
 $HOME/bin/pocketdev
 $HOME/bin/pocketdev-doctor
 $HOME/bin/pocketdev-session
@@ -189,5 +193,5 @@ fi
 
 echo ""
 echo "Done. O PocketDev saiu, suas coisas ficaram."
-echo "Se o fish era seu shell padrão e você removeu os pacotes, rode: chsh -s bash"
+echo "Se o fish/zsh era seu shell padrão e você removeu os pacotes, rode: chsh -s bash"
 echo "Backups antigos continuam em ~/.pocketdev-backup-* (apague na mão se quiser)."

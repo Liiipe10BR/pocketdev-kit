@@ -1,0 +1,100 @@
+# PocketDev Kit — zsh config (opção leve ao fish, sem plugins)
+# Mesmos atalhos do fish: pd, dev, doctor, ai, rr/yy, gs/gl...
+# fastfetch roda uma vez, dentro do primeiro painel do tmux.
+
+# ─── Ambiente ──────────────────────────────────────────────────
+export EDITOR=nvim
+export VISUAL=nvim
+# Editor escolhido na instalação (personalizar): nvim ou vim.
+if [ -r "$HOME/.config/pocketdev/choices" ]; then
+  while IFS='=' read -r _pd_k _pd_v; do
+    if [ "$_pd_k" = "editor" ]; then EDITOR="$_pd_v"; VISUAL="$_pd_v"; fi
+  done < "$HOME/.config/pocketdev/choices"
+  unset _pd_k _pd_v
+fi
+case ":$PATH:" in *":$HOME/bin:"*) ;; *) export PATH="$HOME/bin:$PATH" ;; esac
+
+# ─── Histórico e completar (leve, sem framework) ───────────────
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=5000
+SAVEHIST=5000
+setopt HIST_IGNORE_DUPS SHARE_HISTORY APPEND_HISTORY
+autoload -Uz compinit && compinit -i -C 2>/dev/null
+bindkey -e
+PROMPT='%F{cyan}%~%f %# '
+
+# ─── Atalhos curtos (digitar menos no celular) ─────────────────
+alias pd='$HOME/bin/pocketdev'
+alias dev='$HOME/bin/pocketdev-session'
+alias doctor='$HOME/bin/pocketdev-doctor'
+alias ai='opencode'
+alias rr='ranger'
+alias yy='yazi'
+alias pd-restore='$HOME/bin/pocketdev-restore'
+alias pd-uninstall='$HOME/bin/pocketdev-uninstall'
+alias v="$EDITOR"
+alias gs='git status -sb'
+alias gl='git log --oneline --graph --decorate -15'
+alias g='git'
+alias ga='git add'
+alias gc='git commit'
+alias gp='git push'
+alias gpl='git pull'
+alias py='python'
+alias pip='python -m pip'
+alias nr='npm run'
+alias ni='npm install'
+alias ll='eza -la --icons'
+alias lt='eza --tree --level=2 --icons'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias gitea-start='$HOME/bin/gitea-start'
+alias gitea-stop='$HOME/bin/gitea-stop'
+alias gitea-backup='$HOME/bin/gitea-backup'
+
+mkcd() { mkdir -p "$1" && cd "$1"; }
+venv() {
+  [ -d .venv ] || python -m venv .venv
+  . .venv/bin/activate
+}
+proj() {
+  if command -v zi >/dev/null 2>&1; then zi "$@";
+  else echo "proj precisa do zoxide: pkg install zoxide"; fi
+}
+
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
+
+# Serviços opcionais (sshd + wake-lock), se ligados na instalação.
+[ -r "$HOME/.config/pocketdev/services.zsh" ] && . "$HOME/.config/pocketdev/services.zsh"
+
+# ─── Fastfetch dentro do tmux, só no primeiro painel ───────────
+# Mesmo truque da config do fish: marcador em arquivo, apagado
+# pelo primeiro painel que mostrar o fastfetch.
+if [ -n "${TMUX:-}" ] && [ -f "$HOME/.cache/pocketdev-greeting" ]; then
+  rm -f "$HOME/.cache/pocketdev-greeting"
+  command -v fastfetch >/dev/null 2>&1 && fastfetch
+fi
+
+# ─── Só fora do tmux: abertura do Termux ───────────────────────
+# Auto-anexa ao tmux sem `exec`: detach volta pro zsh em vez de
+# fechar o Termux. Sessão já anexada em outra janela do Termux:
+# fica no zsh puro (os atalhos do app trocam de sessão).
+if [ -z "${TMUX:-}" ] && [ -t 1 ]; then
+  if command -v tmux >/dev/null 2>&1; then
+    if tmux has-session -t pocketdev 2>/dev/null; then
+      if [ "$(tmux list-clients -t pocketdev 2>/dev/null | wc -l | tr -d ' ')" = "0" ]; then
+        tmux attach-session -t pocketdev
+        command -v fastfetch >/dev/null 2>&1 && fastfetch
+      else
+        command -v fastfetch >/dev/null 2>&1 && fastfetch
+      fi
+    else
+      mkdir -p "$HOME/.cache"
+      touch "$HOME/.cache/pocketdev-greeting"
+      tmux new-session -s pocketdev
+      command -v fastfetch >/dev/null 2>&1 && fastfetch
+    fi
+  else
+    command -v fastfetch >/dev/null 2>&1 && fastfetch
+  fi
+fi
