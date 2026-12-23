@@ -198,6 +198,12 @@ lipe@termux ~ doctor
 PocketDev score: 92/100
 Verdict: ready to code from your phone.
 ```
+## Support
+
+PocketDev Kit is free and open source. If it helps you code with or without a PC, consider supporting development and testing on weak hardware:
+
+- [GitHub Sponsors](https://github.com/sponsors/Liiipe10BR)
+- [Ko-fi](https://ko-fi.com/liiipe10br)
 
 ## ~/license
 

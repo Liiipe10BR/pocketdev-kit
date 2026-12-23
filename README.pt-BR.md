@@ -198,6 +198,13 @@ PocketDev score: 92/100
 Verdict: ready to code from your phone.
 ```
 
+## Apoio
+
+O PocketDev Kit é gratuito e open source. Se ele te ajuda a programar com ou sem PC, considere apoiar o desenvolvimento e os testes em celular fraco:
+
+- [GitHub Sponsors](https://github.com/sponsors/Liiipe10BR)
+- [Ko-fi](https://ko-fi.com/liiipe10br)
+
 ## ~/licenca
 
 MIT — usa, modifica e compartilha. Veja `LICENSE`.
