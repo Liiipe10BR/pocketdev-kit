@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.5.0 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.5.1 — dev environment for Android/Termux.
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
 # Configs existentes ganham backup antes de qualquer alteração.
 #
@@ -21,7 +21,7 @@
 # por fish/ranger/Neovim.
 
 set -u
-VERSION="0.5.0"
+VERSION="0.5.1"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""
@@ -272,7 +272,35 @@ if [ "$CONFIGS_ONLY" != "1" ]; then
     exit 1
   fi
   echo "Atualizando listas de pacotes..."
-  pkg update -y || echo "Aviso: pkg update falhou, seguindo mesmo assim."
+  if ! pkg update -y; then
+    # Mirror fora do ar é o erro nº 1 de quem instala pela primeira
+    # vez. Em vez de seguir e falhar pacote por pacote, oferece a
+    # troca de mirror na hora: Mirror group -> All mirrors testa os
+    # mirrors e escolhe um que responde.
+    echo ""
+    echo "O pkg update falhou — provavelmente o mirror do Termux"
+    echo "está fora do ar ou lento na sua rede. Tem conserto:"
+    echo ""
+    echo "  termux-change-repo"
+    echo "  -> escolha \"Mirror group\" (setas + espaço, depois Enter)"
+    echo "  -> escolha \"All mirrors\" e confirme"
+    echo ""
+    if [ -t 0 ] && command -v termux-change-repo >/dev/null 2>&1; then
+      if ask_yes_no "Quer abrir o termux-change-repo agora? [S/n]:" s; then
+        termux-change-repo || true
+        echo "Tentando o pkg update de novo..."
+      fi
+    fi
+    if ! pkg update -y; then
+      echo "" >&2
+      echo "O pkg update continua falhando. Nada foi instalado ainda." >&2
+      echo "Confira sua internet, rode termux-change-repo (Mirror group" >&2
+      echo "-> All mirrors), depois pkg update && pkg upgrade, e rode o" >&2
+      echo "instalador de novo:" >&2
+      echo "  sh pocketdev.sh" >&2
+      exit 1
+    fi
+  fi
   # Manifesto: anota quais pacotes o kit instalou (os que já existiam
   # NÃO entram — o desinstalador só remove o que o kit trouxe).
   MANIFEST_DIR="$HOME/.config/pocketdev"

@@ -4,6 +4,29 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.1 — 2026-12-23
+
+🇺🇸 Dead mirror rescue: if `pkg update` fails during install, the
+installer now explains the likely cause (the Termux mirror is down
+or slow on your network), offers to open `termux-change-repo` right
+there — Mirror group → All mirrors tests the mirrors and picks one
+that answers — and retries, instead of failing package by package
+with cryptic apt errors. If it still fails, it stops before changing
+anything and says exactly what to do. The README prerequisites teach
+the same path (`pkg update && pkg upgrade` first,
+`termux-change-repo` if it errors) before cloning.
+
+🇧🇷 Resgate de mirror fora do ar: se o `pkg update` falhar durante
+a instalação, o instalador agora explica a causa provável (o mirror
+do Termux caiu ou está lento na sua rede), oferece abrir o
+`termux-change-repo` na hora — Mirror group → All mirrors testa os
+mirrors e escolhe um que responde — e tenta de novo, em vez de
+falhar pacote por pacote com erros crípticos do apt. Se continuar
+falhando, ele para antes de mudar qualquer coisa e diz exatamente o
+que fazer. Os pré-requisitos do README ensinam o mesmo caminho
+(`pkg update && pkg upgrade` primeiro, `termux-change-repo` se der
+erro) antes do clone.
+
 ## v0.5.0 — 2026-12-23
 
 🇺🇸 First install, simplified — and your choices, respected. Before

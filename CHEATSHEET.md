@@ -48,6 +48,11 @@
 ## Vim (se você escolheu na instalação)
 - `Espaço w` salvar · `Espaço q` sair · `Espaço e` explorador (líder = Espaço, igual ao Neovim)
 
+## Mirror do Termux fora do ar
+- `pkg update` deu erro de mirror/repositório? Rode `termux-change-repo`
+- Escolha **Mirror group** (setas + espaço + Enter), depois **All mirrors** — ele testa e escolhe um que responde
+- Rode `pkg update && pkg upgrade` de novo; o instalador do kit oferece esse caminho sozinho se detectar a falha
+
 ## GitHub CLI (`gh`)
 - `gh auth login` — conecta sua conta do GitHub (uma vez por aparelho)
 - `gh repo clone dono/repositorio` — clona um repositório

@@ -28,8 +28,29 @@ esse celular num ambiente de desenvolvimento de verdade, com um comando:
 
 ## ~/instalacao
 
-Pré-requisito: Termux instalado pelo **F-Droid ou GitHub** (a versão da
-Play Store é antiga).
+Pré-requisitos: Termux instalado pelo **F-Droid ou GitHub** (a versão
+da Play Store é antiga) e os pacotes atualizados. Antes de tudo:
+
+```sh
+pkg update && pkg upgrade
+```
+
+Isso atualiza as listas e os pacotes que já vieram no Termux — pode
+demorar um pouco e pedir confirmação; se atualizar muita coisa, feche
+e abra o Termux depois. Se o `pkg update` der erro de mirror/repositório (acontece: o servidor
+que hospeda os pacotes cai ou fica lento na sua rede), troque o mirror
+antes de instalar qualquer coisa:
+
+```sh
+termux-change-repo
+```
+
+Na tela que abre: escolha **Mirror group** (setas pra navegar, espaço
+pra selecionar, Enter pra confirmar), depois **All mirrors**. Ele
+testa os mirrors e escolhe um que responde. Aí rode
+`pkg update && pkg upgrade` de novo. O instalador do kit também detecta essa falha e oferece abrir o
+`termux-change-repo` na hora, pra ninguém ficar preso num erro
+críptico do apt.
 
 Jeito recomendado — **git clone** (dá pra ler o código antes de rodar e
 atualizar depois com `git pull`):
@@ -146,6 +167,14 @@ Atalhos completos em `CHEATSHEET.md`.
 - Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
   máquina de trabalho, não seu backup.
 
+
+## ~/novidades-v0.5.1
+
+Mirror fora do ar não trava mais a instalação: se o `pkg update`
+falhar, o instalador explica o problema em português, oferece abrir
+o `termux-change-repo` (Mirror group → All mirrors) na hora e tenta
+de novo — e os pré-requisitos acima ensinam o mesmo caminho antes
+do clone.
 
 ## ~/novidades-v0.5.0
 

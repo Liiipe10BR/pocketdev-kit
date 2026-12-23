@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Session v0.5.0 — one tmux session for coding from your phone.
+# PocketDev Session v0.5.1 — one tmux session for coding from your phone.
 # Windows: agent (OpenCode) | editor | files | dev | git
 # Editor/files follow ~/.config/pocketdev/choices (nvim/vim, ranger/yazi).
 # Usage:

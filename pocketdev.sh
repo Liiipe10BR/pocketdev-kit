@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev — menu central do PocketDev Kit v0.5.0.
+# PocketDev — menu central do PocketDev Kit v0.5.1.
 #
 # Um comando só pra tudo, sem juntar o código num script gigante:
 # este menu só chama os scripts que já existem (install, doctor,
@@ -21,7 +21,7 @@
 # (gravado pelo install.sh a cada instalação/atualização).
 
 set -u
-VERSION="0.5.0"
+VERSION="0.5.1"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 

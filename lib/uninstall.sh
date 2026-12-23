@@ -20,7 +20,7 @@
 # - Backups ~/.pocketdev-backup-* nunca são apagados aqui.
 
 set -u
-VERSION="0.5.0"
+VERSION="0.5.1"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 YES=0

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Doctor v0.5.0 — read-only diagnostic for the PocketDev Kit
+# PocketDev Doctor v0.5.1 — read-only diagnostic for the PocketDev Kit
 # (Termux + tmux + fastfetch + OpenCode + your shell/editor/files choices).
 # No network. No secrets. It never prints config contents, tokens, e-mail,
 # device model, serial, IP, or file contents. Existence checks only.
@@ -10,7 +10,7 @@
 # "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.5.0"
+VERSION="0.5.1"
 PROFILE=""
 REPORT=0
 while [ $# -gt 0 ]; do

@@ -29,8 +29,30 @@ with one command:
 
 ## ~/install
 
-Prerequisite: Termux installed from **F-Droid or GitHub** (the Play
-Store version is outdated).
+Prerequisites: Termux installed from **F-Droid or GitHub** (the Play
+Store version is outdated) and packages up to date. First thing:
+
+```sh
+pkg update && pkg upgrade
+```
+
+That refreshes the lists and upgrades the packages Termux shipped
+with — it can take a while and ask for confirmation; if a lot
+updates, close and reopen Termux afterwards. If `pkg update` fails with a mirror/repository error (it happens: the
+server hosting the packages goes down or is slow on your network),
+switch mirrors before installing anything:
+
+```sh
+termux-change-repo
+```
+
+On the screen that opens: pick **Mirror group** (arrows to navigate,
+space to select, Enter to confirm), then **All mirrors**. It tests
+the mirrors and picks one that answers. Then run
+`pkg update && pkg upgrade` again.
+The kit installer also detects this failure and offers to open
+`termux-change-repo` on the spot, so nobody gets stuck on a cryptic
+apt error.
 
 Recommended way — **git clone** (you can read the code before running
 it, and update later with `git pull`):
@@ -147,6 +169,14 @@ Full shortcuts in `CHEATSHEET.md`.
   it's kept.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
+
+## ~/whats-new-v0.5.1
+
+A dead mirror no longer blocks installation: if `pkg update` fails,
+the installer explains the problem, offers to open
+`termux-change-repo` (Mirror group → All mirrors) on the spot and
+retries — and the prerequisites above teach the same path before
+cloning.
 
 ## ~/whats-new-v0.5.0
 
