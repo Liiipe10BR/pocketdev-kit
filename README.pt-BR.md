@@ -174,6 +174,14 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.5.8
+
+O menu agora é dono da tela: abrir o `pd` limpa o terminal
+antes do menu aparecer, escolher uma opção limpa de novo antes
+dela rodar, e voltar pro menu também limpa. O histórico fica,
+opção inválida mantém o erro visível, pipe não vê código de
+escape, e `POCKETDEV_NO_CLEAR=1` desliga.
+
 ## ~/novidades-v0.5.7
 
 O motd aprendeu a ficar quieto: o instalador deixa o

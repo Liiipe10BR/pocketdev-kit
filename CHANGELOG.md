@@ -4,6 +4,28 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.8 — 2026-12-25
+
+🇺🇸 The menu owns the screen now. Opening `pd` (or
+`sh pocketdev.sh`) clears the terminal before the menu appears,
+and picking an option clears it again before that option runs —
+session, Doctor, install, restore, help, language, uninstall
+and even quit start on a clean screen instead of piling up
+under the last command's output. Coming back to the menu clears
+too. The scrollback stays (history is still one scroll up), an
+invalid option keeps its error on screen, pipes and scripts see
+no escape codes, and `POCKETDEV_NO_CLEAR=1` turns it off.
+
+🇧🇷 O menu agora é dono da tela. Abrir o `pd` (ou
+`sh pocketdev.sh`) limpa o terminal antes do menu aparecer, e
+escolher uma opção limpa de novo antes dela rodar — sessão,
+Doctor, instalar, restore, ajuda, idioma, desinstalar e até
+sair começam em tela limpa, sem empilhar embaixo da saída do
+comando anterior. Voltar pro menu também limpa. O histórico
+fica (é só rolar pra cima), opção inválida mantém o erro na
+tela, pipe e script não veem código de escape, e
+`POCKETDEV_NO_CLEAR=1` desliga.
+
 ## v0.5.7 — 2026-12-25
 
 🇺🇸 The motd learned to be quiet. The stock Termux greeting is a

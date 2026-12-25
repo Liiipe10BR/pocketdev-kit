@@ -177,6 +177,15 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.5.8
+
+The menu owns the screen: opening `pd` clears the terminal
+before the menu appears, picking an option clears it again
+before that option runs, and coming back to the menu clears
+too. Scrollback stays, invalid options keep their error
+visible, pipes see no escape codes, and
+`POCKETDEV_NO_CLEAR=1` turns it off.
+
 ## ~/whats-new-v0.5.7
 
 The motd learned to be quiet: the installer leaves

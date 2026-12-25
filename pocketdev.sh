@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.5.7.
-# PocketDev — menu central do PocketDev Kit v0.5.7.
+# PocketDev — central menu of the PocketDev Kit v0.5.8.
+# PocketDev — menu central do PocketDev Kit v0.5.8.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -30,7 +30,7 @@
 # install/update).
 
 set -u
-VERSION="0.5.7"
+VERSION="0.5.8"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -87,6 +87,7 @@ choose_language() {
   elif [ "$UI_LANG" = "pt-BR" ]; then _default="2"
   else _default="1"; fi
 
+  clear_screen
   while :; do
     printf '\n%s%sPocketDev Kit v%s%s\n\n' "$C_CYAN" "$C_BOLD" "$VERSION" "$C_OFF"
     printf '  %sChoose your language / Escolha seu idioma:%s\n' "$C_CYAN$C_BOLD" "$C_OFF"
@@ -116,6 +117,7 @@ ensure_language() {
   [ -n "${POCKETDEV_LANG:-}" ] && return 0
   saved_lang >/dev/null 2>&1 && return 0
   if ! choose_language first; then
+    clear_screen
     echo "See you soon. / Até mais."
     exit 0
   fi
@@ -139,6 +141,19 @@ else
   C_CYAN=""; C_GREEN=""; C_RED=""; C_DIM=""; C_BOLD=""; C_OFF=""
   C_LAMP=""; C_WIRE=""
 fi
+
+# The menu owns the screen: it clears when it opens and again
+# after a choice, so each screen starts clean instead of piling
+# up under the last command's output. Only on a real terminal
+# (pipes and scripts see no escape codes), the scrollback stays
+# (no 3J: history is still one scroll up), and
+# POCKETDEV_NO_CLEAR=1 turns it off.
+clear_screen() {
+  [ -t 1 ] || return 0
+  [ -n "${POCKETDEV_NO_CLEAR:-}" ] && return 0
+  case "${TERM:-}" in ''|dumb) return 0 ;; esac
+  printf '\033[H\033[2J'
+}
 
 # The lamp only shows on a real terminal wide enough for the header
 # box and without NO_COLOR. POCKETDEV_NO_ANIMATION=1 keeps the lamp
@@ -340,9 +355,7 @@ self_update_menu() {
       fi
     fi
   done
-  printf '%s\n' "$(t "Menu updated to v$_new (from the kit folder)." \
-                     "Menu atualizado pra v$_new (da pasta do kit).")"
-  POCKETDEV_SELF_UPDATED=1 exec "$HOME/bin/pocketdev" "$@"
+  POCKETDEV_SELF_UPDATED="$_new" exec "$HOME/bin/pocketdev" "$@"
 }
 
 is_installed() {
@@ -604,6 +617,12 @@ ensure_language
 while :; do
   BACKUPS=$(backup_count)
 
+  if [ -n "${_keep_screen:-}" ]; then _keep_screen=""; else clear_screen; fi
+  if [ -n "${POCKETDEV_SELF_UPDATED:-}" ] && [ "$POCKETDEV_SELF_UPDATED" != "1" ]; then
+    printf '%s\n' "$(t "Menu updated to v$POCKETDEV_SELF_UPDATED (from the kit folder)." \
+                       "Menu atualizado pra v$POCKETDEV_SELF_UPDATED (da pasta do kit).")"
+    POCKETDEV_SELF_UPDATED=1
+  fi
   printf '\n'
   draw_header 2
   if [ -z "${_lamp_intro_done:-}" ]; then
@@ -677,20 +696,22 @@ while :; do
   if ! is_installed; then
     case "$CHOICE" in
       1|i|install)
-        echo ""; do_install; _st=$?; pause || break
+        clear_screen; do_install; _st=$?; pause || break
         [ "$_st" -eq 0 ] && restart_menu ;;
       "$RESTORE_NUM"|r|restore)
-        if [ -n "$RESTORE_NUM" ]; then echo ""; do_restore; pause || break;
-        else printf '%s%s: %s%s\n' "$C_RED" "$(t "Invalid option" "Opção inválida")" "$CHOICE" "$C_OFF"; fi ;;
+        if [ -n "$RESTORE_NUM" ]; then clear_screen; do_restore; pause || break;
+        else _keep_screen=1; printf '%s%s: %s%s\n' "$C_RED" "$(t "Invalid option" "Opção inválida")" "$CHOICE" "$C_OFF"; fi ;;
       "$HELP_NUM"|h|help)
-        echo ""; do_help; pause || break ;;
+        clear_screen; do_help; pause || break ;;
       "$LANG_NUM"|l|lang|language|idioma)
         choose_language change || true ;;
       q|Q|sair|exit|quit)
+        clear_screen
         echo "$(t "See you soon. With or without a PC, no excuses." \
                   "Até mais. Com ou sem PC, sem desculpa.")"
         break ;;
       *)
+        _keep_screen=1
         printf '%s%s: %s%s\n' "$C_RED" "$(t "Invalid option" "Opção inválida")" "$CHOICE" "$C_OFF" ;;
     esac
     continue
@@ -698,30 +719,32 @@ while :; do
 
   case "$CHOICE" in
     1|s|session)
-      do_session || pause || break
+      clear_screen; do_session || pause || break
       ;;  # detaching from the session returns straight to the menu
     2|d|doctor)
-      echo ""; do_doctor; pause || break ;;
+      clear_screen; do_doctor; pause || break ;;
     3|i|install)
-      echo ""; do_install; _st=$?; pause || break
+      clear_screen; do_install; _st=$?; pause || break
       [ "$_st" -eq 0 ] && restart_menu ;;
     4|r|restore)
-      echo ""; do_restore; pause || break ;;
+      clear_screen; do_restore; pause || break ;;
     5|h|help)
-      echo ""; do_help; pause || break ;;
+      clear_screen; do_help; pause || break ;;
     6|l|lang|language|idioma)
       choose_language change || true ;;
     7|u|uninstall)
-      echo ""; do_uninstall
+      clear_screen; do_uninstall
       # If it uninstalled, this menu may not even exist anymore: end here.
       echo ""; echo "$(t "Menu closed. To come back, just run the install again." \
                          "Menu encerrado. Pra voltar, é só rodar o install de novo.")"
       break ;;
     q|Q|sair|exit|quit)
+      clear_screen
       echo "$(t "See you soon. With or without a PC, no excuses." \
                 "Até mais. Com ou sem PC, sem desculpa.")"
       break ;;
     *)
+      _keep_screen=1
       printf '%s%s: %s%s\n' "$C_RED" "$(t "Invalid option" "Opção inválida")" "$CHOICE" "$C_OFF" ;;
   esac
 done
