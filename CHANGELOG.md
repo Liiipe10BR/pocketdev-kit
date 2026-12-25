@@ -4,6 +4,21 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.6 — 2026-12-25
+
+🇺🇸 The profile name learned English too: "Dev raiz" is now
+**Root Dev** in the English UI (menu header, installer profile
+picker and Doctor messages), while Portuguese keeps "Dev raiz".
+Caught while taking fresh screenshots for the next post — the
+English menu was showing a Portuguese profile name.
+
+🇧🇷 O nome do perfil aprendeu inglês também: "Dev raiz" agora
+é **Root Dev** na interface em inglês (cabeçalho do menu,
+escolha de perfil do instalador e mensagens do Doctor),
+enquanto o português mantém "Dev raiz". Reparado tirando prints
+novos pro próximo post — o menu em inglês mostrava nome de
+perfil em português.
+
 ## v0.5.5 — 2026-12-25
 
 🇺🇸 One keypress is enough. The central menu now reads a single

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.5.5 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.5.6 — dev environment for Android/Termux.
 # Safe by default: without --yes it only shows the plan (dry-run).
 # Existing configs get a backup before anything changes.
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
@@ -28,7 +28,7 @@
 # scored on fish/ranger/Neovim.
 
 set -u
-VERSION="0.5.5"
+VERSION="0.5.6"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""
@@ -198,7 +198,7 @@ if [ -z "$PROFILE" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
   hdr "PocketDev Kit v$VERSION — $(t "how do you code?" "como você programa?")"
   echo ""
   opt 1 "Dev + AI   — $(t "everything: editor, terminal, tools and the OpenCode agent" "tudo: editor, terminal, ferramentas e o agente OpenCode")"
-  opt 2 "Dev raiz   — $(t "editor, terminal and tools, no AI" "editor, terminal e ferramentas, sem IA")"
+  opt 2 "$(t "Root Dev" "Dev raiz")   — $(t "editor, terminal and tools, no AI" "editor, terminal e ferramentas, sem IA")"
   opt 3 "Vibe code  — $(t "OpenCode as the agent, lean kit" "OpenCode como agente, kit enxuto")"
   echo ""
   printf "%s%s [1/2/3]%s (Enter = 1): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF"
@@ -289,7 +289,7 @@ case "$LANGS_CHOICE" in both|python|node|none) ;; *) echo "$(t "Invalid language
 
 case "$PROFILE" in
   ai) PROFILE_NAME="Dev + AI" ;;
-  full) PROFILE_NAME="Dev raiz" ;;
+  full) PROFILE_NAME="$(t "Root Dev" "Dev raiz")" ;;
   *) PROFILE_NAME="Vibe code" ;;
 esac
 

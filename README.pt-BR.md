@@ -172,6 +172,12 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.5.6
+
+O nome do perfil aprendeu inglês também: "Dev raiz" é
+**Root Dev** na interface em inglês agora (menu, instalador,
+Doctor).
+
 ## ~/novidades-v0.5.5
 
 Uma tecla só basta: o menu lê uma tecla única, estilo motion do

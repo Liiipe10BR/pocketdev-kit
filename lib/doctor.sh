@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Doctor v0.5.5 — read-only diagnostic for the PocketDev Kit
+# PocketDev Doctor v0.5.6 — read-only diagnostic for the PocketDev Kit
 # Language follows ~/.config/pocketdev/language (or --lang en|pt).
 # (Termux + tmux + fastfetch + OpenCode + your shell/editor/files choices).
 # No network. No secrets. It never prints config contents, tokens, e-mail,
@@ -11,7 +11,7 @@
 # "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.5.5"
+VERSION="0.5.6"
 PROFILE=""
 REPORT=0
 LANG_FLAG=""
@@ -153,9 +153,9 @@ run() {
   # OpenCode: either generation counts. Dev raiz chose no AI: not a gap.
   if [ "$PROFILE" = "raiz" ]; then
     if command -v opencode >/dev/null 2>&1 || command -v opencode1 >/dev/null 2>&1; then
-      emit "[ok]   $(t "opencode present (optional in Dev raiz)" "opencode presente (opcional no Dev raiz)")"
+      emit "[ok]   $(t "opencode present (optional in Root Dev)" "opencode presente (opcional no Dev raiz)")"
     else
-      emit "[info] $(t "opencode not installed (fine: Dev raiz is no-AI)" "opencode não instalado (tudo bem: Dev raiz é sem IA)")"
+      emit "[info] $(t "opencode not installed (fine: Root Dev is no-AI)" "opencode não instalado (tudo bem: Dev raiz é sem IA)")"
     fi
   else
   MAX=$((MAX + 25))
@@ -223,7 +223,7 @@ run() {
 
   emit "== $(t "Config & safety" "Config & segurança") =="
   if [ "$PROFILE" = "raiz" ]; then
-    emit "[info] $(t "opencode config not required (Dev raiz)" "config do opencode não exigida (Dev raiz)")"
+    emit "[info] $(t "opencode config not required (Root Dev)" "config do opencode não exigida (Dev raiz)")"
   elif [ -e "$HOME/.config/opencode/opencode.json" ] || [ -e "$HOME/.config/opencode/opencode.jsonc" ] || [ -e "$HOME/.config/opencode/cli.json" ]; then
     MAX=$((MAX + 10)); SCORE=$((SCORE + 10)); emit "[ok]   $(t "opencode config exists (contents not read)" "config do opencode existe (conteúdo não lido)")"
   else

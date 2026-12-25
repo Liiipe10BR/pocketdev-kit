@@ -175,6 +175,11 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.5.6
+
+The profile name learned English too: "Dev raiz" is **Root Dev**
+in the English UI now (menu, installer, Doctor).
+
 ## ~/whats-new-v0.5.5
 
 One keypress is enough: the menu reads a single key, Vim-motion

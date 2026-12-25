@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.5.5.
-# PocketDev — menu central do PocketDev Kit v0.5.5.
+# PocketDev — central menu of the PocketDev Kit v0.5.6.
+# PocketDev — menu central do PocketDev Kit v0.5.6.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -30,7 +30,7 @@
 # install/update).
 
 set -u
-VERSION="0.5.5"
+VERSION="0.5.6"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -352,10 +352,10 @@ is_installed() {
 profile_name() {
   if [ -r "$CONFIG_DIR/profile" ]; then
     # install.sh saves the technical profile; the menu shows the
-    # human name. Profile names stay the same in both languages.
+    # human name, in the menu language (Dev raiz = Root Dev).
     case "$(head -n 1 "$CONFIG_DIR/profile")" in
       ai|ambos) printf '%s\n' "Dev + AI" ;;
-      full|raiz) printf '%s\n' "Dev raiz" ;;
+      full|raiz) t "Root Dev" "Dev raiz"; echo "" ;;
       essential|vibe) printf '%s\n' "Vibe code" ;;
       *) head -n 1 "$CONFIG_DIR/profile" ;;
     esac
