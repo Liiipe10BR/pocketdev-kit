@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.5.4.
-# PocketDev — menu central do PocketDev Kit v0.5.4.
+# PocketDev — central menu of the PocketDev Kit v0.5.5.
+# PocketDev — menu central do PocketDev Kit v0.5.5.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -30,7 +30,7 @@
 # install/update).
 
 set -u
-VERSION="0.5.4"
+VERSION="0.5.5"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -572,6 +572,32 @@ esac
 
 # --- menu ---------------------------------------------------------------------
 
+# Read one menu choice. On a real terminal a single keypress is
+# enough (q quits, 1-7 pick, Enter = default) — no Enter needed,
+# like a Vim motion. Pipes keep the classic line read.
+OLD_STTY=""
+read_choice() {
+  if [ -t 0 ] && [ -t 1 ]; then
+    OLD_STTY=$(stty -g 2>/dev/null) || OLD_STTY=""
+    if [ -n "$OLD_STTY" ] && stty -echo -icanon min 1 time 0 2>/dev/null; then
+      CHOICE=$(dd bs=1 count=1 2>/dev/null)
+      stty "$OLD_STTY" 2>/dev/null
+      OLD_STTY=""
+      case "$CHOICE" in
+        ""|"$(printf '\r')") CHOICE=""; return 0 ;;
+        "$(printf '\004')") return 1 ;;   # Ctrl-D
+        *) printf '%s\n' "$CHOICE"; return 0 ;;
+      esac
+    fi
+  fi
+  read -r CHOICE
+}
+
+restore_stty() {
+  [ -n "$OLD_STTY" ] && stty "$OLD_STTY" 2>/dev/null
+  OLD_STTY=""
+}
+
 self_update_menu "$@"
 ensure_language
 
@@ -639,10 +665,10 @@ while :; do
     if [ -n "$RESTORE_NUM" ]; then LAMP_ROWS=9; else LAMP_ROWS=8; fi
   fi
 
-  trap 'stop_lamp_animator; exit 130' INT
-  trap 'stop_lamp_animator; exit 143' TERM
+  trap 'stop_lamp_animator; restore_stty; exit 130' INT
+  trap 'stop_lamp_animator; restore_stty; exit 143' TERM
   [ "${LAMP_ROWS:-0}" -gt 0 ] && start_lamp_animator "$LAMP_ROWS"
-  read -r CHOICE; _read_st=$?
+  read_choice; _read_st=$?
   stop_lamp_animator
   trap - INT TERM
   [ "$_read_st" -ne 0 ] && { echo ""; break; }   # EOF (Ctrl-D)

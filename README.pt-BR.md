@@ -172,6 +172,12 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.5.5
+
+Uma tecla só basta: o menu lê uma tecla única, estilo motion do
+Vim — `q` sai e 1-7 escolhem sem Enter, Enter continua sendo o
+padrão.
+
 ## ~/novidades-v0.5.4
 
 O menu se atualiza sozinho: ao abrir, se a pasta do kit tiver

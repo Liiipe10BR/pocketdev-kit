@@ -4,6 +4,24 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.5 — 2026-12-25
+
+🇺🇸 One keypress is enough. The central menu now reads a single
+key, Vim-motion style: `q` quits and 1-7 pick without Enter,
+while Enter still means the default (session, or install the
+first time). No more typing the option and then hunting for
+Enter on the phone keyboard. Pipes and scripts keep the classic
+line read, Ctrl-C/Ctrl-D still leave cleanly, and the terminal
+mode is always restored after the keypress.
+
+🇧🇷 Uma tecla só basta. O menu central agora lê uma tecla
+única, estilo motion do Vim: `q` sai e 1-7 escolhem sem Enter,
+enquanto Enter continua sendo o padrão (sessão, ou instalar na
+primeira vez). Nada de digitar a opção e depois caçar o Enter no
+teclado do celular. Pipe e script mantêm a leitura por linha de
+sempre, Ctrl-C/Ctrl-D continuam saindo limpo, e o modo do
+terminal é sempre restaurado depois da tecla.
+
 ## v0.5.4 — 2026-12-25
 
 🇺🇸 The menu updates itself now. The installed menu is a copy in

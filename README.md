@@ -175,6 +175,12 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.5.5
+
+One keypress is enough: the menu reads a single key, Vim-motion
+style — `q` quits and 1-7 pick without Enter, Enter still means
+the default.
+
 ## ~/whats-new-v0.5.4
 
 The menu updates itself: on open, if the kit folder has a newer
