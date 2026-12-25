@@ -4,6 +4,59 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.2 — 2026-12-25
+
+🇺🇸 The kit speaks your language now. The first time the central
+menu opens — before installing — it asks **English or Português**,
+saves the answer in `~/.config/pocketdev/language`, and every
+script follows it: menu, installer (profile, Recommended/Customize,
+summary, mirror rescue, next steps), Doctor, restore, uninstaller
+and session messages, plus a full English cheatsheet
+(`CHEATSHEET.en.md`). Change it anytime in the menu (option 6,
+showing the current language) or with `pocketdev lang en|pt`;
+`--lang en|pt` works on install/doctor/restore/uninstall, and
+`POCKETDEV_LANG=en|pt` overrides for a single run without saving.
+Updating from v0.5.x asks once on the next menu open, with Enter
+keeping Portuguese; uninstalling removes the saved language, so a
+reinstall asks again. Uninstall moved to menu option 7 (danger
+stays last). Installer, restore and uninstaller menus got the
+central menu's colors (green option numbers, cyan titles, red for
+danger/invalid, yellow dry-run) so nobody gets lost mid-install;
+colors respect NO_COLOR and disappear when output is not a
+terminal. Updating from the menu no longer ends with a stray
+"Syntax error: ;;" when you quit: the installer now swaps the
+~/bin scripts atomically (rename, not copy-over) so the running
+menu is never read half-swapped, and the menu restarts itself
+after install/update, already showing the new version. Also
+fixed: the session message said Ctrl-b, the kit's
+tmux prefix is Ctrl-a.
+
+🇧🇷 O kit agora fala seu idioma. Na primeira abertura do menu
+central — antes de instalar — ele pergunta **English ou
+Português**, salva a resposta em `~/.config/pocketdev/language`, e
+todos os scripts seguem essa escolha: menu, instalador (perfil,
+Recomendado/Personalizar, resumo, resgate de mirror, próximos
+passos), Doctor, restore, desinstalador e mensagens da sessão,
+mais a cheatsheet completa em inglês (`CHEATSHEET.en.md`). Troque
+quando quiser no menu (opção 6, mostrando o idioma atual) ou com
+`pocketdev lang en|pt`; `--lang en|pt` funciona em
+install/doctor/restore/uninstall, e `POCKETDEV_LANG=en|pt` vale
+pra uma rodada só sem salvar. Atualizando da v0.5.x ele pergunta
+uma vez na próxima abertura do menu, com Enter mantendo português;
+desinstalar apaga o idioma salvo, então reinstalar pergunta de
+novo. Desinstalar virou a opção 7 do menu (perigo continua por
+último). Os menus do instalador, restore e desinstalador ganharam
+as cores do menu central (número verde, título ciano, vermelho
+pra perigo/inválido, amarelo no dry-run) pra ninguém se perder no
+meio da instalação; as cores respeitam NO_COLOR e somem quando a
+saída não é terminal. Atualizar pelo menu não termina mais com
+um "Syntax error: ;;" perdido ao sair: o instalador agora troca
+os scripts de ~/bin de forma atômica (renomeia, não copia por
+cima), então o menu rodando nunca é lido pela metade, e o menu
+se reinicia sozinho depois de instalar/atualizar, já mostrando a
+versão nova. Correção extra: a mensagem da sessão dizia
+Ctrl-b, o prefixo do tmux do kit é Ctrl-a.
+
 ## v0.5.1 — 2026-12-23
 
 🇺🇸 Dead mirror rescue: if `pkg update` fails during install, the

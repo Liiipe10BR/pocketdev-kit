@@ -1,27 +1,34 @@
 #!/bin/sh
-# PocketDev Kit installer v0.5.1 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.5.2 — dev environment for Android/Termux.
+# Safe by default: without --yes it only shows the plan (dry-run).
+# Existing configs get a backup before anything changes.
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
-# Configs existentes ganham backup antes de qualquer alteração.
 #
-# Uso:
-#   sh pocketdev.sh                 # menu central (recomendado)
-#   sh lib/install.sh               # menu: perfil -> recomendado ou personalizar
+# Language / Idioma: English or Português. The central menu asks on
+# first open and saves it in ~/.config/pocketdev/language; this
+# installer follows it. --lang en|pt picks for this run (and is
+# saved on a real install). POCKETDEV_LANG=en|pt also works.
+#
+# Usage / Uso:
+#   sh pocketdev.sh                 # central menu (recommended)
+#   sh lib/install.sh               # menu: profile -> recommended or customize
 #   sh lib/install.sh --yes --profile raiz|vibe|ambos
-#   sh lib/install.sh --yes --profile full|ai|essential   # perfis técnicos
-#   Personalizar por flag (sem menu):
+#   sh lib/install.sh --yes --profile full|ai|essential   # technical profiles
+#   Customize by flag (no menu):
 #     --shell fish|zsh  --files ranger|yazi|both|none
 #     --editor nvim|vim --langs both|python|node|none
-#     --set-shell       # define o shell escolhido como padrão do Termux
-#   Extras: --with-gitea (Gitea local) --with-services (sshd + wake-lock)
-#           --with-yazi (legado: soma yazi ao ranger)
-#           --configs-only (só configs, sem pkg) --with-opencode
+#     --lang en|pt      # interface language
+#     --set-shell       # make the chosen shell the Termux default
+#   Extras: --with-gitea (local Gitea) --with-services (sshd + wake-lock)
+#           --with-yazi (legacy: adds yazi next to ranger)
+#           --configs-only (configs only, no pkg) --with-opencode
 #
-# As escolhas ficam em ~/.config/pocketdev/choices e o Doctor e a
-# sessão tmux respeitam: quem escolheu zsh/yazi/vim não é cobrado
-# por fish/ranger/Neovim.
+# Choices live in ~/.config/pocketdev/choices and the Doctor and the
+# tmux session respect them: whoever picked zsh/yazi/vim is not
+# scored on fish/ranger/Neovim.
 
 set -u
-VERSION="0.5.1"
+VERSION="0.5.2"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""
@@ -39,6 +46,47 @@ SHELL_CHOICE=""
 FILES_CHOICE=""
 EDITOR_CHOICE=""
 LANGS_CHOICE=""
+LANG_FLAG=""
+
+# --- language / idioma ---------------------------------------------------------
+# t "English text" "Texto em português" -> prints the chosen one.
+# Detection: --lang > POCKETDEV_LANG > ~/.config/pocketdev/language
+# (saved by the menu) > $LANG > English. An interactive install with
+# no saved language asks once, before the profile menu.
+t() { if [ "$UI_LANG" = "pt-BR" ]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+normalize_lang() {
+  case "$1" in
+    en|EN|en-*|EN-*|english|English) printf '%s\n' "en" ;;
+    pt|PT|pt-*|PT-*|portugues|português|Português) printf '%s\n' "pt-BR" ;;
+    *) return 1 ;;
+  esac
+}
+UI_LANG=""
+if [ -n "${POCKETDEV_LANG:-}" ]; then
+  UI_LANG=$(normalize_lang "$POCKETDEV_LANG") || UI_LANG=""
+fi
+if [ -z "$UI_LANG" ] && [ -r "$HOME/.config/pocketdev/language" ]; then
+  UI_LANG=$(normalize_lang "$(head -n 1 "$HOME/.config/pocketdev/language")") || UI_LANG=""
+fi
+if [ -z "$UI_LANG" ]; then
+  case "${LANG:-}" in pt*|PT*) UI_LANG="pt-BR" ;; *) UI_LANG="en" ;; esac
+fi
+
+# Colors only on a real terminal and without NO_COLOR (weak phones
+# and log files say thanks). Same palette as the central menu.
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  C_CYAN=$(printf '\033[36m'); C_GREEN=$(printf '\033[32m')
+  C_RED=$(printf '\033[31m');  C_YELLOW=$(printf '\033[33m')
+  C_DIM=$(printf '\033[2m');   C_BOLD=$(printf '\033[1m')
+  C_OFF=$(printf '\033[0m')
+else
+  C_CYAN=""; C_GREEN=""; C_RED=""; C_YELLOW=""; C_DIM=""; C_BOLD=""; C_OFF=""
+fi
+# opt NUMBER "text" -> a menu option with a green number, so the eye
+# finds the choices first.
+opt() { printf '  %s%s%s) %s\n' "$C_GREEN" "$1" "$C_OFF" "$2"; }
+# hdr "text" -> a section title in cyan bold.
+hdr() { printf '%s%s%s\n' "$C_CYAN$C_BOLD" "$1" "$C_OFF"; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -62,17 +110,27 @@ while [ $# -gt 0 ]; do
     --editor=*) EDITOR_CHOICE="${1#--editor=}" ;;
     --langs) shift; LANGS_CHOICE="${1:-}" ;;
     --langs=*) LANGS_CHOICE="${1#--langs=}" ;;
-    -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
+    --lang|--language) shift; LANG_FLAG="${1:-}" ;;
+    --lang=*|--language=*) LANG_FLAG="${1#*=}" ;;
+    -h|--help) sed -n '2,35p' "$0"; exit 0 ;;
     *)
-      echo "Opção desconhecida: $1" >&2
-      echo "Tente: sh lib/install.sh --help" >&2
+      echo "$(t "Unknown option" "Opção desconhecida"): $1" >&2
+      echo "$(t "Try" "Tente"): sh lib/install.sh --help" >&2
       exit 2
       ;;
   esac
   shift
 done
 
-# Escolhas da instalação anterior (atualizar mantém o que a pessoa
+if [ -n "$LANG_FLAG" ]; then
+  UI_LANG=$(normalize_lang "$LANG_FLAG") || {
+    echo "Unknown language / Idioma desconhecido: $LANG_FLAG (use en or pt)" >&2
+    exit 2
+  }
+fi
+export POCKETDEV_LANG="$UI_LANG"
+
+# Choices from the previous install (atualizar mantém o que a pessoa
 # já escolheu; recomendado numa atualização não desfaz nada).
 CUR_SHELL=""; CUR_FILES=""; CUR_EDITOR=""; CUR_LANGS=""
 if [ -r "$HOME/.config/pocketdev/choices" ]; then
@@ -88,7 +146,7 @@ fi
 [ -z "$WITH_GITEA" ] && { [ -e "$HOME/bin/gitea-start" ] && WITH_GITEA=1 || WITH_GITEA=0; }
 [ -z "$WITH_SERVICES" ] && { { [ -f "$HOME/.config/fish/conf.d/pocketdev-services.fish" ] || [ -f "$HOME/.config/pocketdev/services.zsh" ]; } && WITH_SERVICES=1 || WITH_SERVICES=0; }
 
-# Padrões (recomendado): o setup testado no celular fraco.
+# Defaults (Recommended): the setup tested on the weak phone.
 apply_defaults() {
   [ -z "$SHELL_CHOICE" ] && SHELL_CHOICE="${CUR_SHELL:-fish}"
   [ -z "$FILES_CHOICE" ] && FILES_CHOICE="${CUR_FILES:-ranger}"
@@ -101,87 +159,113 @@ apply_defaults() {
   [ "$WITH_YAZI" = "1" ] && [ "$FILES_CHOICE" = "ranger" ] && FILES_CHOICE="both"
 }
 
-ask_yes_no() { # pergunta padrão(s|n) -> 0 se sim
+ask_yes_no() { # question default(s|n) -> 0 if yes; accepts s/y in both languages
   printf "%s " "$1"
   read -r _a || _a=""
   [ -z "$_a" ] && _a="$2"
   case "$_a" in s|S|sim|SIM|y|Y|yes|YES) return 0 ;; *) return 1 ;; esac
 }
 
-# --- menu interativo ---------------------------------------------------------
+# --- interactive menu ---------------------------------------------------------
 if [ -z "$PROFILE" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
   INTERACTIVE=1
-  echo "PocketDev Kit v$VERSION — como você programa?"
+  # No saved language yet and nobody picked one for this run: ask
+  # first, save it, and the whole install speaks it. (The central
+  # menu normally asks before we get here.)
+  if [ -z "$LANG_FLAG" ] && [ ! -r "$HOME/.config/pocketdev/language" ]; then
+    # Updating from v0.5.x (profile already saved, menu was
+    # Portuguese-only): Enter keeps Portuguese, same as the menu.
+    if [ -r "$HOME/.config/pocketdev/profile" ]; then _d=2
+    elif [ "$UI_LANG" = "pt-BR" ]; then _d=2; else _d=1; fi
+    hdr "  Choose your language / Escolha seu idioma:"
+    echo ""
+    opt 1 "English"
+    opt 2 "Português (Brasil)"
+    echo ""
+    printf "  %s[1/2]%s (Enter = %s): " "$C_BOLD" "$C_OFF" "$_d"
+    read -r _pick || _pick=""
+    [ -z "$_pick" ] && _pick="$_d"
+    case "$_pick" in
+      1|en|EN) UI_LANG="en" ;;
+      2|pt|PT) UI_LANG="pt-BR" ;;
+      *) echo "${C_RED}Invalid option / Opção inválida: $_pick${C_OFF}" >&2; exit 2 ;;
+    esac
+    mkdir -p "$HOME/.config/pocketdev"
+    printf '%s\n' "$UI_LANG" > "$HOME/.config/pocketdev/language"
+    export POCKETDEV_LANG="$UI_LANG"
+    echo ""
+  fi
+  hdr "PocketDev Kit v$VERSION — $(t "how do you code?" "como você programa?")"
   echo ""
-  echo "  1) Dev + AI   — tudo: editor, terminal, ferramentas e o agente OpenCode"
-  echo "  2) Dev raiz   — editor, terminal e ferramentas, sem IA"
-  echo "  3) Vibe code  — OpenCode como agente, kit enxuto"
+  opt 1 "Dev + AI   — $(t "everything: editor, terminal, tools and the OpenCode agent" "tudo: editor, terminal, ferramentas e o agente OpenCode")"
+  opt 2 "Dev raiz   — $(t "editor, terminal and tools, no AI" "editor, terminal e ferramentas, sem IA")"
+  opt 3 "Vibe code  — $(t "OpenCode as the agent, lean kit" "OpenCode como agente, kit enxuto")"
   echo ""
-  printf "Escolha [1/2/3] (Enter = 1): "
+  printf "%s%s [1/2/3]%s (Enter = 1): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF"
   read -r CHOICE || CHOICE=""
   case "$CHOICE" in
     1|"") PROFILE="ambos" ;;
     2) PROFILE="raiz" ;;
     3) PROFILE="vibe" ;;
-    *) echo "Opção inválida: $CHOICE" >&2; exit 2 ;;
+    *) echo "${C_RED}$(t "Invalid option" "Opção inválida"): $CHOICE${C_OFF}" >&2; exit 2 ;;
   esac
   apply_defaults
 
   echo ""
-  echo "Como você quer instalar?"
-  echo "  1) Recomendado — $SHELL_CHOICE, $EDITOR_CHOICE, $FILES_CHOICE, tudo pronto"
-  echo "  2) Personalizar — escolher shell, arquivos, editor e linguagens"
-  printf "Escolha [1/2] (Enter = 1): "
+  hdr "$(t "How do you want to install?" "Como você quer instalar?")"
+  opt 1 "$(t "Recommended" "Recomendado") — $SHELL_CHOICE, $EDITOR_CHOICE, $FILES_CHOICE, $(t "all set" "tudo pronto")"
+  opt 2 "$(t "Customize" "Personalizar") — $(t "pick shell, files, editor and languages" "escolher shell, arquivos, editor e linguagens")"
+  printf "%s%s [1/2]%s (Enter = 1): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF"
   read -r MODE || MODE=""
   case "$MODE" in
     1|"") SET_SHELL=1 ;;
     2)
       echo ""
       case "$SHELL_CHOICE" in fish) _d=1 ;; *) _d=2 ;; esac
-      echo "Shell (a cara do terminal):"
-      echo "  1) fish — sugestões enquanto digita, atalhos prontos (recomendado)"
-      echo "  2) zsh  — mais leve e rápido, mesmos atalhos, sem plugins"
-      printf "Escolha [1/2] (Enter = %s): " "$_d"; read -r _c || _c=""
+      hdr "$(t "Shell (the face of the terminal):" "Shell (a cara do terminal):")"
+      opt 1 "fish — $(t "suggestions as you type, ready shortcuts (recommended)" "sugestões enquanto digita, atalhos prontos (recomendado)")"
+      opt 2 "zsh  — $(t "lighter and faster, same shortcuts, no plugins" "mais leve e rápido, mesmos atalhos, sem plugins")"
+      printf "%s%s [1/2]%s (Enter = %s): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF" "$_d"; read -r _c || _c=""
       [ -z "$_c" ] && _c="$_d"
-      case "$_c" in 1) SHELL_CHOICE="fish" ;; 2) SHELL_CHOICE="zsh" ;; *) echo "Opção inválida: $_c" >&2; exit 2 ;; esac
+      case "$_c" in 1) SHELL_CHOICE="fish" ;; 2) SHELL_CHOICE="zsh" ;; *) echo "${C_RED}$(t "Invalid option" "Opção inválida"): $_c${C_OFF}" >&2; exit 2 ;; esac
 
       case "$FILES_CHOICE" in ranger) _d=1 ;; yazi) _d=2 ;; both) _d=3 ;; *) _d=4 ;; esac
       echo ""
-      echo "Gerenciador de arquivos:"
-      echo "  1) ranger — clássico, config pronta (recomendado)"
-      echo "  2) yazi   — moderno e rápido (puxa dependências pesadas)"
-      echo "  3) os dois"
-      echo "  4) nenhum"
-      printf "Escolha [1-4] (Enter = %s): " "$_d"; read -r _c || _c=""
+      hdr "$(t "File manager:" "Gerenciador de arquivos:")"
+      opt 1 "ranger — $(t "classic, config ready (recommended)" "clássico, config pronta (recomendado)")"
+      opt 2 "yazi   — $(t "modern and fast (pulls heavy dependencies)" "moderno e rápido (puxa dependências pesadas)")"
+      opt 3 "$(t "both" "os dois")"
+      opt 4 "$(t "none" "nenhum")"
+      printf "%s%s [1-4]%s (Enter = %s): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF" "$_d"; read -r _c || _c=""
       [ -z "$_c" ] && _c="$_d"
-      case "$_c" in 1) FILES_CHOICE="ranger" ;; 2) FILES_CHOICE="yazi" ;; 3) FILES_CHOICE="both" ;; 4) FILES_CHOICE="none" ;; *) echo "Opção inválida: $_c" >&2; exit 2 ;; esac
+      case "$_c" in 1) FILES_CHOICE="ranger" ;; 2) FILES_CHOICE="yazi" ;; 3) FILES_CHOICE="both" ;; 4) FILES_CHOICE="none" ;; *) echo "${C_RED}$(t "Invalid option" "Opção inválida"): $_c${C_OFF}" >&2; exit 2 ;; esac
 
       case "$EDITOR_CHOICE" in nvim) _d=1 ;; *) _d=2 ;; esac
       echo ""
-      echo "Editor:"
-      echo "  1) Neovim — plugins, explorador, busca (recomendado)"
-      echo "  2) Vim    — bem mais leve, sem plugins"
-      printf "Escolha [1/2] (Enter = %s): " "$_d"; read -r _c || _c=""
+      hdr "Editor:"
+      opt 1 "Neovim — $(t "plugins, explorer, search (recommended)" "plugins, explorador, busca (recomendado)")"
+      opt 2 "Vim    — $(t "much lighter, no plugins" "bem mais leve, sem plugins")"
+      printf "%s%s [1/2]%s (Enter = %s): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF" "$_d"; read -r _c || _c=""
       [ -z "$_c" ] && _c="$_d"
-      case "$_c" in 1) EDITOR_CHOICE="nvim" ;; 2) EDITOR_CHOICE="vim" ;; *) echo "Opção inválida: $_c" >&2; exit 2 ;; esac
+      case "$_c" in 1) EDITOR_CHOICE="nvim" ;; 2) EDITOR_CHOICE="vim" ;; *) echo "${C_RED}$(t "Invalid option" "Opção inválida"): $_c${C_OFF}" >&2; exit 2 ;; esac
 
       case "$LANGS_CHOICE" in both) _d=1 ;; python) _d=2 ;; node) _d=3 ;; *) _d=4 ;; esac
       echo ""
-      echo "Linguagens:"
-      echo "  1) Python + Node"
-      echo "  2) só Python"
-      echo "  3) só Node"
-      echo "  4) nenhuma"
-      printf "Escolha [1-4] (Enter = %s): " "$_d"; read -r _c || _c=""
+      hdr "$(t "Languages:" "Linguagens:")"
+      opt 1 "Python + Node"
+      opt 2 "$(t "Python only" "só Python")"
+      opt 3 "$(t "Node only" "só Node")"
+      opt 4 "$(t "none" "nenhuma")"
+      printf "%s%s [1-4]%s (Enter = %s): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF" "$_d"; read -r _c || _c=""
       [ -z "$_c" ] && _c="$_d"
-      case "$_c" in 1) LANGS_CHOICE="both" ;; 2) LANGS_CHOICE="python" ;; 3) LANGS_CHOICE="node" ;; 4) LANGS_CHOICE="none" ;; *) echo "Opção inválida: $_c" >&2; exit 2 ;; esac
+      case "$_c" in 1) LANGS_CHOICE="both" ;; 2) LANGS_CHOICE="python" ;; 3) LANGS_CHOICE="node" ;; 4) LANGS_CHOICE="none" ;; *) echo "${C_RED}$(t "Invalid option" "Opção inválida"): $_c${C_OFF}" >&2; exit 2 ;; esac
 
       echo ""
-      if ask_yes_no "Adicionar Gitea local (seu servidor Git em 127.0.0.1)? [s/N]:" n; then WITH_GITEA=1; else WITH_GITEA=0; fi
-      if ask_yes_no "Ligar sshd + wake-lock ao abrir o shell? (gasta bateria; use chave SSH) [s/N]:" n; then WITH_SERVICES=1; else WITH_SERVICES=0; fi
-      if ask_yes_no "Definir o $SHELL_CHOICE como shell padrão do Termux? (recomendado, liga os atalhos) [S/n]:" s; then SET_SHELL=1; else SET_SHELL=0; fi
+      if ask_yes_no "$(t "Add local Gitea (your Git server on 127.0.0.1)? [y/N]:" "Adicionar Gitea local (seu servidor Git em 127.0.0.1)? [s/N]:")" n; then WITH_GITEA=1; else WITH_GITEA=0; fi
+      if ask_yes_no "$(t "Start sshd + wake-lock when the shell opens? (uses battery; use an SSH key) [y/N]:" "Ligar sshd + wake-lock ao abrir o shell? (gasta bateria; use chave SSH) [s/N]:")" n; then WITH_SERVICES=1; else WITH_SERVICES=0; fi
+      if ask_yes_no "$(t "Make $SHELL_CHOICE the Termux default shell? (recommended, enables the shortcuts) [Y/n]:" "Definir o $SHELL_CHOICE como shell padrão do Termux? (recomendado, liga os atalhos) [S/n]:")" s; then SET_SHELL=1; else SET_SHELL=0; fi
       ;;
-    *) echo "Opção inválida: $MODE" >&2; exit 2 ;;
+    *) echo "${C_RED}$(t "Invalid option" "Opção inválida"): $MODE${C_OFF}" >&2; exit 2 ;;
   esac
 fi
 [ -z "$PROFILE" ] && PROFILE="essential"
@@ -193,15 +277,15 @@ case "$PROFILE" in
   vibe)  PROFILE="essential"; WITH_OPENCODE=1 ;;
   ambos) PROFILE="ai" ;;
   *)
-    echo "Perfil inválido: $PROFILE (use raiz, vibe, ambos, essential, full ou ai)" >&2
+    echo "$(t "Invalid profile" "Perfil inválido"): $PROFILE ($(t "use" "use") raiz, vibe, ambos, essential, full $(t "or" "ou") ai)" >&2
     exit 2
     ;;
 esac
 [ "$PROFILE" = "ai" ] && WITH_OPENCODE=1
-case "$SHELL_CHOICE" in fish|zsh) ;; *) echo "Shell inválido: $SHELL_CHOICE (fish ou zsh)" >&2; exit 2 ;; esac
-case "$FILES_CHOICE" in ranger|yazi|both|none) ;; *) echo "Arquivos inválido: $FILES_CHOICE (ranger, yazi, both ou none)" >&2; exit 2 ;; esac
-case "$EDITOR_CHOICE" in nvim|vim) ;; *) echo "Editor inválido: $EDITOR_CHOICE (nvim ou vim)" >&2; exit 2 ;; esac
-case "$LANGS_CHOICE" in both|python|node|none) ;; *) echo "Linguagens inválido: $LANGS_CHOICE (both, python, node ou none)" >&2; exit 2 ;; esac
+case "$SHELL_CHOICE" in fish|zsh) ;; *) echo "$(t "Invalid shell" "Shell inválido"): $SHELL_CHOICE (fish $(t "or" "ou") zsh)" >&2; exit 2 ;; esac
+case "$FILES_CHOICE" in ranger|yazi|both|none) ;; *) echo "$(t "Invalid files" "Arquivos inválido"): $FILES_CHOICE (ranger, yazi, both $(t "or" "ou") none)" >&2; exit 2 ;; esac
+case "$EDITOR_CHOICE" in nvim|vim) ;; *) echo "$(t "Invalid editor" "Editor inválido"): $EDITOR_CHOICE (nvim $(t "or" "ou") vim)" >&2; exit 2 ;; esac
+case "$LANGS_CHOICE" in both|python|node|none) ;; *) echo "$(t "Invalid languages" "Linguagens inválido"): $LANGS_CHOICE (both, python, node $(t "or" "ou") none)" >&2; exit 2 ;; esac
 
 case "$PROFILE" in
   ai) PROFILE_NAME="Dev + AI" ;;
@@ -209,7 +293,7 @@ case "$PROFILE" in
   *) PROFILE_NAME="Vibe code" ;;
 esac
 
-# --- pacotes conforme as escolhas ---------------------------------------------
+# --- packages following the choices -------------------------------------------
 PKGS="tmux fastfetch htop git gh ripgrep fzf fd bat eza curl unzip zip jq tree"
 PKGS="$PKGS $SHELL_CHOICE"
 [ "$EDITOR_CHOICE" = "nvim" ] && PKGS="$PKGS neovim" || PKGS="$PKGS vim"
@@ -231,125 +315,126 @@ esac
 
 case "$LANGS_CHOICE" in
   both) LANGS_NAME="Python + Node" ;;
-  python) LANGS_NAME="só Python" ;;
-  node) LANGS_NAME="só Node" ;;
-  none) LANGS_NAME="nenhuma" ;;
+  python) LANGS_NAME=$(t "Python only" "só Python") ;;
+  node) LANGS_NAME=$(t "Node only" "só Node") ;;
+  none) LANGS_NAME=$(t "none" "nenhuma") ;;
 esac
 case "$FILES_CHOICE" in
   both) FILES_NAME="ranger + yazi" ;;
-  none) FILES_NAME="nenhum" ;;
+  none) FILES_NAME=$(t "none" "nenhum") ;;
   *) FILES_NAME="$FILES_CHOICE" ;;
 esac
 
 echo ""
-echo "PocketDev Kit v$VERSION — perfil: $PROFILE_NAME"
-echo "Shell: $SHELL_CHOICE$([ "$SET_SHELL" = "1" ] && echo ' (vira o padrão do Termux)') · Arquivos: $FILES_NAME · Editor: $EDITOR_CHOICE · Linguagens: $LANGS_NAME"
-echo "Pacotes: $PKGS"
-[ "$WITH_OPENCODE" = "1" ] && echo "Mais: OpenCode via instalador do Hope2333/opencode-termux"
-echo "Configs: $SHELL_CHOICE, tmux (usr/etc), $EDITOR_CHOICE$([ "$FILES_CHOICE" = "ranger" ] || [ "$FILES_CHOICE" = "both" ] && echo ', ranger'), fastfetch, htop, termux.properties (com backup)"
-[ "$WITH_GITEA" = "1" ] && echo "Mais: Gitea só local (127.0.0.1:3000, registro fechado)"
-[ "$WITH_SERVICES" = "1" ] && echo "Mais: sshd + wake-lock ao abrir o shell (gasta bateria; chave SSH recomendada)"
+hdr "PocketDev Kit v$VERSION — $(t "profile" "perfil"): $PROFILE_NAME"
+echo "Shell: $SHELL_CHOICE$([ "$SET_SHELL" = "1" ] && echo " $(t "(becomes the Termux default)" "(vira o padrão do Termux)")") · $(t "Files" "Arquivos"): $FILES_NAME · Editor: $EDITOR_CHOICE · $(t "Languages" "Linguagens"): $LANGS_NAME"
+echo "${C_DIM}$(t "Packages" "Pacotes"): $PKGS${C_OFF}"
+[ "$WITH_OPENCODE" = "1" ] && echo "$(t "Plus: OpenCode via the Hope2333/opencode-termux installer" "Mais: OpenCode via instalador do Hope2333/opencode-termux")"
+echo "Configs: $SHELL_CHOICE, tmux (usr/etc), $EDITOR_CHOICE$([ "$FILES_CHOICE" = "ranger" ] || [ "$FILES_CHOICE" = "both" ] && echo ', ranger'), fastfetch, htop, termux.properties ($(t "with backup" "com backup"))"
+[ "$WITH_GITEA" = "1" ] && echo "$(t "Plus: local-only Gitea (127.0.0.1:3000, registration closed)" "Mais: Gitea só local (127.0.0.1:3000, registro fechado)")"
+[ "$WITH_SERVICES" = "1" ] && echo "$(t "Plus: sshd + wake-lock when the shell opens (uses battery; SSH key recommended)" "Mais: sshd + wake-lock ao abrir o shell (gasta bateria; chave SSH recomendada)")"
 echo ""
 
-# Confirmação única, depois do resumo (menu interativo).
+# One confirmation, after the summary (interactive menu).
 if [ "$YES" != "1" ] && [ "$DRY_RUN" != "1" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; } && [ "$INTERACTIVE" = "1" ]; then
-  if ask_yes_no "Instalar agora? [S/n] (n = só mostra o plano):" s; then YES=1; fi
+  if ask_yes_no "$(t "Install now? [Y/n] (n = just show the plan):" "Instalar agora? [S/n] (n = só mostra o plano):")" s; then YES=1; fi
   echo ""
 fi
 
 if [ "$YES" != "1" ]; then
-  echo "Dry-run: nada foi instalado nem alterado."
-  echo "Pra instalar: sh lib/install.sh --yes --profile $PROFILE --shell $SHELL_CHOICE --files $FILES_CHOICE --editor $EDITOR_CHOICE --langs $LANGS_CHOICE"
+  echo "${C_YELLOW}$(t "Dry-run: nothing was installed or changed." "Dry-run: nada foi instalado nem alterado.")${C_OFF}"
+  echo "$(t "To install" "Pra instalar"): sh lib/install.sh --yes --profile $PROFILE --shell $SHELL_CHOICE --files $FILES_CHOICE --editor $EDITOR_CHOICE --langs $LANGS_CHOICE --lang $UI_LANG"
   exit 0
 fi
 
-# --- pacotes ------------------------------------------------------------------
+# --- packages -----------------------------------------------------------------
 FAILED=""
 if [ "$CONFIGS_ONLY" != "1" ]; then
   if ! command -v pkg >/dev/null 2>&1; then
-    echo "pkg não encontrado — este instalador é pro Termux no Android." >&2
-    echo "Use --configs-only pra copiar só as configs." >&2
+    echo "$(t "pkg not found — this installer is for Termux on Android." "pkg não encontrado — este instalador é pro Termux no Android.")" >&2
+    echo "$(t "Use --configs-only to copy just the configs." "Use --configs-only pra copiar só as configs.")" >&2
     exit 1
   fi
-  echo "Atualizando listas de pacotes..."
+  echo "$(t "Updating package lists..." "Atualizando listas de pacotes...")"
   if ! pkg update -y; then
-    # Mirror fora do ar é o erro nº 1 de quem instala pela primeira
-    # vez. Em vez de seguir e falhar pacote por pacote, oferece a
-    # troca de mirror na hora: Mirror group -> All mirrors testa os
-    # mirrors e escolhe um que responde.
+    # A dead mirror is the #1 first-install error. Instead of
+    # pushing on and failing package by package, offer the mirror
+    # switch right there: Mirror group -> All mirrors tests the
+    # mirrors and picks one that answers.
     echo ""
-    echo "O pkg update falhou — provavelmente o mirror do Termux"
-    echo "está fora do ar ou lento na sua rede. Tem conserto:"
+    echo "$(t "pkg update failed — the Termux mirror is probably" "O pkg update falhou — provavelmente o mirror do Termux")"
+    echo "$(t "down or slow on your network. There is a fix:" "está fora do ar ou lento na sua rede. Tem conserto:")"
     echo ""
     echo "  termux-change-repo"
-    echo "  -> escolha \"Mirror group\" (setas + espaço, depois Enter)"
-    echo "  -> escolha \"All mirrors\" e confirme"
+    echo "  -> $(t "choose" "escolha") \"Mirror group\" ($(t "arrows + space, then Enter" "setas + espaço, depois Enter"))"
+    echo "  -> $(t "choose" "escolha") \"All mirrors\" $(t "and confirm" "e confirme")"
     echo ""
     if [ -t 0 ] && command -v termux-change-repo >/dev/null 2>&1; then
-      if ask_yes_no "Quer abrir o termux-change-repo agora? [S/n]:" s; then
+      if ask_yes_no "$(t "Open termux-change-repo now? [Y/n]:" "Quer abrir o termux-change-repo agora? [S/n]:")" s; then
         termux-change-repo || true
-        echo "Tentando o pkg update de novo..."
+        echo "$(t "Trying pkg update again..." "Tentando o pkg update de novo...")"
       fi
     fi
     if ! pkg update -y; then
       echo "" >&2
-      echo "O pkg update continua falhando. Nada foi instalado ainda." >&2
-      echo "Confira sua internet, rode termux-change-repo (Mirror group" >&2
-      echo "-> All mirrors), depois pkg update && pkg upgrade, e rode o" >&2
-      echo "instalador de novo:" >&2
+      echo "$(t "pkg update keeps failing. Nothing was installed yet." "O pkg update continua falhando. Nada foi instalado ainda.")" >&2
+      echo "$(t "Check your internet, run termux-change-repo (Mirror group" "Confira sua internet, rode termux-change-repo (Mirror group")" >&2
+      echo "$(t "-> All mirrors), then pkg update && pkg upgrade, and run the" "-> All mirrors), depois pkg update && pkg upgrade, e rode o")" >&2
+      echo "$(t "installer again:" "instalador de novo:")" >&2
       echo "  sh pocketdev.sh" >&2
       exit 1
     fi
   fi
-  # Manifesto: anota quais pacotes o kit instalou (os que já existiam
-  # NÃO entram — o desinstalador só remove o que o kit trouxe).
+  # Manifest: records which packages the kit installed (the ones
+  # already there do NOT go in — the uninstaller only removes what
+  # the kit brought).
   MANIFEST_DIR="$HOME/.config/pocketdev"
   MANIFEST="$MANIFEST_DIR/installed-packages"
   mkdir -p "$MANIFEST_DIR"
   touch "$MANIFEST"
   for p in $PKGS; do
     if dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed"; then
-      echo "Já instalado, mantendo o seu: $p"
+      echo "${C_DIM}$(t "Already installed, keeping yours" "Já instalado, mantendo o seu"): $p${C_OFF}"
       continue
     fi
-    echo "Instalando $p..."
+    echo "${C_GREEN}▸${C_OFF} $(t "Installing" "Instalando") ${C_BOLD}$p${C_OFF}..."
     if pkg install -y "$p"; then
       grep -qx "$p" "$MANIFEST" || echo "$p" >> "$MANIFEST"
     else
       FAILED="$FAILED $p"
-      echo "  pulado (falhou): $p"
+      echo "  ${C_RED}$(t "skipped (failed)" "pulado (falhou)"): $p${C_OFF}"
     fi
   done
 fi
 
-# --- OpenCode (opt-in explícito) ----------------------------------------------
+# --- OpenCode (explicit opt-in) -----------------------------------------------
 if [ "$WITH_OPENCODE" = "1" ] && [ "$CONFIGS_ONLY" != "1" ]; then
   if command -v opencode >/dev/null 2>&1 || command -v opencode1 >/dev/null 2>&1; then
-    echo "OpenCode já presente, pulando."
+    echo "$(t "OpenCode already present, skipping." "OpenCode já presente, pulando.")"
   else
     echo ""
-    echo "Instalando o OpenCode do Hope2333/opencode-termux:"
+    echo "$(t "Installing OpenCode from Hope2333/opencode-termux:" "Instalando o OpenCode do Hope2333/opencode-termux:")"
     echo "  https://github.com/Hope2333/opencode-termux"
-    echo "Isso roda o script oficial de instalação deles."
+    echo "$(t "This runs their official install script." "Isso roda o script oficial de instalação deles.")"
     if curl -fsSL https://hope2333.github.io/repo/install.sh | sh -s -- --install opencode; then
-      echo "OpenCode instalado."
+      echo "$(t "OpenCode installed." "OpenCode instalado.")"
     else
       FAILED="$FAILED opencode"
-      echo "A instalação do OpenCode falhou — veja o repo acima pras opções manuais."
+      echo "$(t "The OpenCode install failed — see the repo above for manual options." "A instalação do OpenCode falhou — veja o repo acima pras opções manuais.")"
     fi
   fi
 fi
 
-# --- configs com backup ---------------------------------------------------------
+# --- configs with backup --------------------------------------------------------
 STAMP=$(date +%Y%m%d-%H%M%S)
 BACKUP_DIR="$HOME/.pocketdev-backup-$STAMP"
 BACKED_UP=0
 
 install_config() {
   src="$1"; dst="$2"
-  # Idêntica à versão do kit: sem cópia, sem backup duplicado.
+  # Identical to the kit version: no copy, no duplicate backup.
   if [ -e "$dst" ] && cmp -s "$src" "$dst"; then
-    echo "sem mudança: $dst"
+    echo "${C_DIM}$(t "unchanged" "sem mudança"): $dst${C_OFF}"
     return
   fi
   mkdir -p "$(dirname "$dst")"
@@ -402,7 +487,7 @@ if [ "$WITH_OPENCODE" = "1" ]; then
   done
 fi
 
-# Serviços opcionais: arquivo gerado, fácil de desligar apagando ele.
+# Optional services: a generated file, easy to turn off by deleting it.
 SERVICES_FISH="$HOME/.config/fish/conf.d/pocketdev-services.fish"
 SERVICES_ZSH="$HOME/.config/pocketdev/services.zsh"
 if [ "$WITH_SERVICES" = "1" ] && [ "$SHELL_CHOICE" = "fish" ]; then
@@ -420,7 +505,7 @@ if status is-interactive
 end
 EOF
   rm -f "$SERVICES_ZSH"
-  echo "serviços: sshd + wake-lock ao abrir o fish"
+  echo "$(t "services: sshd + wake-lock when fish opens" "serviços: sshd + wake-lock ao abrir o fish")"
 elif [ "$WITH_SERVICES" = "1" ]; then
   mkdir -p "$(dirname "$SERVICES_ZSH")"
   cat > "$SERVICES_ZSH" <<'EOF'
@@ -434,32 +519,44 @@ if command -v termux-wake-lock >/dev/null 2>&1; then
 fi
 EOF
   rm -f "$SERVICES_FISH"
-  echo "serviços: sshd + wake-lock ao abrir o zsh"
+  echo "$(t "services: sshd + wake-lock when zsh opens" "serviços: sshd + wake-lock ao abrir o zsh")"
 else
   for _f in "$SERVICES_FISH" "$SERVICES_ZSH"; do
     if [ -f "$_f" ] && grep -q "PocketDev services" "$_f"; then
       rm -f "$_f"
-      echo "serviços: desligados (arquivo removido; rode termux-wake-unlock se preciso)"
+      echo "$(t "services: off (file removed; run termux-wake-unlock if needed)" "serviços: desligados (arquivo removido; rode termux-wake-unlock se preciso)")"
     fi
   done
 fi
 
-echo "Rode termux-reload-settings pra aplicar o termux.properties (teclas extras)."
+echo "$(t "Run termux-reload-settings to apply termux.properties (extra keys)." "Rode termux-reload-settings pra aplicar o termux.properties (teclas extras).")"
 
-# Scripts do kit em ~/bin
+# Kit scripts in ~/bin. Installed atomically (write next to it,
+# then rename): updating from the menu replaces ~/bin/pocketdev
+# while that very menu is still running, and the shell reads a
+# script little by little — copying over it in place made the
+# running menu trip on the new file ("Syntax error: ;;").
+# Renaming swaps the file while the running shell keeps reading
+# the old one to the end, untouched.
+install_script() {
+  _tmp="$2.tmp.$$"
+  cp "$1" "$_tmp" && chmod +x "$_tmp" && mv -f "$_tmp" "$2"
+}
 mkdir -p "$HOME/bin"
-cp "$KIT_ROOT/pocketdev.sh" "$HOME/bin/pocketdev"
-cp "$SCRIPT_DIR/doctor.sh"  "$HOME/bin/pocketdev-doctor"
-cp "$SCRIPT_DIR/session.sh" "$HOME/bin/pocketdev-session"
-cp "$SCRIPT_DIR/restore.sh" "$HOME/bin/pocketdev-restore"
-cp "$SCRIPT_DIR/uninstall.sh" "$HOME/bin/pocketdev-uninstall"
-chmod +x "$HOME/bin/pocketdev" "$HOME/bin/pocketdev-doctor" "$HOME/bin/pocketdev-session" "$HOME/bin/pocketdev-restore" "$HOME/bin/pocketdev-uninstall"
-echo "scripts: ~/bin/pocketdev (menu central) + doctor/session/restore/uninstall"
+install_script "$KIT_ROOT/pocketdev.sh" "$HOME/bin/pocketdev"
+install_script "$SCRIPT_DIR/doctor.sh"  "$HOME/bin/pocketdev-doctor"
+install_script "$SCRIPT_DIR/session.sh" "$HOME/bin/pocketdev-session"
+install_script "$SCRIPT_DIR/restore.sh" "$HOME/bin/pocketdev-restore"
+install_script "$SCRIPT_DIR/uninstall.sh" "$HOME/bin/pocketdev-uninstall"
+echo "scripts: ~/bin/pocketdev ($(t "central menu" "menu central")) + doctor/session/restore/uninstall"
 mkdir -p "$HOME/.config/pocketdev"
 printf '%s\n' "$PROFILE" > "$HOME/.config/pocketdev/profile"
-# Onde o kit mora: o menu central usa pra achar o install.sh.
+# Where the kit lives: the central menu uses it to find install.sh.
 printf '%s\n' "$KIT_ROOT" > "$HOME/.config/pocketdev/kit-dir"
-# Escolhas da pessoa: Doctor, sessão e shell leem daqui.
+# The person's choices: Doctor, session and shell read from here.
+# The language too: menu, installer, Doctor, restore and uninstall
+# all follow ~/.config/pocketdev/language.
+printf '%s\n' "$UI_LANG" > "$HOME/.config/pocketdev/language"
 {
   printf 'shell=%s\n' "$SHELL_CHOICE"
   printf 'files=%s\n' "$FILES_CHOICE"
@@ -469,7 +566,7 @@ printf '%s\n' "$KIT_ROOT" > "$HOME/.config/pocketdev/kit-dir"
 
 if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then
   if command -v git >/dev/null 2>&1; then
-    # Só comportamento: nome/e-mail existentes ficam.
+    # Behavior only: existing name/e-mail stay.
     git config --global init.defaultBranch main
     git config --global pull.rebase true
     git config --global fetch.prune true
@@ -483,37 +580,36 @@ fi
 if [ "$WITH_GITEA" = "1" ]; then
   install_config "$KIT_ROOT/configs/gitea/app.ini.template" "$HOME/.config/gitea/app.ini.template"
   for f in gitea-setup gitea-start gitea-stop gitea-backup; do
-    cp "$KIT_ROOT/scripts/$f" "$HOME/bin/$f"
+    install_script "$KIT_ROOT/scripts/$f" "$HOME/bin/$f"
   done
-  chmod +x "$HOME"/bin/gitea-*
   if command -v gitea >/dev/null 2>&1; then
-    "$HOME/bin/gitea-setup" || echo "Aviso: gitea-setup falhou; rode ~/bin/gitea-setup na mão."
+    "$HOME/bin/gitea-setup" || echo "$(t "Warning: gitea-setup failed; run ~/bin/gitea-setup by hand." "Aviso: gitea-setup falhou; rode ~/bin/gitea-setup na mão.")"
   else
-    echo "Scripts do Gitea instalados; rode ~/bin/gitea-setup depois de: pkg install gitea"
+    echo "$(t "Gitea scripts installed; run ~/bin/gitea-setup after: pkg install gitea" "Scripts do Gitea instalados; rode ~/bin/gitea-setup depois de: pkg install gitea")"
   fi
 fi
 
 if [ "$SET_SHELL" = "1" ]; then
   if command -v chsh >/dev/null 2>&1 && command -v "$SHELL_CHOICE" >/dev/null 2>&1; then
-    chsh -s "$SHELL_CHOICE" && echo "Shell padrão definido: $SHELL_CHOICE (abra uma sessão nova do Termux)."
+    chsh -s "$SHELL_CHOICE" && echo "$(t "Default shell set" "Shell padrão definido"): $SHELL_CHOICE ($(t "open a new Termux session" "abra uma sessão nova do Termux"))."
   else
-    echo "Não consegui definir o $SHELL_CHOICE como shell padrão (chsh ou $SHELL_CHOICE faltando)."
+    echo "$(t "Could not set $SHELL_CHOICE as the default shell (chsh or $SHELL_CHOICE missing)." "Não consegui definir o $SHELL_CHOICE como shell padrão (chsh ou $SHELL_CHOICE faltando).")"
   fi
 fi
 
 echo ""
-[ "$BACKED_UP" = "1" ] && echo "Suas configs antigas foram salvas em: $BACKUP_DIR"
-[ "$BACKED_UP" = "1" ] && echo "Pra voltar: ~/bin/pocketdev-restore --yes"
+[ "$BACKED_UP" = "1" ] && echo "$(t "Your old configs were saved to" "Suas configs antigas foram salvas em"): $BACKUP_DIR"
+[ "$BACKED_UP" = "1" ] && echo "$(t "To go back" "Pra voltar"): ~/bin/pocketdev-restore --yes"
 if [ -n "$FAILED" ]; then
-  echo "Alguns pacotes falharam:$FAILED"
-  echo "O kit funciona sem eles; tente depois: pkg install$FAILED"
+  echo "$(t "Some packages failed" "Alguns pacotes falharam"):$FAILED"
+  echo "$(t "The kit works without them; try later" "O kit funciona sem eles; tente depois"): pkg install$FAILED"
 fi
 echo ""
-echo "Pronto. Próximos passos:"
-echo "  1. Feche e abra o Termux (o $SHELL_CHOICE abre a sessão tmux com fastfetch)"
-echo "  2. Rode: pd   (menu central — sessão, Doctor, restore, tudo num lugar)"
-echo "  3. Confira a nota do setup: doctor"
-echo "  4. Opcional: gh auth login (GitHub CLI, pra clonar/criar repos do celular)"
+printf '%s%s%s\n' "$C_GREEN$C_BOLD" "$(t "Done. Next steps:" "Pronto. Próximos passos:")" "$C_OFF"
+echo "  1. $(t "Close and reopen Termux ($SHELL_CHOICE opens the tmux session with fastfetch)" "Feche e abra o Termux (o $SHELL_CHOICE abre a sessão tmux com fastfetch)")"
+echo "  2. $(t "Run: pd   (central menu — session, Doctor, restore, everything in one place)" "Rode: pd   (menu central — sessão, Doctor, restore, tudo num lugar)")"
+echo "  3. $(t "Check your setup score: doctor" "Confira a nota do setup: doctor")"
+echo "  4. $(t "Optional: gh auth login (GitHub CLI, to clone/create repos from the phone)" "Opcional: gh auth login (GitHub CLI, pra clonar/criar repos do celular)")"
 if [ "$EDITOR_CHOICE" = "nvim" ]; then
-  echo "  5. A primeira abertura do Neovim baixa os plugins (precisa de internet, uma vez)"
+  echo "  5. $(t "Neovim's first launch downloads the plugins (needs internet, once)" "A primeira abertura do Neovim baixa os plugins (precisa de internet, uma vez)")"
 fi

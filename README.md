@@ -76,10 +76,15 @@ sh pocketdev.sh                     # central menu: Enter installs the kit
 ```
 
 `pocketdev.sh` is the kit's **central menu**: tmux session, Doctor,
-install/update, restore, cheatsheet and uninstall, all numbered in
-one place (once installed it becomes the `pocketdev` command, alias
-`pd`). Before it's installed, the menu shows only install, restore
-(when backups exist) and help. Installing asks your style —
+install/update, restore, cheatsheet, language and uninstall, all
+numbered in one place (once installed it becomes the `pocketdev`
+command, alias `pd`). The first time it opens, it asks your
+language — **English or Português** — saves it in
+`~/.config/pocketdev/language`, and the whole kit (menu, installer,
+Doctor, restore, uninstall) follows it. Change it anytime in the
+menu or with `pocketdev lang en|pt`. Before it's installed, the
+menu shows only install, restore (when backups exist), help and
+language. Installing asks your style —
 **1) Dev + AI** (everything), **2) Dev raiz** (editor and tools, no
 AI) or **3) Vibe code** (OpenCode as the agent, lean kit) — then
 **Recommended** (fish + Neovim + ranger, no extra questions) or
@@ -90,7 +95,7 @@ and respected: the Doctor only scores what you picked, the tmux
 session opens your editor and file manager, and updating keeps them.
 Without the menu, the shortcuts are `--profile raiz|vibe|ambos` and
 `--shell fish|zsh --files ranger|yazi|both|none --editor nvim|vim
---langs both|python|node|none --set-shell`.
+--langs both|python|node|none --lang en|pt --set-shell`.
 Technical profiles:
 - `essential` — shell, tmux, editor, files, fastfetch, htop, Git, GitHub CLI and base tools
 - `full` — essential + Python, Node.js LTS, SSH, lazygit, zoxide
@@ -169,6 +174,19 @@ Full shortcuts in `CHEATSHEET.md`.
   it's kept.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
+
+## ~/whats-new-v0.5.2
+
+The kit now speaks your language. The first time the menu opens it
+asks **English or Português**, saves the answer in
+`~/.config/pocketdev/language`, and everything follows it: central
+menu, installer, Doctor, restore, uninstall, session messages and
+the cheatsheet (`CHEATSHEET.en.md` / `CHEATSHEET.md`). Change it
+anytime in the menu (option 6) or with `pocketdev lang en|pt`;
+`--lang en|pt` works on the installer and friends, and
+`POCKETDEV_LANG=en|pt` overrides for a single run. Updating from
+v0.5.x asks once too, with Enter keeping Portuguese. Uninstall is
+now menu option 7 (language took 6, danger stays last).
 
 ## ~/whats-new-v0.5.1
 

@@ -1,8 +1,9 @@
 # PocketDev — atalhos pra tela pequena
 
 ## Menu central
-- `pocketdev` (ou `pd`) — menu com sessão, doctor, instalar/atualizar, restore e desinstalar; Enter abre a sessão (antes de instalar, o menu é enxuto: instalar, restore se tiver backup, ajuda)
+- `pocketdev` (ou `pd`) — menu com sessão, doctor, instalar/atualizar, restore, idioma e desinstalar; Enter abre a sessão (antes de instalar, o menu é enxuto: instalar, restore se tiver backup, ajuda, idioma)
 - `pocketdev doctor` · `pocketdev session ~/projeto` · `pocketdev restore` — atalhos diretos, sem menu
+- `pocketdev lang en|pt` — troca o idioma da interface (salvo em `~/.config/pocketdev/language`)
 - No repo, antes de instalar: `sh pocketdev.sh`
 
 ## Sessão (tmux)
