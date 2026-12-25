@@ -174,6 +174,14 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.5.7
+
+O motd aprendeu a ficar quieto: o instalador deixa o
+`$PREFIX/etc/motd` com uma linha só — **Welcome to Termux!** —
+em vez da parede de texto padrão a cada sessão nova. O original
+entra no backup como qualquer outra config, então o restore
+traz ele de volta.
+
 ## ~/novidades-v0.5.6
 
 O nome do perfil aprendeu inglês também: "Dev raiz" é

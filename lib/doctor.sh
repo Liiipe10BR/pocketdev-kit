@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Doctor v0.5.6 — read-only diagnostic for the PocketDev Kit
+# PocketDev Doctor v0.5.7 — read-only diagnostic for the PocketDev Kit
 # Language follows ~/.config/pocketdev/language (or --lang en|pt).
 # (Termux + tmux + fastfetch + OpenCode + your shell/editor/files choices).
 # No network. No secrets. It never prints config contents, tokens, e-mail,
@@ -11,7 +11,7 @@
 # "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.5.6"
+VERSION="0.5.7"
 PROFILE=""
 REPORT=0
 LANG_FLAG=""

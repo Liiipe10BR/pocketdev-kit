@@ -4,6 +4,26 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.7 — 2026-12-25
+
+🇺🇸 The motd learned to be quiet. The stock Termux greeting is a
+wall of text on every new session — docs, community, package
+help — right before fastfetch says hello anyway. The installer
+now leaves `$PREFIX/etc/motd` with a single line, **Welcome to
+Termux!**, and nothing else. The original motd is backed up like
+every other config, so restore brings the wall back, and
+uninstall only removes the one-liner if it's still identical to
+the kit's.
+
+🇧🇷 O motd aprendeu a ficar quieto. A saudação padrão do Termux
+é uma parede de texto a cada sessão nova — docs, comunidade,
+ajuda de pacotes — bem antes do fastfetch dar oi de qualquer
+jeito. O instalador agora deixa o `$PREFIX/etc/motd` com uma
+linha só, **Welcome to Termux!**, e nada mais. O motd original
+entra no backup como qualquer outra config, então o restore
+traz a parede de volta, e o uninstall só remove a linha única
+se ela continuar idêntica à do kit.
+
 ## v0.5.6 — 2026-12-25
 
 🇺🇸 The profile name learned English too: "Dev raiz" is now

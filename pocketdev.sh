@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.5.6.
-# PocketDev — menu central do PocketDev Kit v0.5.6.
+# PocketDev — central menu of the PocketDev Kit v0.5.7.
+# PocketDev — menu central do PocketDev Kit v0.5.7.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -30,7 +30,7 @@
 # install/update).
 
 set -u
-VERSION="0.5.6"
+VERSION="0.5.7"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"

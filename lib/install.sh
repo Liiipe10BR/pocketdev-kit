@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.5.6 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.5.7 — dev environment for Android/Termux.
 # Safe by default: without --yes it only shows the plan (dry-run).
 # Existing configs get a backup before anything changes.
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
@@ -28,7 +28,7 @@
 # scored on fish/ranger/Neovim.
 
 set -u
-VERSION="0.5.6"
+VERSION="0.5.7"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""
@@ -330,7 +330,7 @@ hdr "PocketDev Kit v$VERSION — $(t "profile" "perfil"): $PROFILE_NAME"
 echo "Shell: $SHELL_CHOICE$([ "$SET_SHELL" = "1" ] && echo " $(t "(becomes the Termux default)" "(vira o padrão do Termux)")") · $(t "Files" "Arquivos"): $FILES_NAME · Editor: $EDITOR_CHOICE · $(t "Languages" "Linguagens"): $LANGS_NAME"
 echo "${C_DIM}$(t "Packages" "Pacotes"): $PKGS${C_OFF}"
 [ "$WITH_OPENCODE" = "1" ] && echo "$(t "Plus: OpenCode via the Hope2333/opencode-termux installer" "Mais: OpenCode via instalador do Hope2333/opencode-termux")"
-echo "Configs: $SHELL_CHOICE, tmux (usr/etc), $EDITOR_CHOICE$([ "$FILES_CHOICE" = "ranger" ] || [ "$FILES_CHOICE" = "both" ] && echo ', ranger'), fastfetch, htop, termux.properties ($(t "with backup" "com backup"))"
+echo "Configs: $SHELL_CHOICE, tmux (usr/etc), $EDITOR_CHOICE$([ "$FILES_CHOICE" = "ranger" ] || [ "$FILES_CHOICE" = "both" ] && echo ', ranger'), fastfetch, htop, termux.properties, motd ($(t "only" "só") \"Welcome to Termux!\") ($(t "with backup" "com backup"))"
 [ "$WITH_GITEA" = "1" ] && echo "$(t "Plus: local-only Gitea (127.0.0.1:3000, registration closed)" "Mais: Gitea só local (127.0.0.1:3000, registro fechado)")"
 [ "$WITH_SERVICES" = "1" ] && echo "$(t "Plus: sshd + wake-lock when the shell opens (uses battery; SSH key recommended)" "Mais: sshd + wake-lock ao abrir o shell (gasta bateria; chave SSH recomendada)")"
 echo ""
@@ -476,6 +476,12 @@ fi
 install_config "$KIT_ROOT/configs/fastfetch/config.jsonc"  "$HOME/.config/fastfetch/config.jsonc"
 install_config "$KIT_ROOT/configs/htop/htoprc"             "$HOME/.config/htop/htoprc"
 install_config "$KIT_ROOT/configs/termux/termux.properties" "$HOME/.termux/termux.properties"
+# The stock Termux motd is a wall of text on every new session;
+# fastfetch already says hello, so the motd keeps one line.
+# The original is backed up like every other config, and
+# restore brings it back.
+MOTD_DST="${PREFIX:-$HOME/../usr}/etc/motd"
+install_config "$KIT_ROOT/configs/termux/motd"             "$MOTD_DST"
 case "$LANGS_CHOICE" in both|node)
   install_config "$KIT_ROOT/configs/npmrc"                 "$HOME/.npmrc" ;;
 esac

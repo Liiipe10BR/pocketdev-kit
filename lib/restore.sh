@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit restore v0.5.6 — put back configs saved by install.sh.
+# PocketDev Kit restore v0.5.7 — put back configs saved by install.sh.
 # Language follows ~/.config/pocketdev/language (or --lang en|pt).
 # Safe by default: without --yes it only prints the plan (dry-run),
 # exactly like the installer. Before restoring, your current configs
@@ -18,7 +18,7 @@
 #   sh lib/restore.sh --prune=5 --yes  # keep the newest 5 instead
 
 set -u
-VERSION="0.5.6"
+VERSION="0.5.7"
 YES=0
 LIST=0
 MENU=0
@@ -210,13 +210,16 @@ if [ ! -d "$BACKUP_DIR" ]; then
 fi
 
 # Map a path inside the backup back to where it belongs.
-# install.sh stores HOME-relative paths as-is; the one config outside
-# HOME (tmux.conf in $PREFIX/etc) is flattened with underscores.
+# install.sh stores HOME-relative paths as-is; the configs outside
+# HOME (tmux.conf and motd in $PREFIX/etc) are flattened with
+# underscores.
 dest_for() {
   rel="$1"
   case "$rel" in
     *_usr_etc_tmux.conf|usr_etc_tmux.conf)
       echo "${PREFIX:-$HOME/../usr}/etc/tmux.conf" ;;
+    *_usr_etc_motd|usr_etc_motd)
+      echo "${PREFIX:-$HOME/../usr}/etc/motd" ;;
     *)
       echo "$HOME/$rel" ;;
   esac

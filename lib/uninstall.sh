@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit uninstaller v0.5.6 — remove the kit without deleting
+# PocketDev Kit uninstaller v0.5.7 — remove the kit without deleting
 # what is yours. Safe by default: without --yes it only shows the
 # plan (dry-run). Language follows ~/.config/pocketdev/language
 # (or --lang en|pt).
@@ -22,7 +22,7 @@
 # - Backups ~/.pocketdev-backup-* nunca são apagados aqui.
 
 set -u
-VERSION="0.5.6"
+VERSION="0.5.7"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 YES=0
@@ -121,6 +121,7 @@ if [ "$YES" != "1" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
 fi
 
 TMUX_DST="${PREFIX:-$HOME/../usr}/etc/tmux.conf"
+MOTD_DST="${PREFIX:-$HOME/../usr}/etc/motd"
 # Pairs: kit config -> installed destination
 CONFIG_PAIRS="
 configs/fish/config.fish|$HOME/.config/fish/config.fish
@@ -139,6 +140,7 @@ configs/ranger/scope.sh|$HOME/.config/ranger/scope.sh
 configs/fastfetch/config.jsonc|$HOME/.config/fastfetch/config.jsonc
 configs/htop/htoprc|$HOME/.config/htop/htoprc
 configs/termux/termux.properties|$HOME/.termux/termux.properties
+configs/termux/motd|$MOTD_DST
 configs/npmrc|$HOME/.npmrc
 configs/opencode/cli.json|$HOME/.config/opencode/cli.json
 configs/gitea/app.ini.template|$HOME/.config/gitea/app.ini.template

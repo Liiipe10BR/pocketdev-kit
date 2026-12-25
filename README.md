@@ -177,6 +177,14 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.5.7
+
+The motd learned to be quiet: the installer leaves
+`$PREFIX/etc/motd` with a single line — **Welcome to Termux!** —
+instead of the stock wall of text on every new session. The
+original is backed up like every other config, so restore
+brings it back.
+
 ## ~/whats-new-v0.5.6
 
 The profile name learned English too: "Dev raiz" is **Root Dev**
