@@ -172,6 +172,14 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.5.4
+
+O menu se atualiza sozinho: ao abrir, se a pasta do kit tiver
+versão mais nova (depois de um `git pull`, por exemplo), o menu
+instalado troca a própria cópia em `~/bin`, atualiza também
+doctor/session/restore/uninstall e reabre na versão nova. Nada
+de opção 3 só pra receber o menu novo.
+
 ## ~/novidades-v0.5.3
 
 A lampadinha do peixe-pescador do site agora mora no menu: pende

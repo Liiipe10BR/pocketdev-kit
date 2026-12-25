@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.5.3.
-# PocketDev — menu central do PocketDev Kit v0.5.3.
+# PocketDev — central menu of the PocketDev Kit v0.5.4.
+# PocketDev — menu central do PocketDev Kit v0.5.4.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -30,7 +30,7 @@
 # install/update).
 
 set -u
-VERSION="0.5.3"
+VERSION="0.5.4"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -303,6 +303,48 @@ kit_dir() {
   fi
 }
 
+# Self-update: the installed menu is a copy in ~/bin, so a git pull
+# in the kit folder does not reach it. On open, if the kit folder
+# has a newer menu, swap the copy atomically (same trick as the
+# installer), refresh the other ~/bin scripts too, and restart
+# into the new version. Any failure just opens the current menu.
+version_newer() {
+  awk -v a="$1" -v b="$2" 'BEGIN {
+    na = split(a, A, "."); nb = split(b, B, ".")
+    for (i = 1; i <= 3; i++) {
+      if ((A[i] + 0) > (B[i] + 0)) exit 0
+      if ((A[i] + 0) < (B[i] + 0)) exit 1
+    }
+    exit 1
+  }'
+}
+
+self_update_menu() {
+  [ -n "${POCKETDEV_SELF_UPDATED:-}" ] && return 0
+  [ "$SCRIPT_DIR" = "$HOME/bin" ] || return 0
+  _kit=$(kit_dir) || return 0
+  [ -n "$_kit" ] && [ -f "$_kit/pocketdev.sh" ] || return 0
+  _new=$(sed -n 's/^VERSION="\([0-9][0-9.]*\)".*/\1/p' "$_kit/pocketdev.sh" | head -n 1)
+  [ -n "$_new" ] || return 0
+  version_newer "$_new" "$VERSION" || return 0
+  _tmp="$HOME/bin/pocketdev.tmp.$$"
+  cp "$_kit/pocketdev.sh" "$_tmp" 2>/dev/null || return 0
+  chmod +x "$_tmp" 2>/dev/null
+  mv -f "$_tmp" "$HOME/bin/pocketdev" 2>/dev/null || { rm -f "$_tmp"; return 0; }
+  for _s in doctor session restore uninstall; do
+    if [ -f "$_kit/lib/$_s.sh" ]; then
+      _t="$HOME/bin/pocketdev-$_s.tmp.$$"
+      if cp "$_kit/lib/$_s.sh" "$_t" 2>/dev/null; then
+        chmod +x "$_t" 2>/dev/null
+        mv -f "$_t" "$HOME/bin/pocketdev-$_s" 2>/dev/null || rm -f "$_t"
+      fi
+    fi
+  done
+  printf '%s\n' "$(t "Menu updated to v$_new (from the kit folder)." \
+                     "Menu atualizado pra v$_new (da pasta do kit).")"
+  POCKETDEV_SELF_UPDATED=1 exec "$HOME/bin/pocketdev" "$@"
+}
+
 is_installed() {
   [ -r "$CONFIG_DIR/profile" ] || [ -f "$HOME/bin/pocketdev-doctor" ]
 }
@@ -530,6 +572,7 @@ esac
 
 # --- menu ---------------------------------------------------------------------
 
+self_update_menu "$@"
 ensure_language
 
 while :; do

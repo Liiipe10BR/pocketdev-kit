@@ -175,6 +175,14 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.5.4
+
+The menu updates itself: on open, if the kit folder has a newer
+version (say, after a `git pull`), the installed menu swaps its
+own `~/bin` copy, refreshes doctor/session/restore/uninstall too,
+and reopens on the new version. No more option 3 just to receive
+the new menu.
+
 ## ~/whats-new-v0.5.3
 
 The anglerfish lamp from the site now lives in the menu: it hangs

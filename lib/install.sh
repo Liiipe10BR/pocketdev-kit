@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.5.3 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.5.4 — dev environment for Android/Termux.
 # Safe by default: without --yes it only shows the plan (dry-run).
 # Existing configs get a backup before anything changes.
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
@@ -28,7 +28,7 @@
 # scored on fish/ranger/Neovim.
 
 set -u
-VERSION="0.5.3"
+VERSION="0.5.4"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""

@@ -4,6 +4,31 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.4 — 2026-12-25
+
+🇺🇸 The menu updates itself now. The installed menu is a copy in
+`~/bin`, so a `git pull` in the kit folder never reached it — you
+had to run menu option 3 to actually get the new menu. Now, when
+the menu opens, it checks the kit folder's version: if it's
+newer, it swaps its own copy atomically, refreshes the other
+`~/bin` scripts (doctor/session/restore/uninstall) too, prints
+"Menu updated to vX.Y.Z" and reopens already on the new version.
+If anything fails, or the kit folder is gone, the current menu
+just opens as always. One last manual update gets you here;
+after that, `git pull` + `pd` is enough.
+
+🇧🇷 O menu agora se atualiza sozinho. O menu instalado é uma
+cópia em `~/bin`, então um `git pull` na pasta do kit nunca
+chegava nele — era preciso rodar a opção 3 do menu pra receber
+o menu novo de verdade. Agora, ao abrir, o menu confere a versão
+da pasta do kit: se for mais nova, ele troca a própria cópia de
+forma atômica, atualiza também os outros scripts de `~/bin`
+(doctor/session/restore/uninstall), mostra "Menu atualizado pra
+vX.Y.Z" e reabre já na versão nova. Se algo falhar, ou a pasta
+do kit tiver sumido, o menu atual abre como sempre. Uma última
+atualização manual te traz até aqui; depois disso, `git pull` +
+`pd` basta.
+
 ## v0.5.3 — 2026-12-25
 
 🇺🇸 The anglerfish moved into the menu. A little lamp now hangs
