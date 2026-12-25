@@ -90,7 +90,9 @@ extra) ou **Personalizar**: shell **fish ou zsh**, arquivos
 linguagens Python/Node/as duas/nenhuma, mais Gitea local e
 sshd + wake-lock. Suas escolhas ficam salvas e são respeitadas: o
 Doctor só cobra o que você escolheu, a sessão tmux abre seu editor
-e gerenciador de arquivos, e atualizar mantém tudo.
+e gerenciador de arquivos, e atualizar mantém tudo. Perguntas de
+sim/não aceitam `s`/`sim` e `y`/`yes` nos dois idiomas, então
+trocar de língua nunca te trava numa confirmação.
 Sem menu, os atalhos são `--profile raiz|vibe|ambos` e
 `--shell fish|zsh --files ranger|yazi|both|none --editor nvim|vim
 --langs both|python|node|none --lang en|pt --set-shell`. Perfis técnicos:

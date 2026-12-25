@@ -85,7 +85,7 @@ Doctor, restore, uninstall) follows it. Change it anytime in the
 menu or with `pocketdev lang en|pt`. Before it's installed, the
 menu shows only install, restore (when backups exist), help and
 language. Installing asks your style —
-**1) Dev + AI** (everything), **2) Dev raiz** (editor and tools, no
+**1) Dev + AI** (everything), **2) Root Dev** (editor and tools, no
 AI) or **3) Vibe code** (OpenCode as the agent, lean kit) — then
 **Recommended** (fish + Neovim + ranger, no extra questions) or
 **Customize**: shell **fish or zsh**, files **ranger, yazi, both or
@@ -93,6 +93,8 @@ none**, editor **Neovim or Vim**, languages Python/Node/both/none,
 plus local Gitea and sshd + wake-lock extras. Your choices are saved
 and respected: the Doctor only scores what you picked, the tmux
 session opens your editor and file manager, and updating keeps them.
+Yes/no questions accept `y`/`yes` and `s`/`sim` in both languages,
+so switching language never traps you at a confirmation.
 Without the menu, the shortcuts are `--profile raiz|vibe|ambos` and
 `--shell fish|zsh --files ranger|yazi|both|none --editor nvim|vim
 --langs both|python|node|none --lang en|pt --set-shell`.
