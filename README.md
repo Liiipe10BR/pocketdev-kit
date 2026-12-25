@@ -175,6 +175,16 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.5.3
+
+The anglerfish lamp from the site now lives in the menu: it hangs
+from the header's top border, swinging gently while the menu waits
+for your choice, wire leaning with the swing. It only animates on
+a real, wide-enough terminal, respects NO_COLOR, and
+`POCKETDEV_NO_ANIMATION=1` keeps it still. The header box got a
+closed right border and widens on roomy terminals (62+ columns)
+so profile/choices info has space to grow.
+
 ## ~/whats-new-v0.5.2
 
 The kit now speaks your language. The first time the menu opens it

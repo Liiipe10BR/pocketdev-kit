@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.5.2.
-# PocketDev — menu central do PocketDev Kit v0.5.2.
+# PocketDev — central menu of the PocketDev Kit v0.5.3.
+# PocketDev — menu central do PocketDev Kit v0.5.3.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -30,7 +30,7 @@
 # install/update).
 
 set -u
-VERSION="0.5.2"
+VERSION="0.5.3"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -127,9 +127,158 @@ if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
   C_CYAN=$(printf '\033[36m'); C_GREEN=$(printf '\033[32m')
   C_RED=$(printf '\033[31m');  C_DIM=$(printf '\033[2m')
   C_BOLD=$(printf '\033[1m');  C_OFF=$(printf '\033[0m')
+  # Anglerfish lamp: bright cyan, blinking by the terminal itself
+  # (no background process, no battery cost while the menu waits).
+  C_WIRE=$(printf '\033[2;36m')
+  if [ -n "${POCKETDEV_NO_ANIMATION:-}" ]; then
+    C_LAMP=$(printf '\033[96m')   # lamp stays, just does not blink
+  else
+    C_LAMP=$(printf '\033[5;96m')
+  fi
 else
   C_CYAN=""; C_GREEN=""; C_RED=""; C_DIM=""; C_BOLD=""; C_OFF=""
+  C_LAMP=""; C_WIRE=""
 fi
+
+# The lamp only shows on a real terminal wide enough for the header
+# box and without NO_COLOR. POCKETDEV_NO_ANIMATION=1 keeps the lamp
+# but stops the swing and the blink.
+lamp_on() {
+  [ -t 1 ] && [ -z "${NO_COLOR:-}" ] || return 1
+  _cols=$(tput cols 2>/dev/null) || _cols=${COLUMNS:-0}
+  case "$_cols" in ''|*[!0-9]*) _cols=0 ;; esac
+  [ "$_cols" -ge 51 ]
+}
+
+
+BOX_RIGHT=50
+DOT_C=46
+layout_header() {
+  BOX_RIGHT=50; DOT_C=46
+  [ -t 1 ] || return 0
+  _cols=$(tput cols 2>/dev/null) || _cols=${COLUMNS:-0}
+  case "$_cols" in ''|*[!0-9]*) _cols=0 ;; esac
+  if [ "$_cols" -ge 62 ]; then BOX_RIGHT=58; DOT_C=54; fi
+}
+
+# draw_header FRAME — header box (right border at column 50) with
+# the anglerfish lamp hanging from the top border, inside the box. FRAME 1/2/3 swings the light left,
+# center, right. No trailing newline: the caller decides.
+draw_header() {
+  layout_header
+  case "$1" in
+    1) _dot=$((DOT_C - 1)); _wire='╱' ;;
+    3) _dot=$((DOT_C + 1)); _wire='╲' ;;
+    *) _dot=$DOT_C; _wire='│' ;;
+  esac
+  if [ "$BOX_RIGHT" -eq 58 ]; then
+    printf ' %s╭─ PocketDev Kit v%s ────────────────────────────────╮%s' \
+      "$C_CYAN" "$VERSION" "$C_OFF"
+  else
+    printf ' %s╭─ PocketDev Kit v%s ────────────────────────╮%s' \
+      "$C_CYAN" "$VERSION" "$C_OFF"
+  fi
+  if lamp_on; then
+    printf '[%sG%s┬%s' "$DOT_C" "$C_WIRE" "$C_OFF"
+  fi
+  printf '
+'
+  if is_installed; then
+    printf ' %s│%s  %s: %s%s%s   backups: %s' "$C_CYAN" "$C_OFF" \
+      "$(t "profile" "perfil")" "$C_BOLD" "$(profile_name)" "$C_OFF" "$BACKUPS"
+  else
+    printf ' %s│%s  %s' "$C_CYAN" "$C_OFF" \
+      "$(t "First time here? Let's install." "Primeira vez por aqui? Vamos instalar.")"
+  fi
+  if [ -t 1 ]; then
+    printf '[K'
+    if lamp_on; then
+      printf '[%sG%s%s%s' "$DOT_C" "$C_WIRE" "$_wire" "$C_OFF"
+    fi
+    printf '[%sG%s│%s' "$BOX_RIGHT" "$C_CYAN" "$C_OFF"
+  fi
+  printf '
+'
+  if is_installed; then
+    _sum=$(choices_summary)
+    if [ -n "$_sum" ]; then
+      printf ' %s│%s  %s%s%s' "$C_CYAN" "$C_OFF" "$C_DIM" "$_sum" "$C_OFF"
+    else
+      printf ' %s│%s' "$C_CYAN" "$C_OFF"
+    fi
+  elif [ "$BACKUPS" -gt 0 ]; then
+    printf ' %s│%s  %s: %s' "$C_CYAN" "$C_OFF" \
+      "$(t "old backups" "backups antigos")" "$BACKUPS"
+  else
+    printf ' %s│%s' "$C_CYAN" "$C_OFF"
+  fi
+  if [ -t 1 ]; then
+    printf '[K'
+    if lamp_on; then
+      printf '[%sG%s·%s[%sG%s●%s[%sG%s·%s' \
+        "$((DOT_C - 2))" "$C_WIRE" "$C_OFF" "$_dot" "$C_LAMP" "$C_OFF" \
+        "$((DOT_C + 2))" "$C_WIRE" "$C_OFF"
+    fi
+    printf '[%sG%s│%s' "$BOX_RIGHT" "$C_CYAN" "$C_OFF"
+  fi
+  if [ "$BOX_RIGHT" -eq 58 ]; then
+    printf '
+ %s╰───────────────────────────────────────────────────────╯%s' "$C_CYAN" "$C_OFF"
+  else
+    printf '
+ %s╰───────────────────────────────────────────────╯%s' "$C_CYAN" "$C_OFF"
+  fi
+}
+
+# One short swing when the menu opens, then it rests (blinking).
+# Redrawing only the 4 header lines; any failure just leaves the
+# resting header on screen.
+lamp_intro() {
+  lamp_on || return 0
+  [ -n "${POCKETDEV_NO_ANIMATION:-}" ] && return 0
+  for _f in 1 3 2; do
+    printf '\033[3A\r'
+    draw_header "$_f"
+    sleep 0.18 2>/dev/null || sleep 1
+  done
+}
+
+# While the menu waits for a choice, a tiny background loop keeps
+# the lamp swinging: it only redraws the light (3 columns), saves
+# and restores the cursor, and dies as soon as a choice is read.
+# Some terminals ignore the blink attribute, so this is what makes
+# the light actually move. $1 = rows from the prompt up to the light.
+LAMP_PID=""
+start_lamp_animator() {
+  lamp_on || return 0
+  [ -n "${POCKETDEV_NO_ANIMATION:-}" ] && return 0
+  _rows=$1
+  (
+    trap 'exit 0' TERM INT
+    _f=0
+    while sleep 0.45 2>/dev/null; do
+      _f=$((_f + 1))
+      case $((_f % 4)) in
+        0) _dot=$DOT_C; _wire='│'; _c=$(printf '\033[96m') ;;
+        1) _dot=$((DOT_C + 1)); _wire='╲'; _c=$(printf '\033[1;96m') ;;
+        2) _dot=$DOT_C; _wire='│'; _c=$(printf '\033[2;36m') ;;
+        3) _dot=$((DOT_C - 1)); _wire='╱'; _c=$(printf '\033[1;96m') ;;
+      esac
+      printf '\033[s\033[%sA\033[%sG   \033[%sG%s%s%s\033[1B\033[%sG   \033[%sG%s●%s\033[u' \
+        "$((_rows + 1))" "$((DOT_C - 1))" "$DOT_C" "$C_WIRE" "$_wire" \
+        "$C_OFF" "$((DOT_C - 1))" "$_dot" "$_c" "$C_OFF"
+    done
+  ) &
+  LAMP_PID=$!
+}
+
+stop_lamp_animator() {
+  if [ -n "$LAMP_PID" ]; then
+    kill "$LAMP_PID" 2>/dev/null
+    wait "$LAMP_PID" 2>/dev/null
+    LAMP_PID=""
+  fi
+}
 
 # find_tool NAME_IN_REPO INSTALLED_NAME -> prints the path or nothing
 find_tool() {
@@ -386,24 +535,18 @@ ensure_language
 while :; do
   BACKUPS=$(backup_count)
 
-  printf '\n%s┌─ PocketDev Kit v%s ─────────────────────────%s\n' "$C_CYAN" "$VERSION" "$C_OFF"
-  if is_installed; then
-    printf '%s│%s  %s: %s%s%s   backups: %s\n' "$C_CYAN" "$C_OFF" \
-      "$(t "profile" "perfil")" "$C_BOLD" "$(profile_name)" "$C_OFF" "$BACKUPS"
-    _sum=$(choices_summary)
-    [ -n "$_sum" ] && printf '%s│%s  %s%s%s\n' "$C_CYAN" "$C_OFF" "$C_DIM" "$_sum" "$C_OFF"
-  else
-    printf '%s│%s  %s\n' "$C_CYAN" "$C_OFF" \
-      "$(t "First time here? Let's install." "Primeira vez por aqui? Vamos instalar.")"
-    [ "$BACKUPS" -gt 0 ] && printf '%s│%s  %s %s\n' "$C_CYAN" "$C_OFF" "$BACKUPS" \
-      "$(t "backup(s) of old configs saved" "backup(s) de configs antigas guardado(s)")"
+  printf '\n'
+  draw_header 2
+  if [ -z "${_lamp_intro_done:-}" ]; then
+    _lamp_intro_done=1
+    lamp_intro
   fi
-  printf '%s└──────────────────────────────────────────────%s\n\n' "$C_CYAN" "$C_OFF"
+  printf '\n\n'
 
   if is_installed; then
     if session_active; then
-      SESSION_LABEL=$(t "Continue the tmux session (agent | editor | files | dev | git)" \
-                        "Continuar a sessão tmux (agent | editor | files | dev | git)")
+      SESSION_LABEL=$(t "Continue the tmux session (agent|editor|files|dev|git)" \
+                        "Continuar a sessão tmux (agent|editor|files|dev|git)")
     else
       SESSION_LABEL="$(t "Start the tmux session in" "Iniciar a sessão tmux em") $(short_path)"
     fi
@@ -423,6 +566,11 @@ while :; do
     printf '  %sq%s) %s\n\n' "$C_DIM" "$C_OFF" "$(t "Quit" "Sair")"
     printf '%s [1-7/q] (Enter = 1): ' "$(t "Choose" "Escolha")"
     DEFAULT_CHOICE="1"
+    _cols=$(tput cols 2>/dev/null) || _cols=0
+    case "$_cols" in ''|*[!0-9]*|0) LAMP_ROWS=0 ;;
+      *) _llen=$(printf '%s' "$SESSION_LABEL" | wc -m)
+         LAMP_ROWS=$((12 + (5 + _llen - 1) / _cols)) ;;
+    esac
   else
     # Before installing, only what makes sense: no session, Doctor
     # or uninstall for someone who does not have the kit yet.
@@ -445,9 +593,16 @@ while :; do
     printf '  %sq%s) %s\n\n' "$C_DIM" "$C_OFF" "$(t "Quit" "Sair")"
     printf '%s [1-%s/q] (Enter = 1): ' "$(t "Choose" "Escolha")" "$_n"
     DEFAULT_CHOICE="1"
+    if [ -n "$RESTORE_NUM" ]; then LAMP_ROWS=9; else LAMP_ROWS=8; fi
   fi
 
-  read -r CHOICE || { echo ""; break; }   # EOF (Ctrl-D): leave without hanging
+  trap 'stop_lamp_animator; exit 130' INT
+  trap 'stop_lamp_animator; exit 143' TERM
+  [ "${LAMP_ROWS:-0}" -gt 0 ] && start_lamp_animator "$LAMP_ROWS"
+  read -r CHOICE; _read_st=$?
+  stop_lamp_animator
+  trap - INT TERM
+  [ "$_read_st" -ne 0 ] && { echo ""; break; }   # EOF (Ctrl-D)
   [ -z "$CHOICE" ] && CHOICE="$DEFAULT_CHOICE"
 
   if ! is_installed; then

@@ -4,6 +4,39 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.3 — 2026-12-25
+
+🇺🇸 The anglerfish moved into the menu. A little lamp now hangs
+from the top border of the central menu's header, inside the box,
+swinging gently while the menu waits for your choice — wire
+leaning with the swing, plankton dots around the light, same
+abyss identity as the site and the Ko-fi cover. It only animates
+on a real terminal wide enough for it, respects NO_COLOR, and
+`POCKETDEV_NO_ANIMATION=1` keeps the lamp still; the tiny
+background loop that swings it dies the moment you pick an
+option. The header box also got a closed right border and now
+widens on roomy terminals (62+ columns), so profile and choices
+info has space to grow; narrower terminals keep the classic
+width. Also fixed along the way: the left border could look
+clipped at the terminal edge, and the tmux session label no
+longer wraps a lone ")" on phone-width terminals.
+
+🇧🇷 O peixe-pescador entrou no menu. Uma lampadinha agora pende
+da borda superior do cabeçalho do menu central, dentro da caixa,
+balançando de leve enquanto o menu espera sua escolha — o fio
+inclina junto com o balanço, pontinhos de plâncton em volta da
+luz, a mesma identidade abismo do site e da capa do Ko-fi. Ela
+só anima em terminal de verdade com largura suficiente, respeita
+NO_COLOR, e `POCKETDEV_NO_ANIMATION=1` deixa a lampadinha
+parada; o loopzinho em segundo plano que balança morre assim que
+você escolhe uma opção. A caixa do cabeçalho ganhou borda direita
+fechada e agora alarga em terminais espaçosos (62+ colunas), pra
+informação do perfil e das escolhas ter espaço pra crescer;
+terminais menores mantêm a largura clássica. De quebra: a borda
+esquerda podia parecer cortada na beira do terminal, e o rótulo
+da sessão tmux não quebra mais um ")" sozinho em largura de
+celular.
+
 ## v0.5.2 — 2026-12-25
 
 🇺🇸 The kit speaks your language now. The first time the central

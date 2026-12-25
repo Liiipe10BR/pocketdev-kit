@@ -172,6 +172,17 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.5.3
+
+A lampadinha do peixe-pescador do site agora mora no menu: pende
+da borda superior do cabeçalho, balançando de leve enquanto o
+menu espera sua escolha, com o fio inclinando junto. Só anima em
+terminal de verdade com largura suficiente, respeita NO_COLOR, e
+`POCKETDEV_NO_ANIMATION=1` deixa ela parada. A caixa do
+cabeçalho ganhou borda direita fechada e alarga em terminais
+espaçosos (62+ colunas), pra informação do perfil/escolhas ter
+espaço pra crescer.
+
 ## ~/novidades-v0.5.2
 
 O kit agora fala seu idioma. Na primeira abertura o menu pergunta
