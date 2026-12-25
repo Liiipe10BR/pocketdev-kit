@@ -15,16 +15,39 @@ esse celular num ambiente de desenvolvimento de verdade, com um comando:
 | Peça | Pra quê |
 |---|---|
 | **Termux** | terminal Linux no Android, sem root |
-| **fish** | shell com autocomplete e sugestões (digitar menos no celular) |
+| **fish ou zsh** | shell com autocomplete e sugestões (digitar menos no celular) |
 | **tmux** | sessões que sobrevivem ao trocar de app |
 | **OpenCode** (build do Hope2333) | agente de IA programando com você |
-| **Neovim + plugins** | editor leve: tema, busca fuzzy, git, atalhos |
-| **ranger** | gerenciador de arquivos no terminal, com preview |
+| **Neovim + plugins ou Vim** | editor leve: tema, busca fuzzy, git, atalhos |
+| **ranger ou yazi** | gerenciador de arquivos no terminal, com preview |
 | **fastfetch + htop** | info do sistema e processos, em versão enxuta pra celular |
 | **Git + GitHub CLI (`gh`)** | versionar, clonar, criar repositórios e publicar direto do celular (todos os perfis) |
 | **Python, Node.js LTS** | a base pra programar de verdade (perfil full) |
 | **Gitea local** (opcional) | seu próprio servidor Git no celular, só em 127.0.0.1 |
 | git, ripgrep, fzf, fd, bat, eza | o kit de ferramentas moderno |
+
+
+## ~/do-seu-jeito
+
+Seu celular, seu setup. Instalar pergunta seu estilo primeiro, e
+depois **Recomendado ou Personalizar**:
+
+- **Estilo** — **Dev + AI** (tudo), **Dev raiz** (editor e
+  ferramentas, sem IA) ou **Vibe code** (OpenCode como agente, kit
+  enxuto)
+- **Recomendado** — fish + Neovim + ranger, zero pergunta extra
+- **Personalizar** — shell **fish ou zsh**, arquivos **ranger, yazi,
+  os dois ou nenhum**, editor **Neovim ou Vim**, linguagens
+  **Python, Node, as duas ou nenhuma**, mais Gitea local e
+  sshd + wake-lock
+- **Idioma** — **English ou Português**, perguntado na primeira
+  abertura e seguido pelo kit inteiro (menu, instalador, Doctor,
+  restore, desinstalador, cheatsheet)
+
+Suas escolhas ficam salvas em `~/.config/pocketdev/choices` e são
+respeitadas em tudo: o Doctor só cobra o que você escolheu, a sessão
+tmux abre seu editor e gerenciador de arquivos, e atualizar mantém
+tudo.
 
 ## ~/instalacao
 
@@ -81,16 +104,9 @@ idioma — **English ou Português** — salva em
 `~/.config/pocketdev/language`, e o kit inteiro (menu, instalador,
 Doctor, restore, desinstalador) segue essa escolha. Troque quando
 quiser no menu ou com `pocketdev lang en|pt`. Antes de instalar, o
-menu mostra só instalar, restore (se tiver backup), ajuda e idioma. Instalar pergunta seu estilo —
-**1) Dev + AI** (tudo), **2) Dev raiz** (editor e ferramentas, sem
-IA) ou **3) Vibe code** (OpenCode como agente, kit enxuto) — e
-depois **Recomendado** (fish + Neovim + ranger, zero pergunta
-extra) ou **Personalizar**: shell **fish ou zsh**, arquivos
-**ranger, yazi, os dois ou nenhum**, editor **Neovim ou Vim**,
-linguagens Python/Node/as duas/nenhuma, mais Gitea local e
-sshd + wake-lock. Suas escolhas ficam salvas e são respeitadas: o
-Doctor só cobra o que você escolheu, a sessão tmux abre seu editor
-e gerenciador de arquivos, e atualizar mantém tudo. Perguntas de
+menu mostra só instalar, restore (se tiver backup), ajuda e idioma. Instalar pergunta seu estilo, e depois **Recomendado ou
+Personalizar** — a lista completa de opções está em
+**~/do-seu-jeito**, acima. Perguntas de
 sim/não aceitam `s`/`sim` e `y`/`yes` nos dois idiomas, então
 trocar de língua nunca te trava numa confirmação.
 Sem menu, os atalhos são `--profile raiz|vibe|ambos` e
