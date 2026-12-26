@@ -190,6 +190,17 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.5.9
+
+A instalação inteira agora tem linha de carregamento: o apt e
+o script do OpenCode rodam com o diagnóstico em arquivos de
+log, e o instalador mostra uma linha viva dizendo o que está
+instalando agora — porcentagem, pacote atual (7/26), MB
+baixados, tempo passando, cada pacote ganhando um ✓ ao pousar.
+Nada inventado: os MB vêm dos números do próprio apt.
+`POCKETDEV_VERBOSE=1` mostra a saída crua; se der erro, o final
+do log aparece.
+
 ## ~/novidades-v0.5.8
 
 O menu agora é dono da tela: abrir o `pd` limpa o terminal

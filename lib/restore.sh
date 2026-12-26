@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit restore v0.5.8 — put back configs saved by install.sh.
+# PocketDev Kit restore v0.5.9 — put back configs saved by install.sh.
 # Language follows ~/.config/pocketdev/language (or --lang en|pt).
 # Safe by default: without --yes it only prints the plan (dry-run),
 # exactly like the installer. Before restoring, your current configs
@@ -18,7 +18,7 @@
 #   sh lib/restore.sh --prune=5 --yes  # keep the newest 5 instead
 
 set -u
-VERSION="0.5.8"
+VERSION="0.5.9"
 YES=0
 LIST=0
 MENU=0

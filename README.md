@@ -190,6 +190,16 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.5.9
+
+The whole install has a loading line: apt and the OpenCode
+script run with diagnostics in log files, and the installer
+shows one live line naming what's installing now — percentage,
+current package (7/26), MB downloaded, elapsed time, each
+package checked off as it lands. Nothing invented: the MB come
+from apt's own numbers. `POCKETDEV_VERBOSE=1` shows the raw
+output; on failure the end of the log is printed.
+
 ## ~/whats-new-v0.5.8
 
 The menu owns the screen: opening `pd` clears the terminal

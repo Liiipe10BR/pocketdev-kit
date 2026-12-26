@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.5.8 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.5.9 — dev environment for Android/Termux.
 # Safe by default: without --yes it only shows the plan (dry-run).
 # Existing configs get a backup before anything changes.
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
@@ -28,7 +28,7 @@
 # scored on fish/ranger/Neovim.
 
 set -u
-VERSION="0.5.8"
+VERSION="0.5.9"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""
@@ -347,6 +347,48 @@ if [ "$YES" != "1" ]; then
   exit 0
 fi
 
+# --- loading line --------------------------------------------------------------
+# apt and the OpenCode script print walls of diagnostics that look
+# like errors to a first-time user. So they run with output in a
+# log file and the installer shows one live line instead: spinner,
+# percentage, current package, MB downloaded, elapsed time. The MB
+# come from apt's own numbers in the log — nothing on screen is
+# invented. POCKETDEV_VERBOSE=1 shows the raw output; on failure
+# the end of the log is printed either way.
+apt_progress() {
+  # $1 = log file. Prints "stage_pct downloaded_kb total_kb".
+  awk '
+    function kb(n, u) { if (u == "GB") return n * 1048576; if (u == "MB") return n * 1024; return n }
+    /termux-info|architecture:/ { if (pct < 10) pct = 10 }
+    /^(Get|Hit|Ign):/ { if (pct < 25) pct = 25 }
+    /Reading package lists/ { if (pct < 35) pct = 35 }
+    /Need to get/ { if (pct < 45) pct = 45; total += kb($4, $5) }
+    /^Get:.*\[/ { if (pct < 55) pct = 55 }
+    /^Fetched/ { if (pct < 65) pct = 65; down += kb($2, $3) }
+    /Unpacking/ { if (pct < 80) pct = 80 }
+    /Setting up/ { if (pct < 90) pct = 90 }
+    END { printf "%d %d %d", pct + 0, down + 0, total + 0 }
+  ' "$1" 2>/dev/null
+}
+fmt_mb() {
+  # $1 = kB -> "38 MB" / "1.2 GB" / "716 kB"
+  awk -v kb="$1" 'BEGIN {
+    if (kb >= 1048576) printf "%.1f GB", kb / 1048576
+    else if (kb >= 1024) printf "%.0f MB", kb / 1024
+    else printf "%d kB", kb
+  }'
+}
+fmt_elapsed() {
+  # $1 = seconds -> "32s" / "1m12s"
+  if [ "$1" -ge 60 ]; then printf '%dm%02ds' $(( $1 / 60 )) $(( $1 % 60 ))
+  else printf '%ds' "$1"; fi
+}
+spin_char() {
+  case $(( $1 % 4 )) in
+    0) printf '%s' '-' ;; 1) printf '%s' '\' ;; 2) printf '%s' '|' ;; *) printf '%s' '/' ;;
+  esac
+}
+
 # --- packages -----------------------------------------------------------------
 FAILED=""
 if [ "$CONFIGS_ONLY" != "1" ]; then
@@ -392,36 +434,140 @@ if [ "$CONFIGS_ONLY" != "1" ]; then
   MANIFEST="$MANIFEST_DIR/installed-packages"
   mkdir -p "$MANIFEST_DIR"
   touch "$MANIFEST"
+  # One live line for the whole package stage, naming the package
+  # being installed right now: spinner, real percentage (current
+  # package / total), MB downloaded, elapsed time.
+  PKG_LOG="$HOME/.cache/pocketdev/packages-install.log"
+  mkdir -p "$(dirname "$PKG_LOG")"
+  : > "$PKG_LOG"
+  pkg_total=0; for p in $PKGS; do pkg_total=$(( pkg_total + 1 )); done
+  pkg_done=0; pkg_frame=0; pkg_start=$(date +%s)
   for p in $PKGS; do
+    pkg_done=$(( pkg_done + 1 ))
     if dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed"; then
-      echo "${C_DIM}$(t "Already installed, keeping yours" "Já instalado, mantendo o seu"): $p${C_OFF}"
+      echo "${C_DIM}$(t "Already installed, keeping yours" "Já instalado, mantendo o seu"): $p ($pkg_done/$pkg_total)${C_OFF}"
       continue
     fi
-    echo "${C_GREEN}▸${C_OFF} $(t "Installing" "Instalando") ${C_BOLD}$p${C_OFF}..."
-    if pkg install -y "$p"; then
+    if [ "${POCKETDEV_VERBOSE:-}" = "1" ]; then
+      echo "${C_GREEN}▸${C_OFF} $(t "Installing" "Instalando") ${C_BOLD}$p${C_OFF} ($pkg_done/$pkg_total)..."
+      if pkg install -y "$p"; then
+        grep -qx "$p" "$MANIFEST" || echo "$p" >> "$MANIFEST"
+      else
+        FAILED="$FAILED $p"
+        echo "  ${C_RED}$(t "skipped (failed)" "pulado (falhou)"): $p${C_OFF}"
+      fi
+      continue
+    fi
+    echo "=== $p ===" >> "$PKG_LOG"
+    pkg install -y "$p" >> "$PKG_LOG" 2>&1 &
+    pkg_pid=$!
+    trap 'kill "$pkg_pid" 2>/dev/null; exit 130' INT TERM
+    while kill -0 "$pkg_pid" 2>/dev/null; do
+      pkg_elapsed=$(( $(date +%s) - pkg_start ))
+      set -- $(apt_progress "$PKG_LOG")
+      pkg_down=${2:-0}
+      pkg_pct=$(( (pkg_done - 1) * 100 / pkg_total ))
+      pkg_line="$(t "Installing packages" "Instalando pacotes")... $(spin_char "$pkg_frame") $pkg_pct% · $p ($pkg_done/$pkg_total)"
+      pkg_frame=$(( pkg_frame + 1 ))
+      [ "$pkg_down" -gt 0 ] && pkg_line="$pkg_line · $(fmt_mb "$pkg_down") $(t "downloaded" "baixados")"
+      pkg_line="$pkg_line · $(fmt_elapsed "$pkg_elapsed")"
+      if [ -t 1 ]; then
+        printf '\r\033[K%s' "$pkg_line"
+      elif [ $(( pkg_elapsed % 15 )) -eq 0 ]; then
+        printf '%s\n' "$pkg_line"
+      fi
+      sleep 1
+    done
+    wait "$pkg_pid"; pkg_status=$?
+    trap - INT TERM
+    [ -t 1 ] && printf '\r\033[K'
+    if [ "$pkg_status" -eq 0 ]; then
       grep -qx "$p" "$MANIFEST" || echo "$p" >> "$MANIFEST"
+      echo "${C_GREEN}✓${C_OFF} $p ($pkg_done/$pkg_total)"
     else
       FAILED="$FAILED $p"
-      echo "  ${C_RED}$(t "skipped (failed)" "pulado (falhou)"): $p${C_OFF}"
+      echo "${C_RED}✗${C_OFF} $p ($pkg_done/$pkg_total) — $(t "skipped (failed), see" "pulado (falhou), veja") $PKG_LOG"
     fi
   done
+  pkg_elapsed=$(( $(date +%s) - pkg_start ))
+  set -- $(apt_progress "$PKG_LOG")
+  pkg_down=${2:-0}
+  pkg_line="${C_GREEN}✓${C_OFF} $(t "Packages done" "Pacotes prontos") · 100%"
+  [ "$pkg_down" -gt 0 ] && pkg_line="$pkg_line · $(fmt_mb "$pkg_down") $(t "downloaded" "baixados")"
+  echo "$pkg_line · $(fmt_elapsed "$pkg_elapsed")"
 fi
 
 # --- OpenCode (explicit opt-in) -----------------------------------------------
+# Same loading line as the packages, but the percentage is by
+# stage: their script reports no real progress, so the installer
+# reads the log and advances as each phase appears.
+install_opencode() {
+  oc_log="$HOME/.cache/pocketdev/opencode-install.log"
+  oc_script="${TMPDIR:-/tmp}/pocketdev-opencode-install.sh"
+  mkdir -p "$(dirname "$oc_log")"
+  : > "$oc_log"
+  echo ""
+  hdr "$(t "Installing OpenCode" "Instalando o OpenCode")"
+  echo "${C_DIM}$(t "From Hope2333/opencode-termux (their official script):" "Do Hope2333/opencode-termux (script oficial deles):") https://github.com/Hope2333/opencode-termux${C_OFF}"
+  if [ "${POCKETDEV_VERBOSE:-}" = "1" ]; then
+    curl -fsSL https://hope2333.github.io/repo/install.sh -o "$oc_script" \
+      && sh "$oc_script" --install opencode
+    return $?
+  fi
+  ( curl -fsSL https://hope2333.github.io/repo/install.sh -o "$oc_script" \
+      && sh "$oc_script" --install opencode ) >> "$oc_log" 2>&1 &
+  oc_pid=$!
+  trap 'kill "$oc_pid" 2>/dev/null; exit 130' INT TERM
+  oc_start=$(date +%s)
+  oc_frame=0
+  while kill -0 "$oc_pid" 2>/dev/null; do
+    oc_elapsed=$(( $(date +%s) - oc_start ))
+    set -- $(apt_progress "$oc_log")
+    oc_pct=${1:-5}; [ "$oc_pct" -lt 5 ] && oc_pct=5
+    oc_down=${2:-0}; oc_total=${3:-0}
+    oc_spin=$(spin_char "$oc_frame")
+    oc_frame=$(( oc_frame + 1 ))
+    oc_line="$(t "Installing OpenCode" "Instalando o OpenCode")... $oc_spin $oc_pct%"
+    if [ "$oc_down" -gt 0 ]; then
+      if [ "$oc_total" -gt "$oc_down" ]; then
+        oc_line="$oc_line · $(fmt_mb "$oc_down") $(t "of" "de") $(fmt_mb "$oc_total")"
+      else
+        oc_line="$oc_line · $(fmt_mb "$oc_down") $(t "downloaded" "baixados")"
+      fi
+    fi
+    oc_line="$oc_line · $(fmt_elapsed "$oc_elapsed")"
+    if [ -t 1 ]; then
+      printf '\r\033[K%s' "$oc_line"
+    elif [ $(( oc_elapsed % 15 )) -eq 0 ]; then
+      printf '%s\n' "$oc_line"
+    fi
+    sleep 1
+  done
+  wait "$oc_pid"; oc_status=$?
+  trap - INT TERM
+  oc_elapsed=$(( $(date +%s) - oc_start ))
+  set -- $(apt_progress "$oc_log")
+  oc_down=${2:-0}
+  if [ "$oc_status" -eq 0 ]; then
+    [ -t 1 ] && printf '\r\033[K'
+    oc_line="${C_GREEN}✓${C_OFF} $(t "OpenCode installed" "OpenCode instalado") · 100%"
+    [ "$oc_down" -gt 0 ] && oc_line="$oc_line · $(fmt_mb "$oc_down")"
+    echo "$oc_line · $(fmt_elapsed "$oc_elapsed")"
+    echo "${C_DIM}$(t "Install log" "Log da instalação"): $oc_log${C_OFF}"
+  else
+    [ -t 1 ] && printf '\r\033[K'
+    echo "${C_RED}✗${C_OFF} $(t "The OpenCode install failed" "A instalação do OpenCode falhou") ($(fmt_elapsed "$oc_elapsed"))."
+    echo "${C_DIM}$(t "Last lines of the log" "Últimas linhas do log") ($oc_log):${C_OFF}"
+    tail -n 20 "$oc_log" | sed 's/^/  /'
+    echo "$(t "Manual options" "Opções manuais"): https://github.com/Hope2333/opencode-termux"
+  fi
+  return "$oc_status"
+}
 if [ "$WITH_OPENCODE" = "1" ] && [ "$CONFIGS_ONLY" != "1" ]; then
   if command -v opencode >/dev/null 2>&1 || command -v opencode1 >/dev/null 2>&1; then
     echo "$(t "OpenCode already present, skipping." "OpenCode já presente, pulando.")"
-  else
-    echo ""
-    echo "$(t "Installing OpenCode from Hope2333/opencode-termux:" "Instalando o OpenCode do Hope2333/opencode-termux:")"
-    echo "  https://github.com/Hope2333/opencode-termux"
-    echo "$(t "This runs their official install script." "Isso roda o script oficial de instalação deles.")"
-    if curl -fsSL https://hope2333.github.io/repo/install.sh | sh -s -- --install opencode; then
-      echo "$(t "OpenCode installed." "OpenCode instalado.")"
-    else
-      FAILED="$FAILED opencode"
-      echo "$(t "The OpenCode install failed — see the repo above for manual options." "A instalação do OpenCode falhou — veja o repo acima pras opções manuais.")"
-    fi
+  elif ! install_opencode; then
+    FAILED="$FAILED opencode"
   fi
 fi
 

@@ -4,6 +4,37 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.5.9 — 2026-12-26
+
+🇺🇸 The whole install has a loading line now. apt and the
+OpenCode script print walls of diagnostics (termux-info, package
+lists) that look like errors to a first-time user — caught live
+installing the Vibe code profile on the Android 8.1 phone. They
+now run with output in log files (`~/.cache/pocketdev/`) and the
+installer shows one live line naming what's installing right
+now: `Installing packages... | 23% · fzf (7/26) · 62 MB
+downloaded · 6s`, each package checked off as it lands, then
+the same for OpenCode (`Installing OpenCode... | 65% · 38 MB of
+120 MB · 2s`, percentage by stage since their script reports no
+real progress). The MB come from apt's own numbers — nothing on
+screen is invented. `POCKETDEV_VERBOSE=1` shows the raw output,
+and on failure the end of the log is printed either way.
+
+🇧🇷 A instalação inteira agora tem linha de carregamento. O
+apt e o script do OpenCode cospem paredes de diagnóstico
+(termux-info, listas de pacotes) que parecem erro pra quem
+instala pela primeira vez — pego ao vivo instalando o perfil
+Vibe code no celular Android 8.1. Agora eles rodam com a saída
+em arquivos de log (`~/.cache/pocketdev/`) e o instalador
+mostra uma linha viva dizendo o que está instalando agora:
+`Instalando pacotes... | 23% · fzf (7/26) · 62 MB baixados ·
+6s`, cada pacote ganhando um ✓ ao pousar, e depois o mesmo pro
+OpenCode (`Instalando o OpenCode... | 65% · 38 MB de 120 MB ·
+2s`, porcentagem por etapa, porque o script deles não reporta
+progresso de verdade). Os MB vêm dos números do próprio apt —
+nada na tela é inventado. `POCKETDEV_VERBOSE=1` mostra a saída
+crua, e se der erro o final do log aparece de qualquer jeito.
+
 ## v0.5.8 — 2026-12-25
 
 🇺🇸 The menu owns the screen now. Opening `pd` (or
