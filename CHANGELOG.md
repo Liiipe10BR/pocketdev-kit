@@ -22,7 +22,8 @@ and on failure the end of the log is printed either way. Same
 test, harder lesson: OpenCode only ships 64-bit builds, so on a
 32-bit phone (armv7l/armv8l) the installer now says so plainly
 and skips it, keeping the rest of the kit, instead of failing
-mid-install.
+mid-install. The Dev + AI and Vibe code options say "(64-bit
+only)" right in the menu, before anyone picks them.
 
 🇧🇷 A instalação inteira agora tem linha de carregamento. O
 apt e o script do OpenCode cospem paredes de diagnóstico
@@ -41,7 +42,9 @@ crua, e se der erro o final do log aparece de qualquer jeito.
 Mesmo teste, lição mais dura: o OpenCode só tem build 64-bit,
 então num celular 32-bit (armv7l/armv8l) o instalador agora
 avisa isso em português claro e pula ele, mantendo o resto do
-kit, em vez de falhar no meio da instalação.
+kit, em vez de falhar no meio da instalação. E as opções
+Dev + AI e Vibe code já dizem "(só 64-bit)" no menu, antes da
+pessoa escolher.
 
 ## v0.5.8 — 2026-12-25
 
