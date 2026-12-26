@@ -566,8 +566,22 @@ install_opencode() {
 if [ "$WITH_OPENCODE" = "1" ] && [ "$CONFIGS_ONLY" != "1" ]; then
   if command -v opencode >/dev/null 2>&1 || command -v opencode1 >/dev/null 2>&1; then
     echo "$(t "OpenCode already present, skipping." "OpenCode já presente, pulando.")"
-  elif ! install_opencode; then
-    FAILED="$FAILED opencode"
+  else
+    # OpenCode only ships 64-bit builds. On a 32-bit phone (armv7l/
+    # armv8l, like an Android 8.1 J7 Prime) installing it can only
+    # fail, so say so plainly and keep the rest of the kit instead
+    # of dumping the upstream error wall. Caught live 2026-12-26.
+    case "$(uname -m)" in
+      aarch64|arm64|x86_64|amd64)
+        install_opencode || FAILED="$FAILED opencode"
+        ;;
+      *)
+        echo ""
+        echo "${C_YELLOW}$(t "OpenCode needs a 64-bit phone" "O OpenCode precisa de um celular 64-bit")${C_OFF} ($(t "this one is" "este é") $(uname -m))."
+        echo "$(t "Skipping it — the rest of the kit works fine here." "Pulando ele — o resto do kit funciona normal aqui.")"
+        echo "${C_DIM}$(t "Tip: the Root Dev profile is the full kit without the agent." "Dica: o perfil Dev raiz é o kit completo sem o agente.")${C_OFF}"
+        ;;
+    esac
   fi
 fi
 

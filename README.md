@@ -198,7 +198,9 @@ shows one live line naming what's installing now — percentage,
 current package (7/26), MB downloaded, elapsed time, each
 package checked off as it lands. Nothing invented: the MB come
 from apt's own numbers. `POCKETDEV_VERBOSE=1` shows the raw
-output; on failure the end of the log is printed.
+output; on failure the end of the log is printed. And since
+OpenCode is 64-bit only, a 32-bit phone now gets a plain
+warning and skips it instead of failing mid-install.
 
 ## ~/whats-new-v0.5.8
 

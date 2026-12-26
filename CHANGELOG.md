@@ -18,7 +18,11 @@ the same for OpenCode (`Installing OpenCode... | 65% · 38 MB of
 120 MB · 2s`, percentage by stage since their script reports no
 real progress). The MB come from apt's own numbers — nothing on
 screen is invented. `POCKETDEV_VERBOSE=1` shows the raw output,
-and on failure the end of the log is printed either way.
+and on failure the end of the log is printed either way. Same
+test, harder lesson: OpenCode only ships 64-bit builds, so on a
+32-bit phone (armv7l/armv8l) the installer now says so plainly
+and skips it, keeping the rest of the kit, instead of failing
+mid-install.
 
 🇧🇷 A instalação inteira agora tem linha de carregamento. O
 apt e o script do OpenCode cospem paredes de diagnóstico
@@ -34,6 +38,10 @@ OpenCode (`Instalando o OpenCode... | 65% · 38 MB de 120 MB ·
 progresso de verdade). Os MB vêm dos números do próprio apt —
 nada na tela é inventado. `POCKETDEV_VERBOSE=1` mostra a saída
 crua, e se der erro o final do log aparece de qualquer jeito.
+Mesmo teste, lição mais dura: o OpenCode só tem build 64-bit,
+então num celular 32-bit (armv7l/armv8l) o instalador agora
+avisa isso em português claro e pula ele, mantendo o resto do
+kit, em vez de falhar no meio da instalação.
 
 ## v0.5.8 — 2026-12-25
 
