@@ -187,6 +187,12 @@ Full shortcuts in `CHEATSHEET.md`.
 - The `ai` profile's OpenCode uses the official installer from the
   Hope2333/opencode-termux project. If you already have OpenCode,
   it's kept.
+- Want a package that isn't in Termux's official repository?
+  [TUR (Termux User Repository)](https://github.com/termux-user-repository/tur)
+  is a community repository of prebuilt packages:
+  `pkg install tur-repo`. PocketDev doesn't need it — install it
+  only if you'll use something from there, and take TUR package
+  issues to the TUR project, not the official Termux forum.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
@@ -349,6 +355,23 @@ lipe@termux ~ doctor
 PocketDev score: 92/100
 Verdict: ready to code from your phone.
 ```
+
+## ~/support
+
+PocketDev Kit is free and open source, and it stays that way. If it helps
+you code from your phone — with or without a PC — you can support it on
+[GitHub Sponsors](https://github.com/sponsors/Liiipe10BR) or
+[Ko-fi](https://ko-fi.com/liiipe10br). Supporters get monthly dev notes
+and a spot on the wall below. No feature is ever locked behind support.
+
+### 💚 Supporters
+
+<!-- supporters:start -->
+*Be the first to appear here — [GitHub Sponsors](https://github.com/sponsors/Liiipe10BR) · [Ko-fi](https://ko-fi.com/liiipe10br)*
+<!-- supporters:end -->
+
+**Root Dev** supporters are listed first, highlighted. Thank you for
+keeping dev on the phone possible, with or without a PC.
 
 ## ~/license
 

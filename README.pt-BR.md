@@ -186,6 +186,12 @@ Atalhos completos em `CHEATSHEET.md`.
   parsers num celular é lento e gasta bateria.
 - O OpenCode do perfil `ai` usa o instalador oficial do projeto
   Hope2333/opencode-termux. Se você já tem OpenCode, ele é mantido.
+- Quer um pacote que não existe no repositório oficial do Termux?
+  O [TUR (Termux User Repository)](https://github.com/termux-user-repository/tur)
+  é um repositório da comunidade com pacotes pré-compilados:
+  `pkg install tur-repo`. O PocketDev não precisa dele — instale
+  só se for usar algo de lá, e problema com pacote do TUR se
+  resolve no projeto do TUR, não no fórum oficial do Termux.
 - Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
   máquina de trabalho, não seu backup.
 
@@ -350,6 +356,24 @@ lipe@termux ~ doctor
 PocketDev score: 92/100
 Verdict: ready to code from your phone.
 ```
+
+## ~/apoio
+
+O PocketDev Kit é grátis e open source, e continua assim. Se ele te ajuda
+a programar pelo celular — com ou sem PC — você pode apoiar pelo
+[GitHub Sponsors](https://github.com/sponsors/Liiipe10BR) ou pelo
+[Ko-fi](https://ko-fi.com/liiipe10br). Quem apoia recebe notas mensais de
+desenvolvimento e um lugar no mural abaixo. Nenhuma função fica atrás de
+paywall.
+
+### 💚 Apoiadores
+
+<!-- supporters:start -->
+*Seja o primeiro a aparecer aqui — [GitHub Sponsors](https://github.com/sponsors/Liiipe10BR) · [Ko-fi](https://ko-fi.com/liiipe10br)*
+<!-- supporters:end -->
+
+Apoiadores **Dev Raiz** aparecem primeiro, em destaque. Obrigado por
+manter o dev no celular possível, com ou sem PC.
 
 ## ~/licenca
 
