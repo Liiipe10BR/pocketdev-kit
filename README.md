@@ -215,6 +215,14 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.6.5
+
+Color where it helps reading: Help prints titles in cyan and
+commands in green, and the Doctor defaults to a simple view —
+score, verdict and only what needs attention — with
+`pocketdev doctor --full` for every check. The session submenu
+confirmation also follows the language now (`[y/N]` in English).
+
 ## ~/whats-new-v0.6.4
 
 The session menu item opens a submenu now: open sessions with
@@ -232,22 +240,6 @@ update now / later / skip options. The notes travel with the
 background check and are cached for the next menu open; if they
 cannot be fetched, the question appears without them — notes
 never block updating.
-
-## ~/whats-new-v0.6.2
-
-The tmux session is yours to shape now. Customize asks which
-windows `dev` opens: **full** (`agent | editor | files | dev | git`),
-**lean** (`agent | editor | dev`), **no AI**
-(`editor | files | dev | git`) or **code only** (`editor | dev`).
-A fresh install defaults to the preset that matches your style
-(Dev + AI full, Root Dev no AI, Vibe code lean); updating an older
-install keeps the classic five until you pick otherwise. Changing
-the preset applies to the next new session — a running one is
-never rebuilt or killed. The weekly update check also moved to
-the background: opening the menu starts it detached (at most
-once a week) and opens instantly, even on bad network; the
-update question appears on the next menu open. `pocketdev
-update` still checks right now.
 
 Older releases: the full history lives in the [CHANGELOG](CHANGELOG.md).
 

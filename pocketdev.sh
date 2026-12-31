@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.6.4.
-# PocketDev — menu central do PocketDev Kit v0.6.4.
+# PocketDev — central menu of the PocketDev Kit v0.6.5.
+# PocketDev — menu central do PocketDev Kit v0.6.5.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -44,7 +44,7 @@
 # install/update).
 
 set -u
-VERSION="0.6.4"
+VERSION="0.6.5"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -565,7 +565,7 @@ session_name_for() {
 }
 
 confirm_yes() { # question -> 0 only on a deliberate yes
-  printf '%s [s/N]: ' "$1"
+  printf '%s %s: ' "$1" "$(t "[y/N]" "[s/N]")"
   read_choice || return 1
   case "$CHOICE" in s|S|y|Y) return 0 ;; *) return 1 ;; esac
 }
@@ -651,7 +651,7 @@ session_submenu() {
         _count=$((_count + 1))
         _letter=$(printf '%s' "$_letters" | cut -c "$_count")
         printf '  %s%s%s) %s — %s · %s %s · %s %s\n' "$C_GREEN" "$_letter" "$C_OFF" \
-          "$_n" "$(dir_label "$_d")" "$_w" "$(t "windows" "janelas")" \
+          "$_n" "$([ -z "$_d" ] && [ "$_n" = "pocketdev" ] && printf '~' || dir_label "$_d")" "$_w" "$(t "windows" "janelas")" \
           "$(t "up" "ativa há")" "$(age_label "$_c")"
       done
     else
@@ -741,6 +741,32 @@ do_doctor() {
     return 1
   fi
   POCKETDEV_LANG="$UI_LANG" sh "$_tool" "$@"
+}
+
+# Doctor submenu: simple view, every check, or a shareable report.
+doctor_submenu() {
+  while :; do
+    clear_screen
+    printf '\n%s%sDoctor%s — %s\n\n' "$C_CYAN$C_BOLD" "" "$C_OFF" \
+      "$(t "setup diagnostic" "diagnóstico do setup")"
+    printf '  %s1%s) %s\n' "$C_GREEN" "$C_OFF" \
+      "$(t "Simple — score and what needs attention" "Simples — nota e o que precisa de atenção")"
+    printf '  %s2%s) %s\n' "$C_GREEN" "$C_OFF" \
+      "$(t "Full — every check, line by line" "Detalhado — todas as checagens, linha a linha")"
+    printf '  %s3%s) %s\n' "$C_GREEN" "$C_OFF" \
+      "$(t "Report file — plain text, safe to share" "Arquivo de relatório — texto puro, seguro pra compartilhar")"
+    printf '  %sq%s) %s\n\n' "$C_DIM" "$C_OFF" "$(t "Back" "Voltar")"
+    printf '%s [1-3/q] (Enter = 1): ' "$(t "Choose" "Escolha")"
+    read_choice || return 0
+    [ -z "$CHOICE" ] && CHOICE="1"
+    case "$CHOICE" in
+      1) clear_screen; do_doctor; pause || return 0 ;;
+      2) clear_screen; do_doctor --full; pause || return 0 ;;
+      3) clear_screen; do_doctor --report; pause || return 0 ;;
+      q|Q) return 0 ;;
+      *) ;;
+    esac
+  done
 }
 
 do_install() {
@@ -1200,12 +1226,37 @@ do_uninstall() {
   POCKETDEV_LANG="$UI_LANG" sh "$_tool" --menu "$@"
 }
 
+# Cheatsheet with color on a real terminal: section titles cyan,
+# `commands` green, bullets dim. Pipes and NO_COLOR get plain
+# text (the C_* variables are empty then).
+print_cheatsheet() {
+  C_CYAN="$C_CYAN" C_GREEN="$C_GREEN" C_DIM="$C_DIM" \
+  C_BOLD="$C_BOLD" C_OFF="$C_OFF" awk '
+    BEGIN {
+      cyan = ENVIRON["C_CYAN"]; green = ENVIRON["C_GREEN"]
+      dim = ENVIRON["C_DIM"]; bold = ENVIRON["C_BOLD"]; off = ENVIRON["C_OFF"]
+    }
+    /^# /  { sub(/^# /, ""); printf "%s%s%s%s\n", cyan, bold, $0, off; next }
+    /^## / { sub(/^## /, ""); printf "\n%s%s%s%s\n", cyan, bold, $0, off; next }
+    {
+      line = $0
+      sub(/^- /, dim "-" off " ", line)
+      out = ""
+      while (match(line, /`[^`]+`/)) {
+        out = out substr(line, 1, RSTART - 1) green bold \
+              substr(line, RSTART + 1, RLENGTH - 2) off
+        line = substr(line, RSTART + RLENGTH)
+      }
+      print out line
+    }' "$1"
+}
+
 do_help() {
   _dir=$(kit_dir)
   if [ -n "$_dir" ] && [ "$UI_LANG" = "en" ] && [ -f "$_dir/CHEATSHEET.en.md" ]; then
-    cat "$_dir/CHEATSHEET.en.md"
+    print_cheatsheet "$_dir/CHEATSHEET.en.md"
   elif [ -n "$_dir" ] && [ -f "$_dir/CHEATSHEET.md" ]; then
-    cat "$_dir/CHEATSHEET.md"
+    print_cheatsheet "$_dir/CHEATSHEET.md"
   elif [ "$UI_LANG" = "pt-BR" ]; then
     cat <<'EOF'
 PocketDev — atalhos do dia a dia
@@ -1339,15 +1390,17 @@ while :; do
       "$(t "Help — shortcut cheatsheet" "Ajuda — cheatsheet de atalhos")"
     printf '  %s6%s) %s: %s\n' "$C_GREEN" "$C_OFF" \
       "$(t "Language" "Idioma")" "$(lang_name "$UI_LANG")"
+    printf '  %sv%s) %s (v%s)\n' "$C_GREEN" "$C_OFF" \
+      "$(t "Check for updates" "Checar atualização")" "$VERSION"
     printf '  %s7%s) %s%s%s\n' "$C_RED" "$C_OFF" "$C_RED" \
       "$(t "Uninstall the kit" "Desinstalar o kit")" "$C_OFF"
     printf '  %sq%s) %s\n\n' "$C_DIM" "$C_OFF" "$(t "Quit" "Sair")"
-    printf '%s [1-7/q] (Enter = 1): ' "$(t "Choose" "Escolha")"
+    printf '%s [1-7/v/q] (Enter = 1): ' "$(t "Choose" "Escolha")"
     DEFAULT_CHOICE="1"
     _cols=$(tput cols 2>/dev/null) || _cols=0
     case "$_cols" in ''|*[!0-9]*|0) LAMP_ROWS=0 ;;
       *) _llen=$(printf '%s' "$SESSION_LABEL" | wc -m)
-         LAMP_ROWS=$((12 + (5 + _llen - 1) / _cols)) ;;
+         LAMP_ROWS=$((13 + (5 + _llen - 1) / _cols)) ;;
     esac
   else
     # Before installing, only what makes sense: no session, Doctor
@@ -1412,7 +1465,7 @@ while :; do
       session_submenu
       ;;  # detaching from a session returns to the submenu
     2|d|doctor)
-      clear_screen; do_doctor; pause || break ;;
+      doctor_submenu ;;
     3|i|install)
       clear_screen; do_install; _st=$?; pause || break
       [ "$_st" -eq 0 ] && restart_menu ;;
@@ -1422,6 +1475,8 @@ while :; do
       clear_screen; do_help; pause || break ;;
     6|l|lang|language|idioma)
       choose_language change || true ;;
+    v|V|update|atualizar)
+      clear_screen; do_update_command; pause || break ;;
     7|u|uninstall)
       clear_screen; do_uninstall
       # If it uninstalled, this menu may not even exist anymore: end here.

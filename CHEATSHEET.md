@@ -16,7 +16,7 @@
 - Toque na barra inferior também troca de janela (mouse ligado)
 
 ## Shell (fish ou zsh — os atalhos são os mesmos)
-- `pd` menu central · `ai` OpenCode · `v` editor escolhido · `rr` ranger · `yy` yazi · `doctor` diagnóstico
+- `pd` menu central · `ai` OpenCode · `v` editor escolhido · `rr` ranger · `yy` yazi · `doctor` diagnóstico simples e colorido (`pocketdev doctor --full` detalhado)
 - `gs` git status · `gl` git log bonito · `ga/gc/gp/gpl` add/commit/push/pull
 - `ll` lista detalhada · `lt` árvore de pastas
 - `z <nome>` pula pra pasta conhecida (zoxide) · `zi`/`proj` escolhe com busca fuzzy

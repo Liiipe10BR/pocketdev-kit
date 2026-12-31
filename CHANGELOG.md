@@ -4,6 +4,34 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.6.5 — 2026-12-31
+
+🇺🇸 Color where it helps reading. Help now prints section
+titles in cyan and commands in green. The Doctor got a simple
+view by default — score, verdict and only what needs attention,
+with `[ok]` green, `[miss]` red and `[warn]` yellow — while
+`pocketdev doctor --full` keeps every check line by line, and
+the menu item opens a submenu with simple, full and report; the
+report file stays plain text. Also fixed from a phone
+screenshot: the session submenu confirmation said `[s/N]` in
+English (it follows the language now), and a home session from
+before v0.6.4 showed `?` instead of `~`. The menu also gained
+`v) Check for updates` right above Uninstall (`u` was already
+the uninstall shortcut).
+
+🇧🇷 Cor onde ajuda a ler. A ajuda agora mostra títulos de seção
+em ciano e comandos em verde. O Doctor ganhou uma visão simples
+por padrão — nota, veredito e só o que precisa de atenção, com
+`[ok]` verde, `[miss]` vermelho e `[warn]` amarelo — enquanto
+`pocketdev doctor --full` mantém todas as checagens linha a
+linha, e o item do menu abre um submenu com simples, detalhado
+e relatório; o arquivo de relatório continua texto puro. Correções de
+um print do celular: a confirmação do submenu da sessão dizia
+`[s/N]` em inglês (agora segue o idioma), e uma sessão da home
+de antes da v0.6.4 mostrava `?` em vez de `~`. O menu também
+ganhou `v) Checar atualização` logo acima de Desinstalar (o
+`u` já era o atalho de desinstalar).
+
 ## v0.6.4 — 2026-12-31
 
 🇺🇸 The session got a submenu and each project got its own

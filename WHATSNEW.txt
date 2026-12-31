@@ -1,9 +1,11 @@
-version=0.6.4
+version=0.6.5
 [en]
-- The session menu item opens a submenu: live sessions, preset picker, restart, close
-- One tmux session per project: dev ~/app and dev ~/site no longer share one
-- Optional extra window in every preset (logs running htop, server running your dev server)
+- Help is colored now: section titles cyan, commands green
+- Doctor menu item opens a submenu: simple view, full check list, or shareable report — all colored
+- Fix: session submenu confirmation said [s/N] in English; it follows the language now
+- Menu gained v) Check for updates, right above Uninstall
 [pt]
-- O item da sessão no menu abre um submenu: sessões abertas, trocar preset, reiniciar, encerrar
-- Uma sessão tmux por projeto: dev ~/app e dev ~/site não dividem mais a mesma
-- Janela extra opcional em todo preset (logs rodando htop, server rodando seu servidor)
+- A ajuda agora é colorida: títulos ciano, comandos verdes
+- Item do Doctor abre submenu: visão simples, detalhado ou relatório pra compartilhar — tudo colorido
+- Correção: confirmação do submenu dizia [s/N] em inglês; agora segue o idioma
+- Menu ganhou v) Checar atualização, logo acima de Desinstalar

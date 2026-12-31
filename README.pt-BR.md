@@ -214,6 +214,14 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.6.5
+
+Cor onde ajuda a ler: a Ajuda mostra títulos em ciano e
+comandos em verde, e o Doctor abre numa visão simples — nota,
+veredito e só o que precisa de atenção — com
+`pocketdev doctor --full` pra todas as checagens. A
+confirmação do submenu da sessão também segue o idioma agora.
+
 ## ~/novidades-v0.6.4
 
 O item da sessão no menu agora abre um submenu: sessões
@@ -232,23 +240,6 @@ idioma, acima das opções atualizar agora / depois / pular. As
 notas viajam com a checagem em segundo plano e ficam em cache
 pra próxima abertura do menu; se não der pra buscar, a pergunta
 aparece sem elas — nota nunca bloqueia a atualização.
-
-## ~/novidades-v0.6.2
-
-A sessão tmux agora tem o seu formato. O Personalizar pergunta
-quais janelas o `dev` abre: **completa**
-(`agent | editor | files | dev | git`), **enxuta**
-(`agent | editor | dev`), **sem IA** (`editor | files | dev | git`)
-ou **só código** (`editor | dev`). Instalação nova já nasce no
-preset do seu estilo (Dev + AI completa, Dev raiz sem IA, Vibe
-code enxuta); atualizar uma instalação antiga mantém as cinco
-clássicas até você escolher outra. Mudar o preset vale pra
-próxima sessão nova — a que está rodando nunca é refeita nem morta.
-A checagem semanal de atualização também foi pro segundo plano:
-abrir o menu dispara ela destacada (no máximo 1 vez por semana)
-e abre na hora, mesmo com rede ruim; a pergunta de atualizar
-aparece na próxima abertura do menu. `pocketdev update` continua
-checando na hora.
 
 Versões mais antigas: o histórico completo mora no [CHANGELOG](CHANGELOG.md).
 

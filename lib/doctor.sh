@@ -1,19 +1,23 @@
 #!/bin/sh
-# PocketDev Doctor v0.6.4 — read-only diagnostic for the PocketDev Kit
+# PocketDev Doctor v0.6.5 — read-only diagnostic for the PocketDev Kit
 # Language follows ~/.config/pocketdev/language (or --lang en|pt).
 # (Termux + tmux + fastfetch + OpenCode + your shell/editor/files choices).
 # No network. No secrets. It never prints config contents, tokens, e-mail,
 # device model, serial, IP, or file contents. Existence checks only.
 # Usage:
 #   pocketdev doctor [--profile raiz|vibe|ambos]
+#   pocketdev doctor --full     # every check, line by line
 #   pocketdev doctor --report   # also writes ./pocketdev-report.txt
+# Default is the simple view: score, verdict and only what needs
+# attention. Colors on a real terminal, plain in pipes/reports.
 # Profile defaults to ~/.config/pocketdev/profile (written by install.sh).
 # "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.6.4"
+VERSION="0.6.5"
 PROFILE=""
 REPORT=0
+FULL=0
 LANG_FLAG=""
 
 # --- language / idioma ---------------------------------------------------------
@@ -39,6 +43,8 @@ fi
 while [ $# -gt 0 ]; do
   case "$1" in
     --report) REPORT=1 ;;
+    --full|--detalhado|--detailed) FULL=1 ;;
+    --simple|--simples) FULL=0 ;;
     --profile) shift; PROFILE="${1:-}" ;;
     --profile=*) PROFILE="${1#--profile=}" ;;
     --lang|--language) shift; LANG_FLAG="${1:-}" ;;
@@ -77,8 +83,59 @@ fi
 SCORE=0
 MAX=0
 WARNINGS=""
+OK_COUNT=0
+MISS_LINES=""
 
-emit() { printf '%s\n' "$*"; }
+# Colors only on a real terminal, never in the report file.
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "$REPORT" != "1" ]; then
+  C_CYAN=$(printf '\033[36m'); C_GREEN=$(printf '\033[32m')
+  C_RED=$(printf '\033[31m');  C_YELLOW=$(printf '\033[33m')
+  C_DIM=$(printf '\033[2m');   C_BOLD=$(printf '\033[1m')
+  C_OFF=$(printf '\033[0m')
+else
+  C_CYAN=""; C_GREEN=""; C_RED=""; C_YELLOW=""; C_DIM=""; C_BOLD=""; C_OFF=""
+fi
+
+# Simple view keeps the full run in memory and prints only the
+# headline: title, choices, misses, score, verdict, fix list.
+SIMPLE=0
+[ "$FULL" != "1" ] && [ "$REPORT" != "1" ] && SIMPLE=1
+
+emit() {
+  case "$1" in
+    "[ok]"*) OK_COUNT=$((OK_COUNT + 1)) ;;
+    "[miss]"*|"[warn]"*) MISS_LINES="${MISS_LINES}
+$1" ;;
+  esac
+  if [ "$SIMPLE" = "1" ]; then
+    case "$1" in
+      "PocketDev Doctor"*|"profile:"*|"perfil:"*|"choices:"*|"escolhas:"*|\
+      "== "*"Result"*|"== "*"Resultado"*|"PocketDev score:"*|\
+      "Verdict:"*|"Veredito:"*|"Fix list"*|"Lista de correções"*|\
+      "- "*|"Tip:"*|"Dica:"*|\
+      "Needs attention"*|"Precisa de atenção"*|\
+      "All "*"checks passed"*|"Todas as "*"checagens"*|\
+      "Every check"*|"Todas as checagens, linha"* ) ;;
+      "[miss]"*|"[warn]"*) [ "${SHOW_MISS:-0}" = "1" ] || return 0 ;;
+      *) return 0 ;;
+    esac
+  fi
+  case "$1" in
+    "[ok]"*)   printf '%s[ok]%s   %s\n' "$C_GREEN" "$C_OFF" "${1#\[ok\]   }" ;;
+    "[miss]"*) printf '%s[miss]%s %s\n' "$C_RED$C_BOLD" "$C_OFF" "${1#\[miss\] }" ;;
+    "[warn]"*) printf '%s[warn]%s %s\n' "$C_YELLOW$C_BOLD" "$C_OFF" "${1#\[warn\] }" ;;
+    "[info]"*) printf '%s%s%s\n' "$C_DIM" "$1" "$C_OFF" ;;
+    "== "*)    printf '%s%s%s%s\n' "$C_CYAN" "$C_BOLD" "$1" "$C_OFF" ;;
+    "PocketDev Doctor"*) printf '%s%s%s%s\n' "$C_CYAN" "$C_BOLD" "$1" "$C_OFF" ;;
+    "PocketDev score:"*)
+      _pct=${1#PocketDev score: }; _pct=${_pct%/100}
+      if [ "$_pct" -ge 85 ] 2>/dev/null; then _c="$C_GREEN"
+      elif [ "$_pct" -ge 60 ] 2>/dev/null; then _c="$C_YELLOW"
+      else _c="$C_RED"; fi
+      printf '%s%s%s%s\n' "$_c" "$C_BOLD" "$1" "$C_OFF" ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
 
 warn() {
   WARNINGS="${WARNINGS}
@@ -264,6 +321,20 @@ run() {
   fi
   emit ""
 
+  if [ "$SIMPLE" = "1" ]; then
+    printf '\n'
+    if [ -n "$MISS_LINES" ]; then
+      emit "$(t "Needs attention" "Precisa de atenção") ($OK_COUNT ok):"
+      SHOW_MISS=1
+      printf '%s\n' "$MISS_LINES" | while IFS= read -r _l; do
+        [ -n "$_l" ] && emit "$_l"
+      done
+    else
+      emit "$(t "All $OK_COUNT checks passed. Nothing missing." "Todas as $OK_COUNT checagens passaram. Nada faltando.")"
+    fi
+    printf '\n'
+  fi
+
   pct=0
   [ "$MAX" -gt 0 ] && pct=$((SCORE * 100 / MAX))
   emit "== $(t "Result" "Resultado") =="
@@ -278,6 +349,9 @@ run() {
   emit ""
   emit "$(t "Tip: run long agent work inside tmux, and push to GitHub often." "Dica: rode trabalho longo com agente dentro do tmux e faça push pro GitHub sempre.")"
   emit "$(t "Your phone is a dev machine, not a backup." "Seu celular é uma máquina de dev, não um backup.")"
+  if [ "$SIMPLE" = "1" ]; then
+    emit "$(t "Every check, line by line: pocketdev doctor --full" "Todas as checagens, linha a linha: pocketdev doctor --full")"
+  fi
 }
 
 if [ "$REPORT" = "1" ]; then

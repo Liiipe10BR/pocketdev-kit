@@ -16,7 +16,7 @@
 - Tapping the bottom bar also switches windows (mouse is on)
 
 ## Shell (fish or zsh — same shortcuts)
-- `pd` central menu · `ai` OpenCode · `v` chosen editor · `rr` ranger · `yy` yazi · `doctor` diagnostic
+- `pd` central menu · `ai` OpenCode · `v` chosen editor · `rr` ranger · `yy` yazi · `doctor` simple colored diagnostic (`pocketdev doctor --full` detailed)
 - `gs` git status · `gl` pretty git log · `ga/gc/gp/gpl` add/commit/push/pull
 - `ll` detailed list · `lt` folder tree
 - `z <name>` jump to a known folder (zoxide) · `zi`/`proj` pick with fuzzy search
