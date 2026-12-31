@@ -215,6 +215,11 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.6.6
+
+The update question opens on a clean screen now, patch notes
+included, instead of appearing under the menu.
+
 ## ~/whats-new-v0.6.5
 
 Color where it helps reading: Help prints titles in cyan and
@@ -231,15 +236,6 @@ and close, plus an optional extra window that joins every
 preset (`logs` running `htop`, `server` running your dev
 server). Sessions are per project too: `dev ~/app` and
 `dev ~/site` each get their own, home keeps the classic one.
-
-## ~/whats-new-v0.6.3
-
-The update question shows short patch notes now: what is new
-and what got fixed, at most 5 lines in your language, above the
-update now / later / skip options. The notes travel with the
-background check and are cached for the next menu open; if they
-cannot be fetched, the question appears without them — notes
-never block updating.
 
 Older releases: the full history lives in the [CHANGELOG](CHANGELOG.md).
 

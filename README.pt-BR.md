@@ -214,6 +214,11 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.6.6
+
+A pergunta de atualização abre em tela limpa agora, com as
+patch notes, em vez de aparecer embaixo do menu.
+
 ## ~/novidades-v0.6.5
 
 Cor onde ajuda a ler: a Ajuda mostra títulos em ciano e
@@ -231,15 +236,6 @@ opcional que entra em todo preset (`logs` rodando `htop`,
 `server` rodando seu servidor). As sessões também são por
 projeto: `dev ~/app` e `dev ~/site` ganham cada uma a sua, a
 home fica com a clássica.
-
-## ~/novidades-v0.6.3
-
-A pergunta de atualização agora mostra patch notes curtas: o
-que há de novo e o que foi corrigido, no máximo 5 linhas no seu
-idioma, acima das opções atualizar agora / depois / pular. As
-notas viajam com a checagem em segundo plano e ficam em cache
-pra próxima abertura do menu; se não der pra buscar, a pergunta
-aparece sem elas — nota nunca bloqueia a atualização.
 
 Versões mais antigas: o histórico completo mora no [CHANGELOG](CHANGELOG.md).
 

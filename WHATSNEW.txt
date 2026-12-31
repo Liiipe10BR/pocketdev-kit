@@ -1,11 +1,5 @@
-version=0.6.5
+version=0.6.6
 [en]
-- Help is colored now: section titles cyan, commands green
-- Doctor menu item opens a submenu: simple view, full check list, or shareable report — all colored
-- Fix: session submenu confirmation said [s/N] in English; it follows the language now
-- Menu gained v) Check for updates, right above Uninstall
+- The update question now opens on a clean screen, patch notes included
 [pt]
-- A ajuda agora é colorida: títulos ciano, comandos verdes
-- Item do Doctor abre submenu: visão simples, detalhado ou relatório pra compartilhar — tudo colorido
-- Correção: confirmação do submenu dizia [s/N] em inglês; agora segue o idioma
-- Menu ganhou v) Checar atualização, logo acima de Desinstalar
+- A pergunta de atualização agora abre em tela limpa, com as patch notes

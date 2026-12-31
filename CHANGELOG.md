@@ -4,6 +4,18 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.6.6 — 2026-12-31
+
+🇺🇸 Small polish: the update question (manual `v`/`pocketdev
+update` and the weekly background prompt) now clears the screen
+first, so the new version and its patch notes get the whole
+terminal instead of appearing under the menu.
+
+🇧🇷 Polimento pequeno: a pergunta de atualização (manual pelo
+`v`/`pocketdev update` e a semanal em segundo plano) agora limpa
+a tela antes, pra versão nova e as patch notes ficarem com o
+terminal inteiro em vez de aparecerem embaixo do menu.
+
 ## v0.6.5 — 2026-12-31
 
 🇺🇸 Color where it helps reading. Help now prints section
