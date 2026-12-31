@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.5.9.
-# PocketDev — menu central do PocketDev Kit v0.5.9.
+# PocketDev — central menu of the PocketDev Kit v0.6.0.
+# PocketDev — menu central do PocketDev Kit v0.6.0.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -19,6 +19,15 @@
 #   pocketdev session [folder]      # direct shortcuts, no menu:
 #   pocketdev doctor|install|restore|uninstall|help
 #   pocketdev lang [en|pt]          # show or change the language
+#   pocketdev update                # check for a new version now
+#   pocketdev update off|on         # weekly update check on/off
+#
+# Update check, deliberately un-Windows: at most once a week, only
+# when the menu opens (never on quit, never in the background,
+# never before session/doctor), Enter means "later", "later"
+# silences it for a week, a skipped version is never mentioned
+# again, and nothing installs without an explicit "1". Offline is
+# silence. POCKETDEV_NO_UPDATE_CHECK=1 turns it off for one run.
 #
 # Where it looks for each tool, in this order:
 #   1. in lib/ next to it (repo mode: lib/install.sh, lib/doctor.sh, ...)
@@ -30,7 +39,7 @@
 # install/update).
 
 set -u
-VERSION="0.5.9"
+VERSION="0.6.0"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -422,6 +431,32 @@ pause() {
   read -r _x || return 1
 }
 
+# Read one choice. On a real terminal a single keypress is enough
+# (q quits, 1-7 pick, Enter = default) — no Enter needed, like a
+# Vim motion. Pipes keep the classic line read.
+OLD_STTY=""
+read_choice() {
+  if [ -t 0 ] && [ -t 1 ]; then
+    OLD_STTY=$(stty -g 2>/dev/null) || OLD_STTY=""
+    if [ -n "$OLD_STTY" ] && stty -echo -icanon min 1 time 0 2>/dev/null; then
+      CHOICE=$(dd bs=1 count=1 2>/dev/null)
+      stty "$OLD_STTY" 2>/dev/null
+      OLD_STTY=""
+      case "$CHOICE" in
+        ""|"$(printf '\r')") CHOICE=""; return 0 ;;
+        "$(printf '\004')") return 1 ;;   # Ctrl-D
+        *) printf '%s\n' "$CHOICE"; return 0 ;;
+      esac
+    fi
+  fi
+  read -r CHOICE
+}
+
+restore_stty() {
+  [ -n "$OLD_STTY" ] && stty "$OLD_STTY" 2>/dev/null
+  OLD_STTY=""
+}
+
 # --- actions (each one calls the script that owns the task) ------------------
 
 do_session() {
@@ -461,6 +496,320 @@ do_install() {
   # argument, --menu forces the menu even without a detected terminal.
   [ $# -eq 0 ] && set -- --menu
   POCKETDEV_LANG="$UI_LANG" sh "$_dir/lib/install.sh" "$@"
+}
+
+# --- update check (weekly, quiet, never forced) ------------------------------
+# State lives in ~/.config/pocketdev/update-check:
+#   next_check=<epoch>   earliest next automatic check
+#   latest=<version>     newest version seen on the last check
+#   snooze_until=<epoch> "later" silence (also set before asking,
+#                        so closing the terminal mid-question
+#                        still buys a quiet week)
+#   skipped=<version>    a version never to mention again
+#   enabled=0|1          pocketdev update off|on
+# The remote source is the VERSION file on the repo's main branch:
+# one line, one tiny request, no telemetry. Forks can point
+# POCKETDEV_UPDATE_URL at their own VERSION file.
+UPDATE_STATE="$CONFIG_DIR/update-check"
+UPDATE_URL="${POCKETDEV_UPDATE_URL:-https://raw.githubusercontent.com/Liiipe10BR/pocketdev-kit/main/VERSION}"
+UPD_NEXT=0; UPD_LATEST=""; UPD_SNOOZE=0; UPD_SKIPPED=""; UPD_ENABLED=1
+UPD_FROM_MENU=0
+WEEK_SECONDS=604800
+DAY_SECONDS=86400
+
+now_epoch() {
+  _n=$(date +%s 2>/dev/null)
+  case "$_n" in ''|*[!0-9]*) printf '0\n' ;; *) printf '%s\n' "$_n" ;; esac
+}
+
+valid_version() {
+  printf '%s' "$1" | awk '/^[0-9]+\.[0-9]+\.[0-9]+$/ { ok = 1 } END { exit !ok }'
+}
+
+load_update_state() {
+  UPD_NEXT=0; UPD_LATEST=""; UPD_SNOOZE=0; UPD_SKIPPED=""; UPD_ENABLED=1
+  [ -r "$UPDATE_STATE" ] || return 0
+  while IFS='=' read -r _k _v; do
+    case "$_k" in
+      next_check) case "$_v" in ''|*[!0-9]*) ;; *) UPD_NEXT="$_v" ;; esac ;;
+      latest) valid_version "$_v" && UPD_LATEST="$_v" ;;
+      snooze_until) case "$_v" in ''|*[!0-9]*) ;; *) UPD_SNOOZE="$_v" ;; esac ;;
+      skipped) valid_version "$_v" && UPD_SKIPPED="$_v" ;;
+      enabled) [ "$_v" = "0" ] && UPD_ENABLED=0 ;;
+    esac
+  done < "$UPDATE_STATE"
+}
+
+save_update_state() {
+  mkdir -p "$CONFIG_DIR" 2>/dev/null || return 1
+  _tmp="$UPDATE_STATE.tmp.$$"
+  {
+    printf 'next_check=%s\n' "$UPD_NEXT"
+    printf 'latest=%s\n' "$UPD_LATEST"
+    printf 'snooze_until=%s\n' "$UPD_SNOOZE"
+    printf 'skipped=%s\n' "$UPD_SKIPPED"
+    printf 'enabled=%s\n' "$UPD_ENABLED"
+  } > "$_tmp" 2>/dev/null || { rm -f "$_tmp"; return 1; }
+  mv -f "$_tmp" "$UPDATE_STATE" 2>/dev/null || { rm -f "$_tmp"; return 1; }
+}
+
+fetch_latest_version() {
+  _raw=""
+  if command -v curl >/dev/null 2>&1; then
+    _raw=$(curl -fsS --connect-timeout 2 --max-time 3 "$UPDATE_URL" 2>/dev/null | head -n 1)
+  elif command -v wget >/dev/null 2>&1; then
+    _raw=$(wget -qO- -T 3 "$UPDATE_URL" 2>/dev/null | head -n 1)
+  else
+    return 1
+  fi
+  _raw=$(printf '%s' "$_raw" | tr -d ' \t\r')
+  valid_version "$_raw" || return 1
+  printf '%s\n' "$_raw"
+}
+
+# check_for_update MANUAL(0|1)
+#   0 = a newer version is available (UPD_LATEST)
+#   1 = up to date · 2 = could not check · 3 = quiet by design
+# Automatic checks run at most once a week and say nothing at
+# all when they cannot reach GitHub. A failed check retries the
+# next day (silently); a successful one waits a week.
+check_for_update() {
+  load_update_state
+  _now=$(now_epoch)
+  if [ "$1" != "1" ]; then
+    [ -n "${POCKETDEV_NO_UPDATE_CHECK:-}" ] && return 3
+    [ "$UPD_ENABLED" = "1" ] || return 3
+    [ "$_now" -lt "$UPD_NEXT" ] && return 3
+    [ "$_now" -lt "$UPD_SNOOZE" ] && return 3
+  fi
+  _latest=$(fetch_latest_version) || {
+    if [ "$1" != "1" ]; then
+      UPD_NEXT=$((_now + DAY_SECONDS))
+      save_update_state
+    fi
+    return 2
+  }
+  UPD_LATEST="$_latest"
+  UPD_NEXT=$((_now + WEEK_SECONDS))
+  if version_newer "$UPD_LATEST" "$VERSION"; then
+    if [ "$1" != "1" ] && [ "$UPD_LATEST" = "$UPD_SKIPPED" ]; then
+      save_update_state
+      return 3
+    fi
+    # Silence first, question second: whatever happens next
+    # (later, skip, update, Ctrl-C, dead battery), this version
+    # is not mentioned again for a week.
+    UPD_SNOOZE=$((_now + WEEK_SECONDS))
+    save_update_state
+    return 0
+  fi
+  UPD_SNOOZE=0
+  save_update_state
+  return 1
+}
+
+# Apply the update the person just approved with "1". A git clone
+# updates in place with a fast-forward-only pull (local changes
+# stop everything — nothing is overwritten, ever), then the
+# installer reapplies the kit keeping the saved profile/choices.
+# A tarball copy is never replaced behind the person's back: it
+# gets the manual path printed instead.
+do_update_now() {
+  _dir=$(kit_dir)
+  if [ -z "$_dir" ]; then
+    echo "$(t "Could not find the kit folder to update." \
+              "Não achei a pasta do kit pra atualizar.")"
+    echo "  git clone https://github.com/Liiipe10BR/pocketdev-kit"
+    echo "  cd pocketdev-kit && sh pocketdev.sh"
+    return 1
+  fi
+  if [ ! -d "$_dir/.git" ] || ! command -v git >/dev/null 2>&1; then
+    echo "$(t "This copy was not cloned with git, so I will not replace its folder for you." \
+              "Esta cópia não foi clonada com git, então não vou substituir a pasta por você.")"
+    echo "$(t "Download the new tarball, look at it, then run it:" \
+              "Baixe o tarball novo, dê uma olhada, e só então rode:")"
+    echo "  cd ~"
+    echo "  curl -L https://github.com/Liiipe10BR/pocketdev-kit/archive/refs/heads/main.tar.gz -o pocketdev.tar.gz"
+    echo "  tar xzf pocketdev.tar.gz"
+    echo "  cd pocketdev-kit-main && sh pocketdev.sh"
+    echo "$(t "Then pick item 3 (update) in the menu. Your configs and backups stay where they are." \
+              "Depois escolha o item 3 (atualizar) no menu. Suas configs e backups ficam onde estão.")"
+    return 0
+  fi
+  if [ -n "$(git -C "$_dir" status --porcelain 2>/dev/null)" ]; then
+    echo "$(t "The kit folder has local changes, so I stopped before touching anything:" \
+              "A pasta do kit tem alterações locais, então parei antes de mexer em qualquer coisa:")"
+    echo "  $_dir"
+    echo "$(t "Commit, stash or remove them, then run: pocketdev update" \
+              "Faça commit, stash ou remova, e rode de novo: pocketdev update")"
+    return 1
+  fi
+  echo "$(t "Downloading PocketDev Kit v$UPD_LATEST..." \
+            "Baixando o PocketDev Kit v$UPD_LATEST...")"
+  if ! git -C "$_dir" pull --ff-only origin main; then
+    echo "$(t "The download did not go through (offline, or the clone diverged). Nothing was changed." \
+              "O download não foi (sem internet, ou o clone divergiu). Nada foi alterado.")" >&2
+    echo "$(t "Try again anytime with: pocketdev update" \
+              "Tente de novo quando quiser: pocketdev update")" >&2
+    return 1
+  fi
+  _new=$(sed -n 's/^VERSION="\([0-9][0-9.]*\)".*/\1/p' "$_dir/pocketdev.sh" | head -n 1)
+  if [ -z "$_new" ] || ! version_newer "$_new" "$VERSION"; then
+    echo "$(t "The kit folder is already at v${_new:-$VERSION}; nothing newer to apply." \
+              "A pasta do kit já está na v${_new:-$VERSION}; nada mais novo pra aplicar.")"
+    return 1
+  fi
+  _profile=""
+  [ -r "$CONFIG_DIR/profile" ] && _profile=$(head -n 1 "$CONFIG_DIR/profile")
+  case "$_profile" in
+    ai|full|essential|raiz|vibe|ambos)
+      set -- --yes --profile "$_profile"
+      # Vibe code is saved as "essential"; if OpenCode is here,
+      # it was part of the deal, so keep it in the update.
+      if [ "$_profile" != "ai" ] && [ "$_profile" != "ambos" ] \
+         && command -v opencode >/dev/null 2>&1; then
+        set -- "$@" --with-opencode
+      fi
+      POCKETDEV_LANG="$UI_LANG" sh "$_dir/lib/install.sh" "$@"
+      ;;
+    *)
+      POCKETDEV_LANG="$UI_LANG" sh "$_dir/lib/install.sh" --menu
+      ;;
+  esac
+  _st=$?
+  if [ "$_st" -ne 0 ]; then
+    echo "$(t "The update did not finish. Your previous setup and backups are untouched; item 3 in the menu retries it." \
+              "A atualização não terminou. Seu setup anterior e seus backups estão intactos; o item 3 do menu tenta de novo.")" >&2
+    return 1
+  fi
+  load_update_state
+  UPD_LATEST="$_new"; UPD_SKIPPED=""; UPD_SNOOZE=0
+  UPD_NEXT=$(($(now_epoch) + WEEK_SECONDS))
+  save_update_state
+  echo "$(t "Updated to PocketDev Kit v$_new. With or without a PC, no excuses." \
+            "Atualizado pro PocketDev Kit v$_new. Com ou sem PC, sem desculpa.")"
+  if [ "$UPD_FROM_MENU" = "1" ]; then
+    # Reopen on the new version instead of lingering in the old
+    # menu process (the installer already swapped ~/bin).
+    if [ -x "$HOME/bin/pocketdev" ]; then exec "$HOME/bin/pocketdev"; fi
+    exec sh "$0"
+  fi
+  return 0
+}
+
+# The one question, asked at most once a week. Enter, q, an
+# invalid key and Ctrl-D all mean "later" — updating takes a
+# deliberate "1", never an accident.
+prompt_update() {
+  _dir=$(kit_dir)
+  printf '\n%s✦ %s%s\n' "$C_CYAN$C_BOLD" \
+    "$(t "New version available: v$UPD_LATEST (you are on v$VERSION)" \
+         "Nova versão disponível: v$UPD_LATEST (você está na v$VERSION)")" \
+    "$C_OFF"
+  if [ -n "$_dir" ] && [ -d "$_dir/.git" ]; then
+    printf '  %s1%s) %s\n' "$C_GREEN" "$C_OFF" \
+      "$(t "Update now (keeps your profile and choices)" \
+           "Atualizar agora (mantém seu perfil e suas escolhas)")"
+  else
+    printf '  %s1%s) %s\n' "$C_GREEN" "$C_OFF" \
+      "$(t "Show me how to update" "Ver como atualizar")"
+  fi
+  printf '  %s2%s) %s\n' "$C_GREEN" "$C_OFF" \
+    "$(t "Later (I will ask again in a week, not before)" \
+         "Depois (pergunto de novo em uma semana, não antes)")"
+  printf '  %s3%s) %s\n' "$C_GREEN" "$C_OFF" \
+    "$(t "Skip v$UPD_LATEST (never mention this version again)" \
+         "Pular a v$UPD_LATEST (nunca mencionar esta versão de novo)")"
+  printf '%s [1/2/3] (Enter = 2): ' "$(t "Choose" "Escolha")"
+  if ! read_choice; then CHOICE="2"; fi
+  case "$CHOICE" in
+    1)
+      echo ""
+      do_update_now
+      return $?
+      ;;
+    3)
+      load_update_state
+      UPD_SKIPPED="$UPD_LATEST"
+      save_update_state
+      echo "$(t "Ok — v$UPD_LATEST will not be mentioned again." \
+                "Beleza — a v$UPD_LATEST não vai ser mencionada de novo.")"
+      ;;
+    *)
+      load_update_state
+      UPD_SNOOZE=$(($(now_epoch) + WEEK_SECONDS))
+      save_update_state
+      echo "$(t "Ok, later. No reminders until next week." \
+                "Beleza, depois. Sem lembrete até a semana que vem.")"
+      ;;
+  esac
+  return 0
+}
+
+# Automatic path: only when the menu opens, only for an installed
+# kit, only on a real terminal. The notice stays on screen above
+# the menu instead of being cleared away.
+maybe_prompt_update() {
+  [ -t 0 ] && [ -t 1 ] || return 0
+  is_installed || return 0
+  check_for_update 0
+  [ $? -eq 0 ] || return 0
+  UPD_FROM_MENU=1
+  clear_screen
+  prompt_update
+  UPD_FROM_MENU=0
+  _keep_screen=1
+}
+
+do_update_command() {
+  case "${1:-}" in
+    off|desligar)
+      load_update_state
+      UPD_ENABLED=0
+      save_update_state
+      echo "$(t "Weekly update check off. Manual check still works: pocketdev update" \
+                "Checagem semanal de atualização desligada. A manual continua: pocketdev update")"
+      return 0
+      ;;
+    on|ligar)
+      load_update_state
+      UPD_ENABLED=1
+      UPD_NEXT=0
+      save_update_state
+      echo "$(t "Weekly update check on (at most once a week, only when the menu opens)." \
+                "Checagem semanal de atualização ligada (no máximo 1 vez por semana, só ao abrir o menu).")"
+      return 0
+      ;;
+    "")
+      check_for_update 1
+      _st=$?
+      case "$_st" in
+        0)
+          if [ -t 0 ] && [ -t 1 ]; then
+            prompt_update
+            return $?
+          fi
+          echo "$(t "New version available: v$UPD_LATEST (you are on v$VERSION). Run pocketdev update in a terminal to install it." \
+                    "Nova versão disponível: v$UPD_LATEST (você está na v$VERSION). Rode pocketdev update num terminal pra instalar.")"
+          return 0
+          ;;
+        1)
+          echo "$(t "You are up to date: PocketDev Kit v$VERSION." \
+                    "Você está atualizado: PocketDev Kit v$VERSION.")"
+          return 0
+          ;;
+        *)
+          echo "$(t "Could not check for updates (offline?). Nothing was changed." \
+                    "Não consegui checar atualização (sem internet?). Nada foi alterado.")" >&2
+          return 1
+          ;;
+      esac
+      ;;
+    *)
+      echo "$(t "Unknown option" "Opção desconhecida"): $1 (use: pocketdev update [off|on])" >&2
+      return 2
+      ;;
+  esac
 }
 
 do_restore() {
@@ -531,6 +880,8 @@ Uso:
   pocketdev doctor          diagnóstico do setup
   pocketdev install         instala / atualiza / muda o perfil
   pocketdev restore         restaura configs de um backup
+  pocketdev update          checa se tem versão nova agora
+  pocketdev update off|on   desliga/liga a checagem semanal
   pocketdev lang [en|pt]    mostra ou troca o idioma
   pocketdev uninstall       remove o kit (com confirmação)
   pocketdev help            cheatsheet de atalhos
@@ -545,6 +896,8 @@ Usage:
   pocketdev doctor           setup diagnostic
   pocketdev install          install / update / change profile
   pocketdev restore          restore configs from a backup
+  pocketdev update           check for a new version now
+  pocketdev update off|on    turn the weekly check off/on
   pocketdev lang [en|pt]     show or change the language
   pocketdev uninstall        remove the kit (with confirmation)
   pocketdev help             shortcut cheatsheet
@@ -575,6 +928,7 @@ case "${1:-}" in
   doctor)        shift; do_doctor "$@"; exit $? ;;
   install)       shift; do_install "$@"; exit $? ;;
   restore)       shift; do_restore "$@"; exit $? ;;
+  update|atualizar) shift; do_update_command "$@"; exit $? ;;
   uninstall)     shift; do_uninstall "$@"; exit $? ;;
   lang|language|idioma) shift; do_lang "$@"; exit $? ;;
   help|cheatsheet) do_help; exit 0 ;;
@@ -585,34 +939,9 @@ esac
 
 # --- menu ---------------------------------------------------------------------
 
-# Read one menu choice. On a real terminal a single keypress is
-# enough (q quits, 1-7 pick, Enter = default) — no Enter needed,
-# like a Vim motion. Pipes keep the classic line read.
-OLD_STTY=""
-read_choice() {
-  if [ -t 0 ] && [ -t 1 ]; then
-    OLD_STTY=$(stty -g 2>/dev/null) || OLD_STTY=""
-    if [ -n "$OLD_STTY" ] && stty -echo -icanon min 1 time 0 2>/dev/null; then
-      CHOICE=$(dd bs=1 count=1 2>/dev/null)
-      stty "$OLD_STTY" 2>/dev/null
-      OLD_STTY=""
-      case "$CHOICE" in
-        ""|"$(printf '\r')") CHOICE=""; return 0 ;;
-        "$(printf '\004')") return 1 ;;   # Ctrl-D
-        *) printf '%s\n' "$CHOICE"; return 0 ;;
-      esac
-    fi
-  fi
-  read -r CHOICE
-}
-
-restore_stty() {
-  [ -n "$OLD_STTY" ] && stty "$OLD_STTY" 2>/dev/null
-  OLD_STTY=""
-}
-
 self_update_menu "$@"
 ensure_language
+maybe_prompt_update
 
 while :; do
   BACKUPS=$(backup_count)

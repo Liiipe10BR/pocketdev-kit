@@ -146,7 +146,19 @@ undone. After installing, the same script lives at
 
 ## ~/update
 
-Already cloned? No need to clone again — inside the kit folder:
+PocketDev checks for a new version by itself — politely. At most
+**once a week**, only when the menu opens (never on quit, never
+in the background), it asks once: update now, later (a week of
+silence), or skip this version (never mentioned again). Enter
+means later; nothing installs without a deliberate "1", and
+offline is silence. Updating keeps your profile and choices.
+
+```sh
+pocketdev update          # check right now, don't wait for the week
+pocketdev update off      # turn the weekly check off (on brings it back)
+```
+
+The manual way still works too — inside the kit folder:
 
 ```sh
 cd ~/pocketdev-kit
@@ -170,6 +182,7 @@ v file.js             # Neovim
 rr                    # ranger (exits in the folder you stopped at)
 yy                    # yazi (if you chose it at install)
 pd-restore            # back to a config backup (dry-run without --yes)
+pocketdev update      # check for a new kit version now (weekly check is automatic and quiet)
 proj                  # jump to a project folder with fuzzy search
 gh auth login         # connect your GitHub account (once)
 gh repo create my-project --public --source=. --push
@@ -195,6 +208,16 @@ Full shortcuts in `CHEATSHEET.md`.
   issues to the TUR project, not the official Termux forum.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
+
+## ~/whats-new-v0.6.0
+
+The kit notices new versions now, without being Windows about
+it: a check at most once a week, only when the menu opens, one
+question (update now / later / skip this version), Enter means
+later, "later" buys a week of silence, a skipped version is
+never mentioned again, and nothing installs by itself.
+`pocketdev update` checks on demand; `pocketdev update off`
+turns the weekly check off.
 
 ## ~/whats-new-v0.5.9
 

@@ -4,6 +4,7 @@
 - `pocketdev` (or `pd`) — menu with session, Doctor, install/update, restore, language and uninstall; Enter opens the session (before installing, the menu is lean: install, restore if a backup exists, help, language)
 - `pocketdev doctor` · `pocketdev session ~/project` · `pocketdev restore` — direct shortcuts, no menu
 - `pocketdev lang en|pt` — change the interface language (saved in `~/.config/pocketdev/language`)
+- `pocketdev update` — check for a new version now (the menu already checks by itself at most once a week, only on open; Enter = later, no nagging) · `pocketdev update off|on` turns the weekly check off/on
 - In the repo, before installing: `sh pocketdev.sh`
 
 ## Session (tmux)

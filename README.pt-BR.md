@@ -147,7 +147,20 @@ também. Depois de instalar, o mesmo script fica em
 
 ## ~/atualizar
 
-Já clonou? Não precisa clonar de novo — dentro da pasta do kit:
+O PocketDev checa versão nova sozinho — com educação. No máximo
+**1 vez por semana**, só ao abrir o menu (nunca ao sair, nunca
+em segundo plano), ele pergunta uma vez: atualizar agora,
+depois (uma semana de silêncio) ou pular esta versão (nunca
+mais mencionada). Enter significa depois; nada se instala sem
+um "1" de propósito, e sem internet é silêncio. Atualizar
+mantém seu perfil e suas escolhas.
+
+```sh
+pocketdev update          # checa agora, sem esperar a semana
+pocketdev update off      # desliga a checagem semanal (on liga de novo)
+```
+
+O jeito manual continua valendo — dentro da pasta do kit:
 
 ```sh
 cd ~/pocketdev-kit
@@ -170,6 +183,7 @@ v arquivo.js          # Neovim
 rr                    # ranger (sai na pasta onde você parou)
 yy                    # yazi (se você escolheu na instalação)
 pd-restore            # volta pro backup de configs (dry-run sem --yes)
+pocketdev update      # checa versão nova do kit agora (a semanal é automática e quieta)
 proj                  # pula pra uma pasta de projeto com busca fuzzy
 gh auth login         # conecta sua conta do GitHub (uma vez)
 gh repo create meu-projeto --public --source=. --push
@@ -195,6 +209,16 @@ Atalhos completos em `CHEATSHEET.md`.
 - Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
   máquina de trabalho, não seu backup.
 
+
+## ~/novidades-v0.6.0
+
+O kit percebe versão nova agora, sem ser chato igual ao
+Windows: checagem no máximo 1 vez por semana, só ao abrir o
+menu, uma pergunta só (atualizar agora / depois / pular esta
+versão), Enter significa depois, "depois" compra uma semana de
+silêncio, versão pulada nunca mais é mencionada, e nada se
+instala sozinho. `pocketdev update` checa na hora;
+`pocketdev update off` desliga a checagem semanal.
 
 ## ~/novidades-v0.5.9
 

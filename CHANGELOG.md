@@ -4,6 +4,55 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.6.0 — 2026-12-31
+
+🇺🇸 PocketDev checks for a new version now — politely, the
+anti-Windows way. At most **once a week**, only when the menu
+opens (never on quit, never in the background, never before the
+session or the Doctor), it reads the one-line `VERSION` file on
+the repo's main branch and, if there's something newer, asks
+once: **1) update now, 2) later, 3) skip this version**. Enter
+means later — updating takes a deliberate "1", never an
+accident. "Later" means a full week of silence, a skipped
+version is never mentioned again, offline is silence (retry the
+next day, also silently), and nothing ever installs by itself.
+Updating a git clone is a fast-forward-only `git pull` (local
+changes in the kit folder stop everything before anything is
+touched) plus the installer reapplying the kit with your saved
+profile and choices, then the menu reopens on the new version.
+A tarball copy is never replaced behind your back — it gets the
+manual path printed. `pocketdev update` checks right now,
+`pocketdev update off|on` turns the weekly check off or on, and
+`POCKETDEV_NO_UPDATE_CHECK=1` skips it for one run. State lives
+in `~/.config/pocketdev/update-check` (the uninstaller removes
+it). One honest limit: this only starts working from v0.6.0
+onward — older installs still update the manual way one last
+time.
+
+🇧🇷 O PocketDev agora checa se tem versão nova — com educação,
+do jeito anti-Windows. No máximo **1 vez por semana**, só ao
+abrir o menu (nunca ao sair, nunca em segundo plano, nunca
+antes da sessão ou do Doctor), ele lê o arquivo `VERSION` de
+uma linha na branch main do repo e, se tiver algo mais novo,
+pergunta uma vez: **1) atualizar agora, 2) depois, 3) pular
+esta versão**. Enter significa depois — atualizar exige um "1"
+de propósito, nunca por acidente. "Depois" é uma semana inteira
+de silêncio, versão pulada nunca mais é mencionada, sem
+internet é silêncio (tenta de novo no dia seguinte, também em
+silêncio), e nada se instala sozinho, nunca. Atualizar um clone
+git é um `git pull` só fast-forward (alteração local na pasta
+do kit para tudo antes de mexer em qualquer coisa) mais o
+instalador reaplicando o kit com seu perfil e suas escolhas
+salvos, e o menu reabre já na versão nova. Cópia de tarball
+nunca é substituída pelas suas costas — ela recebe o caminho
+manual impresso. `pocketdev update` checa na hora,
+`pocketdev update off|on` desliga ou liga a checagem semanal, e
+`POCKETDEV_NO_UPDATE_CHECK=1` pula ela numa execução. O estado
+fica em `~/.config/pocketdev/update-check` (o desinstalador
+remove). Um limite honesto: isso só passa a funcionar da
+v0.6.0 em diante — instalações mais antigas ainda atualizam do
+jeito manual uma última vez.
+
 ## v0.5.9 — 2026-12-26
 
 🇺🇸 The whole install has a loading line now. apt and the
