@@ -33,7 +33,7 @@
 ## ranger
 - Setas ou `h/j/k/l` navega · `Enter` abre · `e` abre no Neovim
 - `zh` mostra/esconde arquivos ocultos
-- `gh` home · `gp` ~/projects · `gd` Downloads
+- `gh` home · `gc` ~/.config · `gd` Downloads
 - `q` sai (com `rr`, você fica na pasta onde parou)
 
 ## Backup e restore
@@ -44,7 +44,9 @@
 - `pd-restore --prune` — mostra backups antigos além dos 3 mais novos (`--yes` apaga)
 
 ## yazi (se você escolheu na instalação)
-- `yy` abre · setas ou `h/j/k/l` navega · `Enter` abre · `q` sai
+- `yy` abre · setas ou `h/j/k/l` navega · `Enter` abre no editor escolhido
+- `.` mostra/esconde ocultos · `gh` home · `gc` ~/.config · `gd` Downloads
+- `q` sai e o shell fica na pasta onde você parou · `Q` sai sem mudar de pasta
 - Escolheu os dois? `rr` ranger e `yy` yazi convivem
 
 ## Vim (se você escolheu na instalação)

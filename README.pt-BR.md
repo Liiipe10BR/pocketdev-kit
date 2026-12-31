@@ -181,7 +181,7 @@ doctor                # avalia seu setup e lista o que falta
 ai                    # OpenCode direto
 v arquivo.js          # Neovim
 rr                    # ranger (sai na pasta onde você parou)
-yy                    # yazi (se você escolheu na instalação)
+yy                    # yazi (se você escolheu; q sai na pasta, Q não)
 pd-restore            # volta pro backup de configs (dry-run sem --yes)
 pocketdev update      # checa versão nova do kit agora (a semanal é automática e quieta)
 proj                  # pula pra uma pasta de projeto com busca fuzzy
@@ -209,6 +209,18 @@ Atalhos completos em `CHEATSHEET.md`.
 - Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
   máquina de trabalho, não seu backup.
 
+
+## ~/novidades-v0.6.1
+
+O yazi ganhou config de verdade do kit, igual o ranger sempre
+teve: colunas no tamanho do celular, ordem natural com pastas
+primeiro, ocultos escondidos (`.` mostra/esconde), preview de
+imagem contido pra celular fraco, texto abrindo no editor que
+você escolheu e os mesmos pulos rápidos do ranger (`gh` home,
+`gd` Downloads, `gc` ~/.config). E `yy` (e `rr`) viraram
+funções, não aliases: sair do gerenciador de arquivos deixa o
+shell na pasta onde você parou — no yazi, `q` sai mudando pra
+essa pasta e `Q` sai sem mudar.
 
 ## ~/novidades-v0.6.0
 

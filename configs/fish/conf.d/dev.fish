@@ -25,8 +25,32 @@ end
     alias dev '$HOME/bin/pocketdev-session'
     alias doctor '$HOME/bin/pocketdev-doctor'
     alias ai opencode
-    alias rr ranger
-    alias yy yazi
+    # rr/yy são funções, não aliases: ao sair do gerenciador de
+    # arquivos, o shell fica na pasta onde você parou. No yazi,
+    # q sai mudando de pasta e Q sai sem mudar.
+    function rr --description 'ranger: sai na pasta onde parou'
+        set tmp (mktemp -t "ranger-cwd.XXXXXX")
+        command ranger --choosedir="$tmp" $argv
+        set code $status
+        if test -s "$tmp"
+            set cwd (cat -- "$tmp")
+            if test -n "$cwd"; and test "$cwd" != "$PWD"; and test -d "$cwd"
+                builtin cd -- "$cwd"
+            end
+        end
+        rm -f -- "$tmp"
+        return $code
+    end
+    function yy --description 'yazi: sai na pasta onde parou (Q sai sem mudar)'
+        set tmp (mktemp -t "yazi-cwd.XXXXXX")
+        command yazi $argv --cwd-file="$tmp"
+        set code $status
+        if read -z cwd < "$tmp"; and test -n "$cwd"; and test "$cwd" != "$PWD"; and test -d "$cwd"
+            builtin cd -- "$cwd"
+        end
+        rm -f -- "$tmp"
+        return $code
+    end
     alias pd-restore '$HOME/bin/pocketdev-restore'
     alias pd-uninstall '$HOME/bin/pocketdev-uninstall'
     # proj: pula pra uma pasta conhecida com busca fuzzy (zoxide)

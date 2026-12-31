@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.6.0 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.6.1 — dev environment for Android/Termux.
 # Safe by default: without --yes it only shows the plan (dry-run).
 # Existing configs get a backup before anything changes.
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
@@ -28,7 +28,7 @@
 # scored on fish/ranger/Neovim.
 
 set -u
-VERSION="0.6.0"
+VERSION="0.6.1"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""
@@ -233,7 +233,7 @@ if [ -z "$PROFILE" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
       echo ""
       hdr "$(t "File manager:" "Gerenciador de arquivos:")"
       opt 1 "ranger — $(t "classic, config ready (recommended)" "clássico, config pronta (recomendado)")"
-      opt 2 "yazi   — $(t "modern and fast (pulls heavy dependencies)" "moderno e rápido (puxa dependências pesadas)")"
+      opt 2 "yazi   — $(t "modern and fast, config ready (pulls heavy dependencies)" "moderno e rápido, config pronta (puxa dependências pesadas)")"
       opt 3 "$(t "both" "os dois")"
       opt 4 "$(t "none" "nenhum")"
       printf "%s%s [1-4]%s (Enter = %s): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF" "$_d"; read -r _c || _c=""
@@ -330,7 +330,7 @@ hdr "PocketDev Kit v$VERSION — $(t "profile" "perfil"): $PROFILE_NAME"
 echo "Shell: $SHELL_CHOICE$([ "$SET_SHELL" = "1" ] && echo " $(t "(becomes the Termux default)" "(vira o padrão do Termux)")") · $(t "Files" "Arquivos"): $FILES_NAME · Editor: $EDITOR_CHOICE · $(t "Languages" "Linguagens"): $LANGS_NAME"
 echo "${C_DIM}$(t "Packages" "Pacotes"): $PKGS${C_OFF}"
 [ "$WITH_OPENCODE" = "1" ] && echo "$(t "Plus: OpenCode via the Hope2333/opencode-termux installer (64-bit only)" "Mais: OpenCode via instalador do Hope2333/opencode-termux (só 64-bit)")"
-echo "Configs: $SHELL_CHOICE, tmux (usr/etc), $EDITOR_CHOICE$([ "$FILES_CHOICE" = "ranger" ] || [ "$FILES_CHOICE" = "both" ] && echo ', ranger'), fastfetch, htop, termux.properties, motd ($(t "only" "só") \"Welcome to Termux!\") ($(t "with backup" "com backup"))"
+echo "Configs: $SHELL_CHOICE, tmux (usr/etc), $EDITOR_CHOICE$([ "$FILES_CHOICE" != "none" ] && echo ", $FILES_NAME"), fastfetch, htop, termux.properties, motd ($(t "only" "só") \"Welcome to Termux!\") ($(t "with backup" "com backup"))"
 [ "$WITH_GITEA" = "1" ] && echo "$(t "Plus: local-only Gitea (127.0.0.1:3000, registration closed)" "Mais: Gitea só local (127.0.0.1:3000, registro fechado)")"
 [ "$WITH_SERVICES" = "1" ] && echo "$(t "Plus: sshd + wake-lock when the shell opens (uses battery; SSH key recommended)" "Mais: sshd + wake-lock ao abrir o shell (gasta bateria; chave SSH recomendada)")"
 echo ""
@@ -632,6 +632,10 @@ if [ "$FILES_CHOICE" = "ranger" ] || [ "$FILES_CHOICE" = "both" ]; then
   install_config "$KIT_ROOT/configs/ranger/rifle.conf"     "$HOME/.config/ranger/rifle.conf"
   install_config "$KIT_ROOT/configs/ranger/scope.sh"       "$HOME/.config/ranger/scope.sh"
   chmod +x "$HOME/.config/ranger/scope.sh"
+fi
+if [ "$FILES_CHOICE" = "yazi" ] || [ "$FILES_CHOICE" = "both" ]; then
+  install_config "$KIT_ROOT/configs/yazi/yazi.toml"        "$HOME/.config/yazi/yazi.toml"
+  install_config "$KIT_ROOT/configs/yazi/keymap.toml"      "$HOME/.config/yazi/keymap.toml"
 fi
 install_config "$KIT_ROOT/configs/fastfetch/config.jsonc"  "$HOME/.config/fastfetch/config.jsonc"
 install_config "$KIT_ROOT/configs/htop/htoprc"             "$HOME/.config/htop/htoprc"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit uninstaller v0.6.0 — remove the kit without deleting
+# PocketDev Kit uninstaller v0.6.1 — remove the kit without deleting
 # what is yours. Safe by default: without --yes it only shows the
 # plan (dry-run). Language follows ~/.config/pocketdev/language
 # (or --lang en|pt).
@@ -22,7 +22,7 @@
 # - Backups ~/.pocketdev-backup-* nunca são apagados aqui.
 
 set -u
-VERSION="0.6.0"
+VERSION="0.6.1"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 YES=0
@@ -137,6 +137,8 @@ configs/nvim/lua/plugins/ui.lua|$HOME/.config/nvim/lua/plugins/ui.lua
 configs/ranger/rc.conf|$HOME/.config/ranger/rc.conf
 configs/ranger/rifle.conf|$HOME/.config/ranger/rifle.conf
 configs/ranger/scope.sh|$HOME/.config/ranger/scope.sh
+configs/yazi/yazi.toml|$HOME/.config/yazi/yazi.toml
+configs/yazi/keymap.toml|$HOME/.config/yazi/keymap.toml
 configs/fastfetch/config.jsonc|$HOME/.config/fastfetch/config.jsonc
 configs/htop/htoprc|$HOME/.config/htop/htoprc
 configs/termux/termux.properties|$HOME/.termux/termux.properties

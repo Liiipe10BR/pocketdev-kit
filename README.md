@@ -180,7 +180,7 @@ doctor                # grades your setup and lists what's missing
 ai                    # OpenCode, straight away
 v file.js             # Neovim
 rr                    # ranger (exits in the folder you stopped at)
-yy                    # yazi (if you chose it at install)
+yy                    # yazi (if you chose it; q exits in the folder, Q doesn't)
 pd-restore            # back to a config backup (dry-run without --yes)
 pocketdev update      # check for a new kit version now (weekly check is automatic and quiet)
 proj                  # jump to a project folder with fuzzy search
@@ -208,6 +208,17 @@ Full shortcuts in `CHEATSHEET.md`.
   issues to the TUR project, not the official Termux forum.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
+
+## ~/whats-new-v0.6.1
+
+Yazi gets a real kit config, like ranger always had: phone-sized
+columns, natural sort with folders first, hidden files hidden
+(`.` toggles), contained image previews for weaker phones, text
+opening in your chosen editor, and the same quick jumps as
+ranger (`gh` home, `gd` Downloads, `gc` ~/.config). And `yy`
+(and `rr`) are functions now, not aliases: quit the file manager
+and your shell stays in the folder you stopped at — in yazi,
+`q` quits into that folder, `Q` quits without moving.
 
 ## ~/whats-new-v0.6.0
 

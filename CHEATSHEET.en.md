@@ -33,7 +33,7 @@
 ## ranger
 - Arrows or `h/j/k/l` navigate · `Enter` opens · `e` opens in Neovim
 - `zh` show/hide hidden files
-- `gh` home · `gp` ~/projects · `gd` Downloads
+- `gh` home · `gc` ~/.config · `gd` Downloads
 - `q` quits (with `rr`, you stay in the folder where you stopped)
 
 ## Backup and restore
@@ -44,7 +44,9 @@
 - `pd-restore --prune` — shows backups beyond the newest 3 (`--yes` deletes)
 
 ## yazi (if you chose it at install)
-- `yy` opens · arrows or `h/j/k/l` navigate · `Enter` opens · `q` quits
+- `yy` opens · arrows or `h/j/k/l` navigate · `Enter` opens in your chosen editor
+- `.` shows/hides hidden files · `gh` home · `gc` ~/.config · `gd` Downloads
+- `q` quits and your shell stays in that folder · `Q` quits without moving
 - Chose both? `rr` ranger and `yy` yazi live side by side
 
 ## Vim (if you chose it at install)

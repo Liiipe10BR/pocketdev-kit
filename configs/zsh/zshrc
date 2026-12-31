@@ -28,8 +28,29 @@ alias pd='$HOME/bin/pocketdev'
 alias dev='$HOME/bin/pocketdev-session'
 alias doctor='$HOME/bin/pocketdev-doctor'
 alias ai='opencode'
-alias rr='ranger'
-alias yy='yazi'
+# rr/yy são funções, não aliases: ao sair do gerenciador de
+# arquivos, o shell fica na pasta onde você parou. No yazi,
+# q sai mudando de pasta e Q sai sem mudar.
+rr() {
+  local tmp cwd code
+  tmp="$(mktemp -t "ranger-cwd.XXXXXX")" || return
+  command ranger --choosedir="$tmp" "$@"
+  code=$?
+  cwd="$(command cat -- "$tmp" 2>/dev/null)"
+  [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd"
+  command rm -f -- "$tmp"
+  return $code
+}
+yy() {
+  local tmp cwd code
+  tmp="$(mktemp -t "yazi-cwd.XXXXXX")" || return
+  command yazi "$@" --cwd-file="$tmp"
+  code=$?
+  IFS= read -r -d '' cwd < "$tmp"
+  [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd"
+  command rm -f -- "$tmp"
+  return $code
+}
 alias pd-restore='$HOME/bin/pocketdev-restore'
 alias pd-uninstall='$HOME/bin/pocketdev-uninstall'
 alias v="$EDITOR"

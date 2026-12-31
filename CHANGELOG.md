@@ -4,6 +4,58 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.6.1 — 2026-12-31
+
+🇺🇸 Yazi ships a real kit config now, like ranger always did.
+Until here, picking yazi in Customize installed the package and
+the `yy` alias, but yazi itself ran stock — the one asymmetry
+left in the kit. Now `configs/yazi/yazi.toml` sizes the columns
+for a phone screen (parent/current/preview at 1/3/3), sorts
+naturally with folders first, keeps hidden files hidden (`.`
+toggles), contains image previews (600px, faster filter, lower
+quality — less CPU and cache on weaker phones), wraps long code
+lines in the preview, and opens text in the editor you chose at
+install (`$EDITOR`: Neovim or Vim). `configs/yazi/keymap.toml`
+adds only the quick jumps ranger already had — `gh` home, `gd`
+Downloads, `gc` ~/.config — everything else stays yazi's
+default. The installer applies both files with the usual backup
+whenever yazi is picked (alone or with ranger), the summary
+line names them, and the uninstaller knows them too. And `yy`
+and `rr` are shell functions now, in fish and zsh, not aliases:
+quit the file manager and your shell stays in the folder you
+stopped at (in yazi, `q` quits into that folder and `Q` quits
+without moving — which also makes the old README promise about
+`rr` finally true). Small honesty fix in the cheatsheets:
+ranger's jump is `gc` ~/.config, not `gp` ~/projects. One note
+for people who already used yazi: if image previews look cached
+at the old size, run `ya cache clear` once.
+
+🇧🇷 O yazi agora vem com config de verdade do kit, igual o
+ranger sempre teve. Até aqui, escolher yazi no Personalizar
+instalava o pacote e o alias `yy`, mas o yazi em si rodava do
+jeito que vem de fábrica — a única assimetria que restava no
+kit. Agora o `configs/yazi/yazi.toml` dimensiona as colunas pra
+tela do celular (pai/atual/preview em 1/3/3), ordena de forma
+natural com pastas primeiro, mantém os ocultos escondidos (`.`
+mostra/esconde), contém o preview de imagem (600px, filtro mais
+rápido, qualidade menor — menos CPU e cache em celular fraco),
+quebra linha longa de código no preview e abre texto no editor
+que você escolheu na instalação (`$EDITOR`: Neovim ou Vim). O
+`configs/yazi/keymap.toml` adiciona só os pulos rápidos que o
+ranger já tinha — `gh` home, `gd` Downloads, `gc` ~/.config — o
+resto continua o padrão do yazi. O instalador aplica os dois
+arquivos com o backup de sempre quando o yazi é escolhido
+(sozinho ou com o ranger), a linha de resumo cita eles e o
+desinstalador também conhece os dois. E `yy` e `rr` viraram
+funções do shell, no fish e no zsh, não aliases: sair do
+gerenciador de arquivos deixa o shell na pasta onde você parou
+(no yazi, `q` sai mudando pra essa pasta e `Q` sai sem mudar —
+o que também torna verdade, enfim, a promessa antiga do README
+sobre o `rr`). Correçãozinha de honestidade nos cheatsheets: o
+pulo do ranger é `gc` ~/.config, não `gp` ~/projects. Um aviso
+pra quem já usava o yazi: se o preview de imagem parecer preso
+no tamanho antigo, rode `ya cache clear` uma vez.
+
 ## v0.6.0 — 2026-12-31
 
 🇺🇸 PocketDev checks for a new version now — politely, the

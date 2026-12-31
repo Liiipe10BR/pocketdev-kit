@@ -1,0 +1,19 @@
+# PocketDev Kit — atalhos do yazi
+# Só os pulos rápidos, iguais aos do ranger do kit.
+# Todo o resto continua o padrão do yazi (h/j/k/l, Enter, q...).
+# Ocultos: tecla . (padrão do yazi). Ajuda: ~ ou F1.
+
+[[mgr.prepend_keymap]]
+on = ["g", "h"]
+run = "cd ~"
+desc = "Go home"
+
+[[mgr.prepend_keymap]]
+on = ["g", "d"]
+run = "cd ~/storage/downloads"
+desc = "Go to Downloads (Termux shared storage)"
+
+[[mgr.prepend_keymap]]
+on = ["g", "c"]
+run = "cd ~/.config"
+desc = "Go to ~/.config"
