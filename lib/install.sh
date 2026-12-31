@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.6.3 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.6.4 — dev environment for Android/Termux.
 # Safe by default: without --yes it only shows the plan (dry-run).
 # Existing configs get a backup before anything changes.
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
@@ -29,7 +29,7 @@
 # scored on fish/ranger/Neovim.
 
 set -u
-VERSION="0.6.3"
+VERSION="0.6.4"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""
@@ -136,7 +136,7 @@ export POCKETDEV_LANG="$UI_LANG"
 
 # Choices from the previous install (atualizar mantém o que a pessoa
 # já escolheu; recomendado numa atualização não desfaz nada).
-CUR_SHELL=""; CUR_FILES=""; CUR_EDITOR=""; CUR_LANGS=""; CUR_SESSION=""; HAD_CHOICES=0
+CUR_SHELL=""; CUR_FILES=""; CUR_EDITOR=""; CUR_LANGS=""; CUR_SESSION=""; CUR_EXTRA_W=""; CUR_EXTRA_C=""; HAD_CHOICES=0
 if [ -r "$HOME/.config/pocketdev/choices" ]; then
   HAD_CHOICES=1
   while IFS='=' read -r _k _v; do
@@ -146,6 +146,8 @@ if [ -r "$HOME/.config/pocketdev/choices" ]; then
       editor) CUR_EDITOR="$_v" ;;
       langs) CUR_LANGS="$_v" ;;
       session) CUR_SESSION="$_v" ;;
+      extra_window) CUR_EXTRA_W="$_v" ;;
+      extra_command) CUR_EXTRA_C="$_v" ;;
     esac
   done < "$HOME/.config/pocketdev/choices"
 fi
@@ -776,6 +778,11 @@ printf '%s\n' "$UI_LANG" > "$HOME/.config/pocketdev/language"
   printf 'editor=%s\n' "$EDITOR_CHOICE"
   printf 'langs=%s\n' "$LANGS_CHOICE"
   printf 'session=%s\n' "$SESSION_CHOICE"
+  # Extra window set in the menu survives updates.
+  if [ -n "$CUR_EXTRA_W" ]; then
+    printf 'extra_window=%s\n' "$CUR_EXTRA_W"
+    printf 'extra_command=%s\n' "$CUR_EXTRA_C"
+  fi
 } > "$HOME/.config/pocketdev/choices"
 
 if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then

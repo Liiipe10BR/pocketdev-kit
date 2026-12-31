@@ -4,6 +4,34 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.6.4 — 2026-12-31
+
+🇺🇸 The session got a submenu and each project got its own
+session. Menu item 1 used to only start or continue; changing
+the preset meant rerunning the install Customize. Now it opens
+a submenu: open sessions with folder, window count and uptime
+(a letter jumps in), preset picker, an optional extra window
+that joins every preset (name + command, like `logs` running
+`htop`), restart this folder's session with the current preset,
+and close a session — restart and close always ask first.
+Sessions are per project now: home is the classic `pocketdev`,
+`dev ~/app` opens `pocketdev-app`, and a second folder with the
+same name gets `-2`. The extra window survives updates, and the
+Doctor lists it.
+
+🇧🇷 A sessão ganhou submenu e cada projeto ganhou a sua sessão.
+O item 1 do menu só iniciava ou continuava; trocar o preset
+exigia rodar o Personalizar da instalação de novo. Agora ele
+abre um submenu: sessões abertas com pasta, número de janelas e
+tempo ativa (uma letra entra direto), trocar o preset, uma
+janela extra opcional que entra em todo preset (nome + comando,
+tipo `logs` rodando `htop`), reiniciar a sessão desta pasta com
+o preset atual e encerrar uma sessão — reiniciar e encerrar
+sempre perguntam antes. As sessões agora são por projeto: a
+home é a clássica `pocketdev`, `dev ~/app` abre `pocketdev-app`,
+e uma segunda pasta com o mesmo nome ganha `-2`. A janela extra
+sobrevive às atualizações, e o Doctor lista ela.
+
 ## v0.6.3 — 2026-12-31
 
 🇺🇸 The update question shows its patch notes now. Until here it

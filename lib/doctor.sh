@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Doctor v0.6.3 — read-only diagnostic for the PocketDev Kit
+# PocketDev Doctor v0.6.4 — read-only diagnostic for the PocketDev Kit
 # Language follows ~/.config/pocketdev/language (or --lang en|pt).
 # (Termux + tmux + fastfetch + OpenCode + your shell/editor/files choices).
 # No network. No secrets. It never prints config contents, tokens, e-mail,
@@ -11,7 +11,7 @@
 # "raiz" (Dev raiz, no AI) does not penalize a missing OpenCode.
 
 set -u
-VERSION="0.6.3"
+VERSION="0.6.4"
 PROFILE=""
 REPORT=0
 LANG_FLAG=""
@@ -60,7 +60,7 @@ case "$PROFILE" in
 esac
 # Install choices (Customize): the Doctor only scores what the
 # person chose. No choices file (old kit): the profile default rules.
-CHOICE_SHELL="fish"; CHOICE_FILES="ranger"; CHOICE_EDITOR="nvim"; CHOICE_SESSION="full"
+CHOICE_SHELL="fish"; CHOICE_FILES="ranger"; CHOICE_EDITOR="nvim"; CHOICE_SESSION="full"; CHOICE_EXTRA=""
 case "$PROFILE" in raiz|ambos) CHOICE_LANGS="both" ;; *) CHOICE_LANGS="none" ;; esac
 if [ -r "$HOME/.config/pocketdev/choices" ]; then
   while IFS='=' read -r _k _v; do
@@ -70,6 +70,7 @@ if [ -r "$HOME/.config/pocketdev/choices" ]; then
       editor) CHOICE_EDITOR="$_v" ;;
       langs) CHOICE_LANGS="$_v" ;;
       session) CHOICE_SESSION="$_v" ;;
+        extra_window) CHOICE_EXTRA="$_v" ;;
     esac
   done < "$HOME/.config/pocketdev/choices"
 fi
@@ -122,7 +123,7 @@ run() {
   emit "$(t "Read-only. No network. No secrets printed." "Somente leitura. Sem rede. Nenhum segredo impresso.")"
   [ -n "$PROFILE" ] && emit "$(t "profile" "perfil"): $PROFILE"
   emit "$(t "language" "idioma"): $UI_LANG"
-  emit "$(t "choices" "escolhas"): shell=$CHOICE_SHELL files=$CHOICE_FILES editor=$CHOICE_EDITOR langs=$CHOICE_LANGS session=$CHOICE_SESSION"
+  emit "$(t "choices" "escolhas"): shell=$CHOICE_SHELL files=$CHOICE_FILES editor=$CHOICE_EDITOR langs=$CHOICE_LANGS session=$CHOICE_SESSION${CHOICE_EXTRA:+ extra=$CHOICE_EXTRA}"
   emit ""
 
   emit "== $(t "Environment" "Ambiente") =="

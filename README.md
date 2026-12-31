@@ -215,6 +215,15 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.6.4
+
+The session menu item opens a submenu now: open sessions with
+folder and uptime (a letter jumps in), preset picker, restart
+and close, plus an optional extra window that joins every
+preset (`logs` running `htop`, `server` running your dev
+server). Sessions are per project too: `dev ~/app` and
+`dev ~/site` each get their own, home keeps the classic one.
+
 ## ~/whats-new-v0.6.3
 
 The update question shows short patch notes now: what is new
@@ -239,17 +248,6 @@ the background: opening the menu starts it detached (at most
 once a week) and opens instantly, even on bad network; the
 update question appears on the next menu open. `pocketdev
 update` still checks right now.
-
-## ~/whats-new-v0.6.1
-
-Yazi gets a real kit config, like ranger always had: phone-sized
-columns, natural sort with folders first, hidden files hidden
-(`.` toggles), contained image previews for weaker phones, text
-opening in your chosen editor, and the same quick jumps as
-ranger (`gh` home, `gd` Downloads, `gc` ~/.config). And `yy`
-(and `rr`) are functions now, not aliases: quit the file manager
-and your shell stays in the folder you stopped at — in yazi,
-`q` quits into that folder, `Q` quits without moving.
 
 Older releases: the full history lives in the [CHANGELOG](CHANGELOG.md).
 

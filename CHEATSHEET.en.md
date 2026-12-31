@@ -8,7 +8,7 @@
 - In the repo, before installing: `sh pocketdev.sh`
 
 ## Session (tmux)
-- `dev ~/project` — opens/reattaches to the PocketDev session
+- `dev ~/project` — opens/reattaches to that project's session (one per folder; home = `pocketdev`); menu item 1 in `pd` lists open sessions, changes the preset, sets an extra window, restarts and closes
 - `Ctrl-a` then `1`–`5` — switch window (your preset: full agent/editor/files/dev/git, lean agent/editor/dev, no AI editor/files/dev/git, code only editor/dev — change it in Customize, applies to the next new session)
 - `Ctrl-a` then `|` — split vertically; `-` horizontally
 - `Ctrl-a` then `h/j/k/l` — move between panes

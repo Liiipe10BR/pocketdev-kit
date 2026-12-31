@@ -1,9 +1,9 @@
-version=0.6.3
+version=0.6.4
 [en]
-- The update question now shows short patch notes before you decide
-- Notes are fetched with the weekly background check and cached
-- If the notes cannot be fetched, the question appears without them
+- The session menu item opens a submenu: live sessions, preset picker, restart, close
+- One tmux session per project: dev ~/app and dev ~/site no longer share one
+- Optional extra window in every preset (logs running htop, server running your dev server)
 [pt]
-- A pergunta de atualização agora mostra patch notes curtas antes de você decidir
-- As notas são buscadas na checagem semanal em segundo plano e ficam em cache
-- Se não der pra buscar as notas, a pergunta aparece sem elas
+- O item da sessão no menu abre um submenu: sessões abertas, trocar preset, reiniciar, encerrar
+- Uma sessão tmux por projeto: dev ~/app e dev ~/site não dividem mais a mesma
+- Janela extra opcional em todo preset (logs rodando htop, server rodando seu servidor)

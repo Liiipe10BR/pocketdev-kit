@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.6.3.
-# PocketDev — menu central do PocketDev Kit v0.6.3.
+# PocketDev — central menu of the PocketDev Kit v0.6.4.
+# PocketDev — menu central do PocketDev Kit v0.6.4.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -44,7 +44,7 @@
 # install/update).
 
 set -u
-VERSION="0.6.3"
+VERSION="0.6.4"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -394,7 +394,7 @@ profile_name() {
 }
 
 session_active() {
-  command -v tmux >/dev/null 2>&1 && tmux has-session -t pocketdev 2>/dev/null
+  command -v tmux >/dev/null 2>&1 && tmux has-session -t =pocketdev 2>/dev/null
 }
 
 backup_count() {
@@ -473,6 +473,264 @@ do_session() {
   fi
   # No folder given: the session opens where the person is now.
   POCKETDEV_LANG="$UI_LANG" sh "$_tool" "${1:-$PWD}"
+}
+
+
+# --- session submenu -----------------------------------------------------------
+# The session item opens here: live sessions (one per project),
+# preset picker, extra window, restart and close — the things
+# that used to need a reinstall or a memorized tmux command.
+
+# Read one choices key: choice_value session -> lean
+choice_value() {
+  [ -r "$CONFIG_DIR/choices" ] || return 0
+  while IFS='=' read -r _k _v; do
+    [ "$_k" = "$1" ] && printf '%s' "$_v"
+  done < "$CONFIG_DIR/choices"
+}
+
+# Set/remove choices keys, preserving every other line:
+# set_choice session lean · set_choice extra_window "" (removes)
+set_choice() {
+  mkdir -p "$CONFIG_DIR" 2>/dev/null || return 1
+  _tmp="$CONFIG_DIR/choices.tmp.$$"
+  if [ -r "$CONFIG_DIR/choices" ]; then
+    grep -v "^$1=" "$CONFIG_DIR/choices" > "$_tmp" 2>/dev/null || true
+  else
+    : > "$_tmp"
+  fi
+  [ -n "$2" ] && printf '%s=%s\n' "$1" "$2" >> "$_tmp"
+  mv -f "$_tmp" "$CONFIG_DIR/choices"
+}
+
+preset_windows() {
+  case "$1" in
+    lean) printf '%s' "agent|editor|dev" ;;
+    noai) printf '%s' "editor|files|dev|git" ;;
+    code) printf '%s' "editor|dev" ;;
+    *) printf '%s' "agent|editor|files|dev|git" ;;
+  esac
+}
+
+preset_name() {
+  case "$1" in
+    lean) t "lean" "enxuta" ;;
+    noai) t "no AI" "sem IA" ;;
+    code) t "code only" "só código" ;;
+    *) t "full" "completa" ;;
+  esac
+}
+
+# pocketdev sessions, one per line: name|windows|created|dir
+list_pd_sessions() {
+  command -v tmux >/dev/null 2>&1 || return 0
+  tmux list-sessions -F '#{session_name}|#{session_windows}|#{session_created}|#{@pocketdev_dir}' 2>/dev/null \
+    | while IFS='|' read -r _n _w _c _d; do
+        case "$_n" in pocketdev|pocketdev-*) printf '%s|%s|%s|%s\n' "$_n" "$_w" "$_c" "$_d" ;; esac
+      done
+}
+
+age_label() { # epoch -> "2h13" / "20min" / "3d"
+  _age=$(( $(now_epoch) - $1 ))
+  [ "$_age" -lt 0 ] && _age=0
+  if [ "$_age" -lt 3600 ]; then printf '%smin' $((_age / 60))
+  elif [ "$_age" -lt 86400 ]; then printf '%sh%02d' $((_age / 3600)) $(((_age % 3600) / 60))
+  else printf '%sd' $((_age / 86400)); fi
+}
+
+dir_label() {
+  case "$1" in
+    "") printf '?' ;;
+    "$HOME") printf '~' ;;
+    "$HOME"/*) printf '~/%s' "${1#$HOME/}" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+# Session name for a folder, mirroring lib/session.sh.
+session_name_for() {
+  if [ "$1" = "$HOME" ]; then printf 'pocketdev'; return 0; fi
+  _base=$(basename "$1" | tr '[:upper:]' '[:lower:]' \
+    | sed 's/[^a-z0-9_-]/-/g; s/--*/-/g; s/^-//; s/-$//')
+  [ -n "$_base" ] || _base="project"
+  _name="pocketdev-$_base"; _n=1
+  while tmux has-session -t "=$_name" 2>/dev/null; do
+    _dir=$(tmux show-options -t "=$_name" -v @pocketdev_dir 2>/dev/null) || _dir=""
+    [ "$_dir" = "$1" ] && break
+    [ -z "$_dir" ] && break
+    _n=$((_n + 1)); _name="pocketdev-$_base-$_n"
+    [ "$_n" -gt 9 ] && break
+  done
+  printf '%s' "$_name"
+}
+
+confirm_yes() { # question -> 0 only on a deliberate yes
+  printf '%s [s/N]: ' "$1"
+  read_choice || return 1
+  case "$CHOICE" in s|S|y|Y) return 0 ;; *) return 1 ;; esac
+}
+
+pick_preset() {
+  _cur=$(choice_value session); [ -n "$_cur" ] || _cur="full"
+  echo ""
+  echo "$(t "Session preset (the dev windows):" "Preset da sessão (as janelas do dev):")"
+  _i=0
+  for _p in full lean noai code; do
+    _i=$((_i + 1)); _mark=""
+    [ "$_p" = "$_cur" ] && _mark=" ← $(t "current" "atual")"
+    printf '  %s%s%s) %s (%s)%s\n' "$C_GREEN" "$_i" "$C_OFF" \
+      "$(preset_name "$_p")" "$(preset_windows "$_p")" "$_mark"
+  done
+  printf '  %sq%s) %s\n' "$C_DIM" "$C_OFF" "$(t "Back" "Voltar")"
+  printf '%s [1-4/q]: ' "$(t "Choose" "Escolha")"
+  read_choice || return 0
+  case "$CHOICE" in
+    1) _new="full" ;; 2) _new="lean" ;; 3) _new="noai" ;; 4) _new="code" ;;
+    *) return 0 ;;
+  esac
+  set_choice session "$_new"
+  echo "$(t "Preset saved: $(preset_name "$_new"). It applies to the next new session — option 4 restarts this folder's session with it now." \
+            "Preset salvo: $(preset_name "$_new"). Vale pra próxima sessão nova — a opção 4 reinicia a sessão desta pasta com ele agora.")"
+  pause || true
+}
+
+config_extra_window() {
+  _cur_w=$(choice_value extra_window); _cur_c=$(choice_value extra_command)
+  echo ""
+  if [ -n "$_cur_w" ]; then
+    echo "$(t "Extra window now: $_cur_w runs '$_cur_c'." "Janela extra atual: $_cur_w roda '$_cur_c'.")"
+  else
+    echo "$(t "No extra window yet. It joins every preset, in every project session." \
+              "Ainda sem janela extra. Ela entra em todo preset, em toda sessão de projeto.")"
+  fi
+  printf '%s: ' "$(t "Window name (logs, server, ...; empty removes it)" \
+                     "Nome da janela (logs, server, ...; vazio remove)")"
+  read -r _name || return 0
+  if [ -z "$_name" ]; then
+    set_choice extra_window ""; set_choice extra_command ""
+    echo "$(t "Extra window removed. New sessions open without it." \
+              "Janela extra removida. Sessões novas abrem sem ela.")"
+    pause || true; return 0
+  fi
+  case "$_name" in
+    *[!a-z0-9_-]*)
+      echo "$(t "Name with lowercase letters, numbers, - and _ only." \
+                "Nome só com letras minúsculas, números, - e _.")"
+      pause || true; return 0 ;;
+    agent|editor|files|dev|git)
+      echo "$(t "That name is already a preset window; pick another." \
+                "Esse nome já é uma janela do preset; escolhe outro.")"
+      pause || true; return 0 ;;
+  esac
+  printf '%s: ' "$(t "Command it runs (htop, npm run dev, ...; empty = plain shell)" \
+                     "Comando que ela roda (htop, npm run dev, ...; vazio = shell puro)")"
+  read -r _cmd || _cmd=""
+  set_choice extra_window "$_name"
+  set_choice extra_command "$_cmd"
+  echo "$(t "Saved: window '$_name' joins new sessions. Option 4 restarts this folder's session with it now." \
+            "Salvo: a janela '$_name' entra nas sessões novas. A opção 4 reinicia a sessão desta pasta com ela agora.")"
+  pause || true
+}
+
+session_submenu() {
+  while :; do
+    clear_screen
+    _preset=$(choice_value session); [ -n "$_preset" ] || _preset="full"
+    _extra=$(choice_value extra_window)
+    printf '\n%s%s%s — %s: %s (%s)%s\n' "$C_CYAN$C_BOLD" \
+      "$(t "tmux session" "Sessão tmux")" "$C_OFF" \
+      "$(t "preset" "preset")" "$(preset_name "$_preset")" \
+      "$(preset_windows "$_preset")" \
+      "$([ -n "$_extra" ] && printf ' + %s' "$_extra")"
+    _sessions=$(list_pd_sessions)
+    _letters="abcdefghij"; _count=0
+    if [ -n "$_sessions" ]; then
+      echo ""
+      echo "$(t "Open sessions (letter = jump in):" "Sessões abertas (letra = entrar):")"
+      printf '%s\n' "$_sessions" | while IFS='|' read -r _n _w _c _d; do
+        _count=$((_count + 1))
+        _letter=$(printf '%s' "$_letters" | cut -c "$_count")
+        printf '  %s%s%s) %s — %s · %s %s · %s %s\n' "$C_GREEN" "$_letter" "$C_OFF" \
+          "$_n" "$(dir_label "$_d")" "$_w" "$(t "windows" "janelas")" \
+          "$(t "up" "ativa há")" "$(age_label "$_c")"
+      done
+    else
+      echo ""
+      echo "$(t "No session open yet." "Nenhuma sessão aberta ainda.")"
+    fi
+    echo ""
+    _here=$(session_name_for "$PWD")
+    if tmux has-session -t "=$_here" 2>/dev/null; then
+      printf '  %s1%s) %s (%s)\n' "$C_GREEN" "$C_OFF" \
+        "$(t "Continue this folder's session" "Continuar a sessão desta pasta")" "$(short_path)"
+    else
+      printf '  %s1%s) %s (%s)\n' "$C_GREEN" "$C_OFF" \
+        "$(t "Start a session in this folder" "Iniciar uma sessão nesta pasta")" "$(short_path)"
+    fi
+    printf '  %s2%s) %s\n' "$C_GREEN" "$C_OFF" "$(t "Change the preset" "Trocar o preset")"
+    if [ -n "$_extra" ]; then
+      printf '  %s3%s) %s (%s)\n' "$C_GREEN" "$C_OFF" \
+        "$(t "Extra window" "Janela extra")" "$_extra"
+    else
+      printf '  %s3%s) %s\n' "$C_GREEN" "$C_OFF" \
+        "$(t "Add an extra window (logs, server, ...)" "Adicionar uma janela extra (logs, server, ...)")"
+    fi
+    printf '  %s4%s) %s\n' "$C_GREEN" "$C_OFF" \
+      "$(t "Restart this folder's session with the current preset" \
+           "Reiniciar a sessão desta pasta com o preset atual")"
+    printf '  %s5%s) %s\n' "$C_GREEN" "$C_OFF" "$(t "Close a session" "Encerrar uma sessão")"
+    printf '  %sq%s) %s\n\n' "$C_DIM" "$C_OFF" "$(t "Back" "Voltar")"
+    printf '%s [1-5/q] (Enter = 1): ' "$(t "Choose" "Escolha")"
+    read_choice || return 0
+    [ -z "$CHOICE" ] && CHOICE="1"
+    case "$CHOICE" in
+      1) clear_screen; do_session "$PWD" || pause || return 0 ;;
+      2) pick_preset ;;
+      3) config_extra_window ;;
+      4)
+        if tmux has-session -t "=$_here" 2>/dev/null; then
+          echo ""
+          if confirm_yes "$(t "Restart '$_here'? Everything running in its windows closes." \
+                              "Reiniciar a '$_here'? Tudo que está rodando nas janelas dela fecha.")"; then
+            tmux kill-session -t "=$_here" 2>/dev/null
+            clear_screen; do_session "$PWD" || pause || return 0
+          fi
+        else
+          clear_screen; do_session "$PWD" || pause || return 0
+        fi ;;
+      5)
+        if [ -z "$_sessions" ]; then
+          echo "$(t "No session open to close." "Nenhuma sessão aberta pra encerrar.")"
+          pause || return 0
+        else
+          printf '%s: ' "$(t "Letter of the session to close" "Letra da sessão pra encerrar")"
+          read_choice || return 0
+          _idx=$(printf '%s' "$_letters" | awk -v c="$CHOICE" '{ print index($0, c) }')
+          _target=$(printf '%s\n' "$_sessions" | sed -n "${_idx}p" | cut -d'|' -f1)
+          if [ -n "$_target" ] && [ "$_idx" -gt 0 ]; then
+            if confirm_yes "$(t "Close '$_target'? Everything running in its windows closes." \
+                                "Encerrar a '$_target'? Tudo que está rodando nas janelas dela fecha.")"; then
+              tmux kill-session -t "=$_target" 2>/dev/null
+              echo "$(t "Closed: $_target" "Encerrada: $_target")"
+              pause || return 0
+            fi
+          fi
+        fi ;;
+      q|Q) return 0 ;;
+      [a-j])
+        _idx=$(printf '%s' "$_letters" | awk -v c="$CHOICE" '{ print index($0, c) }')
+        _line=$(printf '%s\n' "$_sessions" | sed -n "${_idx}p")
+        _target=$(printf '%s' "$_line" | cut -d'|' -f1)
+        _tdir=$(printf '%s' "$_line" | cut -d'|' -f4)
+        [ -n "$_tdir" ] && [ -d "$_tdir" ] || _tdir="$PWD"
+        if [ -n "$_target" ]; then
+          _tool=$(find_tool session.sh pocketdev-session)
+          clear_screen
+          POCKETDEV_LANG="$UI_LANG" sh "$_tool" "$_tdir" "$_target" || pause || return 0
+        fi ;;
+      *) ;;
+    esac
+  done
 }
 
 do_doctor() {
@@ -1063,23 +1321,12 @@ while :; do
   printf '\n\n'
 
   if is_installed; then
-    if session_active; then
-      _sess_preset=""
-      if [ -r "$CONFIG_DIR/choices" ]; then
-        while IFS='=' read -r _k _v; do
-          [ "$_k" = "session" ] && _sess_preset="$_v"
-        done < "$CONFIG_DIR/choices"
-      fi
-      case "$_sess_preset" in
-        lean) _sess_windows="agent|editor|dev" ;;
-        noai) _sess_windows="editor|files|dev|git" ;;
-        code) _sess_windows="editor|dev" ;;
-        *) _sess_windows="agent|editor|files|dev|git" ;;
-      esac
-      SESSION_LABEL=$(t "Continue the tmux session ($_sess_windows)" \
-                        "Continuar a sessão tmux ($_sess_windows)")
+    _sess_preset=$(choice_value session); [ -n "$_sess_preset" ] || _sess_preset="full"
+    _open=$(list_pd_sessions | grep -c . || true)
+    if [ "$_open" -gt 0 ]; then
+      SESSION_LABEL="$(t "tmux sessions" "Sessões tmux") ($(preset_name "$_sess_preset") · $_open $(t "open" "aberta(s)"))"
     else
-      SESSION_LABEL="$(t "Start the tmux session in" "Iniciar a sessão tmux em") $(short_path)"
+      SESSION_LABEL="$(t "tmux session" "Sessão tmux") ($(preset_name "$_sess_preset") · $(short_path))"
     fi
     printf '  %s1%s) %s\n' "$C_GREEN" "$C_OFF" "$SESSION_LABEL"
     printf '  %s2%s) Doctor — %s\n' "$C_GREEN" "$C_OFF" \
@@ -1162,8 +1409,8 @@ while :; do
 
   case "$CHOICE" in
     1|s|session)
-      clear_screen; do_session || pause || break
-      ;;  # detaching from the session returns straight to the menu
+      session_submenu
+      ;;  # detaching from a session returns to the submenu
     2|d|doctor)
       clear_screen; do_doctor; pause || break ;;
     3|i|install)

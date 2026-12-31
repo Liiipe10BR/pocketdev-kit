@@ -214,6 +214,16 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.6.4
+
+O item da sessão no menu agora abre um submenu: sessões
+abertas com pasta e tempo ativa (uma letra entra direto),
+trocar o preset, reiniciar e encerrar, mais uma janela extra
+opcional que entra em todo preset (`logs` rodando `htop`,
+`server` rodando seu servidor). As sessões também são por
+projeto: `dev ~/app` e `dev ~/site` ganham cada uma a sua, a
+home fica com a clássica.
+
 ## ~/novidades-v0.6.3
 
 A pergunta de atualização agora mostra patch notes curtas: o
@@ -239,18 +249,6 @@ abrir o menu dispara ela destacada (no máximo 1 vez por semana)
 e abre na hora, mesmo com rede ruim; a pergunta de atualizar
 aparece na próxima abertura do menu. `pocketdev update` continua
 checando na hora.
-
-## ~/novidades-v0.6.1
-
-O yazi ganhou config de verdade do kit, igual o ranger sempre
-teve: colunas no tamanho do celular, ordem natural com pastas
-primeiro, ocultos escondidos (`.` mostra/esconde), preview de
-imagem contido pra celular fraco, texto abrindo no editor que
-você escolheu e os mesmos pulos rápidos do ranger (`gh` home,
-`gd` Downloads, `gc` ~/.config). E `yy` (e `rr`) viraram
-funções, não aliases: sair do gerenciador de arquivos deixa o
-shell na pasta onde você parou — no yazi, `q` sai mudando pra
-essa pasta e `Q` sai sem mudar.
 
 Versões mais antigas: o histórico completo mora no [CHANGELOG](CHANGELOG.md).
 
