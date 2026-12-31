@@ -215,6 +215,11 @@ Full shortcuts in `CHEATSHEET.md`.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
 
+## ~/whats-new-v0.6.7
+
+Help and every submenu screen open on a clean screen now,
+like the update question already did.
+
 ## ~/whats-new-v0.6.6
 
 The update question opens on a clean screen now, patch notes
@@ -227,15 +232,6 @@ commands in green, and the Doctor defaults to a simple view —
 score, verdict and only what needs attention — with
 `pocketdev doctor --full` for every check. The session submenu
 confirmation also follows the language now (`[y/N]` in English).
-
-## ~/whats-new-v0.6.4
-
-The session menu item opens a submenu now: open sessions with
-folder and uptime (a letter jumps in), preset picker, restart
-and close, plus an optional extra window that joins every
-preset (`logs` running `htop`, `server` running your dev
-server). Sessions are per project too: `dev ~/app` and
-`dev ~/site` each get their own, home keeps the classic one.
 
 Older releases: the full history lives in the [CHANGELOG](CHANGELOG.md).
 

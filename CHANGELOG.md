@@ -4,6 +4,20 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.6.7 — 2026-12-31
+
+🇺🇸 The clean-screen polish reaches the rest: Help (menu and
+direct command), the preset picker, the extra-window form and
+the restart/close confirmations now clear the screen first. The
+close confirmation lists the sessions with their letters again
+on the clean screen.
+
+🇧🇷 O polimento de tela limpa chega no resto: Ajuda (menu e
+comando direto), seletor de preset, formulário da janela extra
+e confirmações de reiniciar/encerrar agora limpam a tela antes.
+A confirmação de encerrar lista as sessões com as letras de
+novo na tela limpa.
+
 ## v0.6.6 — 2026-12-31
 
 🇺🇸 Small polish: the update question (manual `v`/`pocketdev

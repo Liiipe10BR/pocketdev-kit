@@ -214,6 +214,11 @@ Atalhos completos em `CHEATSHEET.md`.
   máquina de trabalho, não seu backup.
 
 
+## ~/novidades-v0.6.7
+
+Ajuda e telas dos submenus abrem em tela limpa agora, como a
+pergunta de atualização já fazia.
+
 ## ~/novidades-v0.6.6
 
 A pergunta de atualização abre em tela limpa agora, com as
@@ -226,16 +231,6 @@ comandos em verde, e o Doctor abre numa visão simples — nota,
 veredito e só o que precisa de atenção — com
 `pocketdev doctor --full` pra todas as checagens. A
 confirmação do submenu da sessão também segue o idioma agora.
-
-## ~/novidades-v0.6.4
-
-O item da sessão no menu agora abre um submenu: sessões
-abertas com pasta e tempo ativa (uma letra entra direto),
-trocar o preset, reiniciar e encerrar, mais uma janela extra
-opcional que entra em todo preset (`logs` rodando `htop`,
-`server` rodando seu servidor). As sessões também são por
-projeto: `dev ~/app` e `dev ~/site` ganham cada uma a sua, a
-home fica com a clássica.
 
 Versões mais antigas: o histórico completo mora no [CHANGELOG](CHANGELOG.md).
 

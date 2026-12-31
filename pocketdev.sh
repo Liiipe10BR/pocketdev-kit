@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.6.6.
-# PocketDev — menu central do PocketDev Kit v0.6.6.
+# PocketDev — central menu of the PocketDev Kit v0.6.7.
+# PocketDev — menu central do PocketDev Kit v0.6.7.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -44,7 +44,7 @@
 # install/update).
 
 set -u
-VERSION="0.6.6"
+VERSION="0.6.7"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -572,6 +572,7 @@ confirm_yes() { # question -> 0 only on a deliberate yes
 
 pick_preset() {
   _cur=$(choice_value session); [ -n "$_cur" ] || _cur="full"
+  clear_screen
   echo ""
   echo "$(t "Session preset (the dev windows):" "Preset da sessão (as janelas do dev):")"
   _i=0
@@ -596,6 +597,7 @@ pick_preset() {
 
 config_extra_window() {
   _cur_w=$(choice_value extra_window); _cur_c=$(choice_value extra_command)
+  clear_screen
   echo ""
   if [ -n "$_cur_w" ]; then
     echo "$(t "Extra window now: $_cur_w runs '$_cur_c'." "Janela extra atual: $_cur_w roda '$_cur_c'.")"
@@ -689,7 +691,7 @@ session_submenu() {
       3) config_extra_window ;;
       4)
         if tmux has-session -t "=$_here" 2>/dev/null; then
-          echo ""
+          clear_screen; echo ""
           if confirm_yes "$(t "Restart '$_here'? Everything running in its windows closes." \
                               "Reiniciar a '$_here'? Tudo que está rodando nas janelas dela fecha.")"; then
             tmux kill-session -t "=$_here" 2>/dev/null
@@ -703,6 +705,14 @@ session_submenu() {
           echo "$(t "No session open to close." "Nenhuma sessão aberta pra encerrar.")"
           pause || return 0
         else
+          clear_screen
+          _i=0
+          printf '%s\n' "$_sessions" | while IFS='|' read -r _n _w _c _d; do
+            _i=$((_i + 1))
+            printf '  %s%s%s) %s — %s\n' "$C_GREEN" \
+              "$(printf '%s' "$_letters" | cut -c "$_i")" "$C_OFF" \
+              "$_n" "$(dir_label "$_d")"
+          done
           printf '%s: ' "$(t "Letter of the session to close" "Letra da sessão pra encerrar")"
           read_choice || return 0
           _idx=$(printf '%s' "$_letters" | awk -v c="$CHOICE" '{ print index($0, c) }')
@@ -1254,6 +1264,7 @@ print_cheatsheet() {
 }
 
 do_help() {
+  clear_screen
   _dir=$(kit_dir)
   if [ -n "$_dir" ] && [ "$UI_LANG" = "en" ] && [ -f "$_dir/CHEATSHEET.en.md" ]; then
     print_cheatsheet "$_dir/CHEATSHEET.en.md"

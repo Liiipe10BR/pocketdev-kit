@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Session v0.6.6 — one tmux session for coding from your phone.
+# PocketDev Session v0.6.7 — one tmux session for coding from your phone.
 # Language follows ~/.config/pocketdev/language.
 # Windows follow the session preset in ~/.config/pocketdev/choices
 # (session=full|lean|noai|code; no key = full, the classic five):

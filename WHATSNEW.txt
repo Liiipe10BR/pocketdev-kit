@@ -1,5 +1,5 @@
-version=0.6.6
+version=0.6.7
 [en]
-- The update question now opens on a clean screen, patch notes included
+- Help and every submenu screen now open on a clean screen
 [pt]
-- A pergunta de atualização agora abre em tela limpa, com as patch notes
+- Ajuda e telas dos submenus agora abrem em tela limpa
