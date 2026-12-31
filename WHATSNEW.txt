@@ -1,0 +1,9 @@
+version=0.6.3
+[en]
+- The update question now shows short patch notes before you decide
+- Notes are fetched with the weekly background check and cached
+- If the notes cannot be fetched, the question appears without them
+[pt]
+- A pergunta de atualização agora mostra patch notes curtas antes de você decidir
+- As notas são buscadas na checagem semanal em segundo plano e ficam em cache
+- Se não der pra buscar as notas, a pergunta aparece sem elas

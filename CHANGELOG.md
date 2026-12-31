@@ -4,6 +4,34 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.6.3 — 2026-12-31
+
+🇺🇸 The update question shows its patch notes now. Until here it
+was a blind decision — "new version vX, update?" with no word on
+what you gain or what got fixed. A short bilingual `WHATSNEW.txt`
+(at most 5 lines per language, written for a phone screen, next
+to this changelog in every release) is fetched by the background
+check together with the version, cached, and shown above the
+update now / later / skip options — and in the manual
+`pocketdev update` too. If fetching the notes fails or their
+version does not match, the question appears without them:
+notes are decoration, they never block updating. Whoever is
+several versions behind sees the latest notes plus a link to
+this full changelog.
+
+🇧🇷 A pergunta de atualização agora mostra as patch notes dela.
+Até aqui era uma decisão cega — "nova versão vX, quer
+atualizar?" sem dizer o que você ganha nem o que foi corrigido.
+Um `WHATSNEW.txt` curto e bilíngue (no máximo 5 linhas por
+idioma, escrito pra tela do celular, ao lado deste changelog em
+toda release) é buscado pela checagem em segundo plano junto
+com a versão, guardado em cache e mostrado acima das opções
+atualizar agora / depois / pular — e no `pocketdev update`
+manual também. Se a busca das notas falhar ou a versão delas
+não bater, a pergunta aparece sem elas: nota é enfeite, nunca
+bloqueia a atualização. Quem está várias versões atrás vê as
+notas da última mais o link deste changelog completo.
+
 ## v0.6.2 — 2026-12-31
 
 🇺🇸 The tmux session is yours to shape now. Until here `dev`

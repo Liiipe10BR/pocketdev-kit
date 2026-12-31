@@ -155,7 +155,9 @@ question appears on the **next** menu open (never interrupting a
 menu already on screen, never on quit): update now, later (a
 week of silence), or skip this version (never mentioned again).
 Enter means later; nothing installs without a deliberate "1",
-and offline is silence. Updating keeps your profile and choices.
+and offline is silence. The question shows short patch notes
+(what is new, what got fixed) when they could be fetched.
+Updating keeps your profile and choices.
 
 ```sh
 pocketdev update          # check right now, don't wait for the week
@@ -212,6 +214,15 @@ Full shortcuts in `CHEATSHEET.md`.
   issues to the TUR project, not the official Termux forum.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
+
+## ~/whats-new-v0.6.3
+
+The update question shows short patch notes now: what is new
+and what got fixed, at most 5 lines in your language, above the
+update now / later / skip options. The notes travel with the
+background check and are cached for the next menu open; if they
+cannot be fetched, the question appears without them — notes
+never block updating.
 
 ## ~/whats-new-v0.6.2
 

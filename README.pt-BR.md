@@ -155,8 +155,9 @@ na hora; se ela achar versão nova, a pergunta aparece na
 tela, nunca ao sair): atualizar agora, depois (uma semana de
 silêncio) ou pular esta versão (nunca mais mencionada). Enter
 significa depois; nada se instala sem um "1" de propósito, e
-sem internet é silêncio. Atualizar mantém seu perfil e suas
-escolhas.
+sem internet é silêncio. A pergunta mostra patch notes curtas
+(o que há de novo, o que foi corrigido) quando deu pra buscar.
+Atualizar mantém seu perfil e suas escolhas.
 
 ```sh
 pocketdev update          # checa agora, sem esperar a semana
@@ -212,6 +213,15 @@ Atalhos completos em `CHEATSHEET.md`.
 - Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
   máquina de trabalho, não seu backup.
 
+
+## ~/novidades-v0.6.3
+
+A pergunta de atualização agora mostra patch notes curtas: o
+que há de novo e o que foi corrigido, no máximo 5 linhas no seu
+idioma, acima das opções atualizar agora / depois / pular. As
+notas viajam com a checagem em segundo plano e ficam em cache
+pra próxima abertura do menu; se não der pra buscar, a pergunta
+aparece sem elas — nota nunca bloqueia a atualização.
 
 ## ~/novidades-v0.6.2
 

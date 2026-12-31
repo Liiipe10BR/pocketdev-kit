@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.6.2.
-# PocketDev — menu central do PocketDev Kit v0.6.2.
+# PocketDev — central menu of the PocketDev Kit v0.6.3.
+# PocketDev — menu central do PocketDev Kit v0.6.3.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -44,7 +44,7 @@
 # install/update).
 
 set -u
-VERSION="0.6.2"
+VERSION="0.6.3"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -514,9 +514,19 @@ do_install() {
 #   enabled=0|1          pocketdev update off|on
 # The remote source is the VERSION file on the repo's main branch:
 # one line, one tiny request, no telemetry. Forks can point
-# POCKETDEV_UPDATE_URL at their own VERSION file.
+# POCKETDEV_UPDATE_URL at their own VERSION file. When a newer
+# version shows up, the short patch notes next to it (WHATSNEW.txt,
+# bilingual, at most 5 lines per language) are fetched too and
+# cached in ~/.config/pocketdev/update-notes, so the question can
+# show what changed. Notes are decoration: if fetching or matching
+# them fails, the question appears without them, never blocked.
 UPDATE_STATE="$CONFIG_DIR/update-check"
+UPDATE_NOTES="$CONFIG_DIR/update-notes"
 UPDATE_URL="${POCKETDEV_UPDATE_URL:-https://raw.githubusercontent.com/Liiipe10BR/pocketdev-kit/main/VERSION}"
+case "$UPDATE_URL" in
+  */VERSION) WHATSNEW_URL="${POCKETDEV_WHATSNEW_URL:-${UPDATE_URL%/VERSION}/WHATSNEW.txt}" ;;
+  *) WHATSNEW_URL="${POCKETDEV_WHATSNEW_URL:-}" ;;
+esac
 UPD_NEXT=0; UPD_LATEST=""; UPD_SNOOZE=0; UPD_SKIPPED=""; UPD_ENABLED=1
 UPD_FROM_MENU=0
 WEEK_SECONDS=604800
@@ -558,18 +568,68 @@ save_update_state() {
   mv -f "$_tmp" "$UPDATE_STATE" 2>/dev/null || { rm -f "$_tmp"; return 1; }
 }
 
-fetch_latest_version() {
-  _raw=""
+fetch_url() { # URL -> body on stdout, 3s cap, silence on failure
   if command -v curl >/dev/null 2>&1; then
-    _raw=$(curl -fsS --connect-timeout 2 --max-time 3 "$UPDATE_URL" 2>/dev/null | head -n 1)
+    curl -fsS --connect-timeout 2 --max-time 3 "$1" 2>/dev/null
   elif command -v wget >/dev/null 2>&1; then
-    _raw=$(wget -qO- -T 3 "$UPDATE_URL" 2>/dev/null | head -n 1)
+    wget -qO- -T 3 "$1" 2>/dev/null
   else
     return 1
   fi
+}
+
+fetch_latest_version() {
+  _raw=$(fetch_url "$UPDATE_URL" | head -n 1)
   _raw=$(printf '%s' "$_raw" | tr -d ' \t\r')
   valid_version "$_raw" || return 1
   printf '%s\n' "$_raw"
+}
+
+# Fetch the short patch notes for version $1 and cache them.
+# The file must declare that exact version on its first line;
+# anything else (offline, mismatch, junk) keeps the old cache,
+# which the prompt then ignores for not matching. Never fails
+# the check: notes are decoration, updating is not.
+fetch_update_notes() {
+  [ -n "$WHATSNEW_URL" ] || return 0
+  _notes=$(fetch_url "$WHATSNEW_URL" | head -n 40) || return 0
+  _first=$(printf '%s\n' "$_notes" | head -n 1 | tr -d ' \t\r')
+  [ "$_first" = "version=$1" ] || return 0
+  mkdir -p "$CONFIG_DIR" 2>/dev/null || return 0
+  _tmp="$UPDATE_NOTES.tmp.$$"
+  printf '%s\n' "$_notes" > "$_tmp" 2>/dev/null || { rm -f "$_tmp"; return 0; }
+  mv -f "$_tmp" "$UPDATE_NOTES" 2>/dev/null || rm -f "$_tmp"
+  return 0
+}
+
+# Print the cached notes for UPD_LATEST in the UI language, at
+# most 5 bullets. Only "- " lines in the matching [en]/[pt]
+# section print, control characters stripped, lines capped —
+# remote text never gets to drive the terminal.
+print_update_notes() {
+  [ -r "$UPDATE_NOTES" ] || return 0
+  _first=$(head -n 1 "$UPDATE_NOTES" | tr -d ' \t\r')
+  [ "$_first" = "version=$UPD_LATEST" ] || return 0
+  if [ "$UI_LANG" = "pt-BR" ]; then _want="[pt]"; else _want="[en]"; fi
+  _in=0; _shown=0
+  while IFS= read -r _line || [ -n "$_line" ]; do
+    case "$_line" in
+      '[en]'|'[pt]')
+        if [ "$_line" = "$_want" ]; then _in=1; else _in=0; fi
+        continue ;;
+    esac
+    [ "$_in" = "1" ] || continue
+    case "$_line" in '- '*) ;; *) continue ;; esac
+    [ "$_shown" -lt 5 ] || break
+    _text=$(printf '%s' "${_line#- }" | tr -d '\000-\010\013-\037\177' | cut -c 1-76)
+    [ -n "$_text" ] || continue
+    printf '  %s•%s %s\n' "$C_CYAN" "$C_OFF" "$_text"
+    _shown=$((_shown + 1))
+  done < "$UPDATE_NOTES"
+  if [ "$_shown" -gt 0 ]; then
+    printf '  %s%s: https://github.com/Liiipe10BR/pocketdev-kit/blob/main/CHANGELOG.md%s\n' \
+      "$C_DIM" "$(t "Full changelog" "Changelog completo")" "$C_OFF"
+  fi
 }
 
 # check_for_update — the manual path (pocketdev update), in the
@@ -583,6 +643,7 @@ check_for_update() {
   UPD_LATEST="$_latest"
   UPD_NEXT=$((_now + WEEK_SECONDS))
   if version_newer "$UPD_LATEST" "$VERSION"; then
+    fetch_update_notes "$UPD_LATEST"
     # Silence first, question second: whatever happens next
     # (later, skip, update, Ctrl-C, dead battery), this version
     # is not mentioned again for a week.
@@ -602,6 +663,9 @@ check_for_update() {
 # claim written before spawning just retries tomorrow.
 background_check() {
   _latest=$(fetch_latest_version) || return 0
+  if version_newer "$_latest" "$VERSION"; then
+    fetch_update_notes "$_latest"
+  fi
   load_update_state
   [ "$UPD_ENABLED" = "1" ] || return 0
   UPD_LATEST="$_latest"
@@ -726,6 +790,7 @@ prompt_update() {
     "$(t "New version available: v$UPD_LATEST (you are on v$VERSION)" \
          "Nova versão disponível: v$UPD_LATEST (você está na v$VERSION)")" \
     "$C_OFF"
+  print_update_notes
   if [ -n "$_dir" ] && [ -d "$_dir/.git" ]; then
     printf '  %s1%s) %s\n' "$C_GREEN" "$C_OFF" \
       "$(t "Update now (keeps your profile and choices)" \
@@ -827,6 +892,7 @@ do_update_command() {
           fi
           echo "$(t "New version available: v$UPD_LATEST (you are on v$VERSION). Run pocketdev update in a terminal to install it." \
                     "Nova versão disponível: v$UPD_LATEST (você está na v$VERSION). Rode pocketdev update num terminal pra instalar.")"
+          print_update_notes
           return 0
           ;;
         1)
