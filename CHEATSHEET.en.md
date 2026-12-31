@@ -4,12 +4,12 @@
 - `pocketdev` (or `pd`) — menu with session, Doctor, install/update, restore, language and uninstall; Enter opens the session (before installing, the menu is lean: install, restore if a backup exists, help, language)
 - `pocketdev doctor` · `pocketdev session ~/project` · `pocketdev restore` — direct shortcuts, no menu
 - `pocketdev lang en|pt` — change the interface language (saved in `~/.config/pocketdev/language`)
-- `pocketdev update` — check for a new version now (the menu already checks by itself at most once a week, only on open; Enter = later, no nagging) · `pocketdev update off|on` turns the weekly check off/on
+- `pocketdev update` — check for a new version now (the menu already checks by itself in the background at most once a week on open, without freezing; the question appears on the next open; Enter = later, no nagging) · `pocketdev update off|on` turns the weekly check off/on
 - In the repo, before installing: `sh pocketdev.sh`
 
 ## Session (tmux)
 - `dev ~/project` — opens/reattaches to the PocketDev session
-- `Ctrl-a` then `1`–`5` — switch window (agent, editor, files, dev, git)
+- `Ctrl-a` then `1`–`5` — switch window (your preset: full agent/editor/files/dev/git, lean agent/editor/dev, no AI editor/files/dev/git, code only editor/dev — change it in Customize, applies to the next new session)
 - `Ctrl-a` then `|` — split vertically; `-` horizontally
 - `Ctrl-a` then `h/j/k/l` — move between panes
 - `Ctrl-a` then `d` — detach: back to the shell without closing Termux or killing the session (reattach with `dev` or by reopening Termux)

@@ -37,8 +37,9 @@ Your phone, your setup. Installing asks your style first, then
   tools, no AI) or **Vibe code** (OpenCode as the agent, lean kit)
 - **Recommended** — fish + Neovim + ranger, zero extra questions
 - **Customize** — shell **fish or zsh**, files **ranger, yazi, both
-  or none**, editor **Neovim or Vim**, languages **Python, Node,
-  both or none**, plus local Gitea and sshd + wake-lock extras
+  or none**, editor **Neovim or Vim**, tmux session **full, lean,
+  no AI or code only**, languages **Python, Node, both or none**,
+  plus local Gitea and sshd + wake-lock extras
 - **Language** — **English or Português**, asked on first open and
   followed by the whole kit (menu, installer, Doctor, restore,
   uninstall, cheatsheet)
@@ -146,12 +147,15 @@ undone. After installing, the same script lives at
 
 ## ~/update
 
-PocketDev checks for a new version by itself — politely. At most
-**once a week**, only when the menu opens (never on quit, never
-in the background), it asks once: update now, later (a week of
-silence), or skip this version (never mentioned again). Enter
-means later; nothing installs without a deliberate "1", and
-offline is silence. Updating keeps your profile and choices.
+PocketDev checks for a new version by itself — politely, and the
+menu never waits for the network. At most **once a week**, when
+the menu opens, the check runs detached in the background and
+the menu opens instantly; if it finds a new version, the
+question appears on the **next** menu open (never interrupting a
+menu already on screen, never on quit): update now, later (a
+week of silence), or skip this version (never mentioned again).
+Enter means later; nothing installs without a deliberate "1",
+and offline is silence. Updating keeps your profile and choices.
 
 ```sh
 pocketdev update          # check right now, don't wait for the week
@@ -175,7 +179,7 @@ switch.
 
 ```sh
 pocketdev             # central menu (alias: pd) — session, doctor, everything
-dev ~/my-project      # opens the session: agent | editor | files | dev | git
+dev ~/my-project      # opens the session (windows from your preset)
 doctor                # grades your setup and lists what's missing
 ai                    # OpenCode, straight away
 v file.js             # Neovim
@@ -208,6 +212,22 @@ Full shortcuts in `CHEATSHEET.md`.
   issues to the TUR project, not the official Termux forum.
 - Always `git push`. Phones break, get lost and get stolen — it's
   your work machine, not your backup.
+
+## ~/whats-new-v0.6.2
+
+The tmux session is yours to shape now. Customize asks which
+windows `dev` opens: **full** (`agent | editor | files | dev | git`),
+**lean** (`agent | editor | dev`), **no AI**
+(`editor | files | dev | git`) or **code only** (`editor | dev`).
+A fresh install defaults to the preset that matches your style
+(Dev + AI full, Root Dev no AI, Vibe code lean); updating an older
+install keeps the classic five until you pick otherwise. Changing
+the preset applies to the next new session — a running one is
+never rebuilt or killed. The weekly update check also moved to
+the background: opening the menu starts it detached (at most
+once a week) and opens instantly, even on bad network; the
+update question appears on the next menu open. `pocketdev
+update` still checks right now.
 
 ## ~/whats-new-v0.6.1
 

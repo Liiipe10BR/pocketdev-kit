@@ -4,12 +4,12 @@
 - `pocketdev` (ou `pd`) — menu com sessão, doctor, instalar/atualizar, restore, idioma e desinstalar; Enter abre a sessão (antes de instalar, o menu é enxuto: instalar, restore se tiver backup, ajuda, idioma)
 - `pocketdev doctor` · `pocketdev session ~/projeto` · `pocketdev restore` — atalhos diretos, sem menu
 - `pocketdev lang en|pt` — troca o idioma da interface (salvo em `~/.config/pocketdev/language`)
-- `pocketdev update` — checa versão nova agora (o menu já checa sozinho no máximo 1x/semana, só ao abrir; Enter = depois, sem insistência) · `pocketdev update off|on` desliga/liga a checagem semanal
+- `pocketdev update` — checa versão nova agora (o menu já checa sozinho em segundo plano no máximo 1x/semana ao abrir, sem travar; a pergunta aparece na próxima abertura; Enter = depois, sem insistência) · `pocketdev update off|on` desliga/liga a checagem semanal
 - No repo, antes de instalar: `sh pocketdev.sh`
 
 ## Sessão (tmux)
 - `dev ~/projeto` — abre/reconecta na sessão PocketDev
-- `Ctrl-a` depois `1`–`5` — troca de janela (agent, editor, files, dev, git)
+- `Ctrl-a` depois `1`–`5` — troca de janela (as do seu preset: completa agent/editor/files/dev/git, enxuta agent/editor/dev, sem IA editor/files/dev/git, só código editor/dev — muda no Personalizar, vale pra próxima sessão nova)
 - `Ctrl-a` depois `|` — divide a tela na vertical; `-` na horizontal
 - `Ctrl-a` depois `h/j/k/l` — move entre painéis
 - `Ctrl-a` depois `d` — detach: volta pro fish sem fechar o Termux nem matar a sessão (reconecta com `dev` ou reabrindo o Termux)

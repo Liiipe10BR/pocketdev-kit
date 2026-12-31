@@ -1,8 +1,15 @@
 #!/bin/sh
-# PocketDev Session v0.6.1 — one tmux session for coding from your phone.
+# PocketDev Session v0.6.2 — one tmux session for coding from your phone.
 # Language follows ~/.config/pocketdev/language.
-# Windows: agent (OpenCode) | editor | files | dev | git
-# Editor/files follow ~/.config/pocketdev/choices (nvim/vim, ranger/yazi).
+# Windows follow the session preset in ~/.config/pocketdev/choices
+# (session=full|lean|noai|code; no key = full, the classic five):
+#   full  agent | editor | files | dev | git
+#   lean  agent | editor | dev
+#   noai  editor | files | dev | git
+#   code  editor | dev
+# Editor/files follow the same file (nvim/vim, ranger/yazi).
+# Changing the preset applies to the next new session; a running
+# session is never rebuilt or killed.
 # Usage:
 #   pocketdev-session [project-dir] [session-name]
 #   pocketdev-session --bare [project-dir]   # empty windows, start nothing
@@ -52,28 +59,45 @@ fi
 if tmux has-session -t "$SESSION" 2>/dev/null; then
   echo "$(t "Reattaching to tmux session" "Reconectando na sessão tmux") '$SESSION'..."
 else
-  tmux new-session -d -s "$SESSION" -n agent -c "$PROJECT_DIR"
-  tmux new-window -t "$SESSION" -n editor -c "$PROJECT_DIR"
-  tmux new-window -t "$SESSION" -n files -c "$PROJECT_DIR"
-  tmux new-window -t "$SESSION" -n dev -c "$PROJECT_DIR"
-  tmux new-window -t "$SESSION" -n git -c "$PROJECT_DIR"
-
-  # Install choices (default: nvim + ranger).
-  CHOICE_EDITOR="nvim"; CHOICE_FILES="ranger"
+  # Install choices (defaults: full session, nvim + ranger — the
+  # classic five windows, so installs from before presets existed
+  # keep exactly the session they had).
+  CHOICE_EDITOR="nvim"; CHOICE_FILES="ranger"; CHOICE_SESSION="full"
   if [ -r "$HOME/.config/pocketdev/choices" ]; then
     while IFS='=' read -r _k _v; do
       case "$_k" in
         editor) CHOICE_EDITOR="$_v" ;;
         files) CHOICE_FILES="$_v" ;;
+        session) CHOICE_SESSION="$_v" ;;
       esac
     done < "$HOME/.config/pocketdev/choices"
   fi
   case "$CHOICE_FILES" in both) CHOICE_FILES="ranger" ;; esac
+  case "$CHOICE_SESSION" in
+    lean) WINDOWS="agent editor dev" ;;
+    noai) WINDOWS="editor files dev git" ;;
+    code) WINDOWS="editor dev" ;;
+    *) CHOICE_SESSION="full"; WINDOWS="agent editor files dev git" ;;
+  esac
+
+  _first=1; WINDOW_LABEL=""
+  for _w in $WINDOWS; do
+    if [ "$_first" = "1" ]; then
+      tmux new-session -d -s "$SESSION" -n "$_w" -c "$PROJECT_DIR"
+      FIRST_WINDOW="$_w"; _first=0
+    else
+      tmux new-window -t "$SESSION" -n "$_w" -c "$PROJECT_DIR"
+    fi
+    if [ -n "$WINDOW_LABEL" ]; then WINDOW_LABEL="$WINDOW_LABEL | $_w"
+    else WINDOW_LABEL="$_w"; fi
+  done
 
   if [ "$BARE" != "1" ]; then
-    if command -v opencode >/dev/null 2>&1; then
+    case " $WINDOWS " in *" agent "*) _has_agent=1 ;; *) _has_agent=0 ;; esac
+    case " $WINDOWS " in *" files "*) _has_files=1 ;; *) _has_files=0 ;; esac
+    if [ "$_has_agent" = "1" ] && command -v opencode >/dev/null 2>&1; then
       tmux send-keys -t "$SESSION:agent" "opencode" Enter
-    elif command -v opencode1 >/dev/null 2>&1; then
+    elif [ "$_has_agent" = "1" ] && command -v opencode1 >/dev/null 2>&1; then
       tmux send-keys -t "$SESSION:agent" "opencode1" Enter
     fi
     if command -v "$CHOICE_EDITOR" >/dev/null 2>&1; then
@@ -83,7 +107,7 @@ else
     elif command -v vim >/dev/null 2>&1; then
       tmux send-keys -t "$SESSION:editor" "vim ." Enter
     fi
-    if [ "$CHOICE_FILES" != "none" ]; then
+    if [ "$_has_files" = "1" ] && [ "$CHOICE_FILES" != "none" ]; then
       if command -v "$CHOICE_FILES" >/dev/null 2>&1; then
         tmux send-keys -t "$SESSION:files" "$CHOICE_FILES" Enter
       elif command -v ranger >/dev/null 2>&1; then
@@ -94,9 +118,10 @@ else
     fi
   fi
 
-  tmux select-window -t "$SESSION:agent"
-  echo "$(t "Created tmux session" "Sessão tmux criada") '$SESSION' (agent | editor | files | dev | git)"
-  echo "$(t "Switch windows: Ctrl-a then 1-5, or tap the status bar." "Troque de janela: Ctrl-a depois 1-5, ou toque na barra inferior.")"
+  tmux select-window -t "$SESSION:$FIRST_WINDOW"
+  _n=0; for _w in $WINDOWS; do _n=$((_n + 1)); done
+  echo "$(t "Created tmux session" "Sessão tmux criada") '$SESSION' ($WINDOW_LABEL)"
+  echo "$(t "Switch windows: Ctrl-a then 1-$_n, or tap the status bar." "Troque de janela: Ctrl-a depois 1-$_n, ou toque na barra inferior.")"
 fi
 
 if [ -t 1 ]; then

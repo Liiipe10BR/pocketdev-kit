@@ -37,9 +37,9 @@ depois **Recomendado ou Personalizar**:
   enxuto)
 - **Recomendado** — fish + Neovim + ranger, zero pergunta extra
 - **Personalizar** — shell **fish ou zsh**, arquivos **ranger, yazi,
-  os dois ou nenhum**, editor **Neovim ou Vim**, linguagens
-  **Python, Node, as duas ou nenhuma**, mais Gitea local e
-  sshd + wake-lock
+  os dois ou nenhum**, editor **Neovim ou Vim**, sessão tmux
+  **completa, enxuta, sem IA ou só código**, linguagens **Python,
+  Node, as duas ou nenhuma**, mais Gitea local e sshd + wake-lock
 - **Idioma** — **English ou Português**, perguntado na primeira
   abertura e seguido pelo kit inteiro (menu, instalador, Doctor,
   restore, desinstalador, cheatsheet)
@@ -147,13 +147,16 @@ também. Depois de instalar, o mesmo script fica em
 
 ## ~/atualizar
 
-O PocketDev checa versão nova sozinho — com educação. No máximo
-**1 vez por semana**, só ao abrir o menu (nunca ao sair, nunca
-em segundo plano), ele pergunta uma vez: atualizar agora,
-depois (uma semana de silêncio) ou pular esta versão (nunca
-mais mencionada). Enter significa depois; nada se instala sem
-um "1" de propósito, e sem internet é silêncio. Atualizar
-mantém seu perfil e suas escolhas.
+O PocketDev checa versão nova sozinho — com educação, e o menu
+nunca espera a rede. No máximo **1 vez por semana**, ao abrir o
+menu, a checagem roda destacada em segundo plano e o menu abre
+na hora; se ela achar versão nova, a pergunta aparece na
+**próxima** abertura do menu (nunca interrompendo um menu já na
+tela, nunca ao sair): atualizar agora, depois (uma semana de
+silêncio) ou pular esta versão (nunca mais mencionada). Enter
+significa depois; nada se instala sem um "1" de propósito, e
+sem internet é silêncio. Atualizar mantém seu perfil e suas
+escolhas.
 
 ```sh
 pocketdev update          # checa agora, sem esperar a semana
@@ -176,7 +179,7 @@ perfil no menu outra vez — pode manter o mesmo ou trocar.
 
 ```sh
 pocketdev             # menu central (atalho: pd) — sessão, doctor, tudo
-dev ~/meu-projeto     # abre a sessão: agent | editor | files | dev | git
+dev ~/meu-projeto     # abre a sessão (janelas do preset escolhido)
 doctor                # avalia seu setup e lista o que falta
 ai                    # OpenCode direto
 v arquivo.js          # Neovim
@@ -209,6 +212,23 @@ Atalhos completos em `CHEATSHEET.md`.
 - Faça `git push` sempre. Celular quebra, some e é roubado — ele é sua
   máquina de trabalho, não seu backup.
 
+
+## ~/novidades-v0.6.2
+
+A sessão tmux agora tem o seu formato. O Personalizar pergunta
+quais janelas o `dev` abre: **completa**
+(`agent | editor | files | dev | git`), **enxuta**
+(`agent | editor | dev`), **sem IA** (`editor | files | dev | git`)
+ou **só código** (`editor | dev`). Instalação nova já nasce no
+preset do seu estilo (Dev + AI completa, Dev raiz sem IA, Vibe
+code enxuta); atualizar uma instalação antiga mantém as cinco
+clássicas até você escolher outra. Mudar o preset vale pra
+próxima sessão nova — a que está rodando nunca é refeita nem morta.
+A checagem semanal de atualização também foi pro segundo plano:
+abrir o menu dispara ela destacada (no máximo 1 vez por semana)
+e abre na hora, mesmo com rede ruim; a pergunta de atualizar
+aparece na próxima abertura do menu. `pocketdev update` continua
+checando na hora.
 
 ## ~/novidades-v0.6.1
 

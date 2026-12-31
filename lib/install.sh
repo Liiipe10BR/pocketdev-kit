@@ -1,5 +1,5 @@
 #!/bin/sh
-# PocketDev Kit installer v0.6.1 — dev environment for Android/Termux.
+# PocketDev Kit installer v0.6.2 — dev environment for Android/Termux.
 # Safe by default: without --yes it only shows the plan (dry-run).
 # Existing configs get a backup before anything changes.
 # Seguro por padrão: sem --yes só mostra o plano (dry-run).
@@ -17,6 +17,7 @@
 #   Customize by flag (no menu):
 #     --shell fish|zsh  --files ranger|yazi|both|none
 #     --editor nvim|vim --langs both|python|node|none
+#     --session full|lean|noai|code   # tmux windows preset
 #     --lang en|pt      # interface language
 #     --set-shell       # make the chosen shell the Termux default
 #   Extras: --with-gitea (local Gitea) --with-services (sshd + wake-lock)
@@ -28,7 +29,7 @@
 # scored on fish/ranger/Neovim.
 
 set -u
-VERSION="0.6.1"
+VERSION="0.6.2"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 KIT_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)  # este script mora em lib/
 PROFILE=""
@@ -46,6 +47,7 @@ SHELL_CHOICE=""
 FILES_CHOICE=""
 EDITOR_CHOICE=""
 LANGS_CHOICE=""
+SESSION_CHOICE=""
 LANG_FLAG=""
 
 # --- language / idioma ---------------------------------------------------------
@@ -110,6 +112,8 @@ while [ $# -gt 0 ]; do
     --editor=*) EDITOR_CHOICE="${1#--editor=}" ;;
     --langs) shift; LANGS_CHOICE="${1:-}" ;;
     --langs=*) LANGS_CHOICE="${1#--langs=}" ;;
+    --session) shift; SESSION_CHOICE="${1:-}" ;;
+    --session=*) SESSION_CHOICE="${1#--session=}" ;;
     --lang|--language) shift; LANG_FLAG="${1:-}" ;;
     --lang=*|--language=*) LANG_FLAG="${1#*=}" ;;
     -h|--help) sed -n '2,35p' "$0"; exit 0 ;;
@@ -132,14 +136,16 @@ export POCKETDEV_LANG="$UI_LANG"
 
 # Choices from the previous install (atualizar mantém o que a pessoa
 # já escolheu; recomendado numa atualização não desfaz nada).
-CUR_SHELL=""; CUR_FILES=""; CUR_EDITOR=""; CUR_LANGS=""
+CUR_SHELL=""; CUR_FILES=""; CUR_EDITOR=""; CUR_LANGS=""; CUR_SESSION=""; HAD_CHOICES=0
 if [ -r "$HOME/.config/pocketdev/choices" ]; then
+  HAD_CHOICES=1
   while IFS='=' read -r _k _v; do
     case "$_k" in
       shell) CUR_SHELL="$_v" ;;
       files) CUR_FILES="$_v" ;;
       editor) CUR_EDITOR="$_v" ;;
       langs) CUR_LANGS="$_v" ;;
+      session) CUR_SESSION="$_v" ;;
     esac
   done < "$HOME/.config/pocketdev/choices"
 fi
@@ -157,6 +163,22 @@ apply_defaults() {
     else LANGS_CHOICE="none"; fi
   fi
   [ "$WITH_YAZI" = "1" ] && [ "$FILES_CHOICE" = "ranger" ] && FILES_CHOICE="both"
+  if [ -z "$SESSION_CHOICE" ]; then
+    if [ -n "$CUR_SESSION" ]; then SESSION_CHOICE="$CUR_SESSION"
+    elif [ "$HAD_CHOICES" = "1" ]; then
+      # Updating an install from before presets: keep the classic
+      # five windows. Nobody's session changes behind their back;
+      # Customize is where a preset gets picked.
+      SESSION_CHOICE="full"
+    else
+      # Fresh install: the preset that matches the profile.
+      case "$PROFILE" in
+        raiz|full) SESSION_CHOICE="noai" ;;
+        vibe|essential) SESSION_CHOICE="lean" ;;
+        *) SESSION_CHOICE="full" ;;
+      esac
+    fi
+  fi
 }
 
 ask_yes_no() { # question default(s|n) -> 0 if yes; accepts s/y in both languages
@@ -214,7 +236,7 @@ if [ -z "$PROFILE" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
   echo ""
   hdr "$(t "How do you want to install?" "Como você quer instalar?")"
   opt 1 "$(t "Recommended" "Recomendado") — $SHELL_CHOICE, $EDITOR_CHOICE, $FILES_CHOICE, $(t "all set" "tudo pronto")"
-  opt 2 "$(t "Customize" "Personalizar") — $(t "pick shell, files, editor and languages" "escolher shell, arquivos, editor e linguagens")"
+  opt 2 "$(t "Customize" "Personalizar") — $(t "pick shell, files, editor, session and languages" "escolher shell, arquivos, editor, sessão e linguagens")"
   printf "%s%s [1/2]%s (Enter = 1): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF"
   read -r MODE || MODE=""
   case "$MODE" in
@@ -248,6 +270,18 @@ if [ -z "$PROFILE" ] && { [ "$MENU" = "1" ] || [ -t 0 ]; }; then
       printf "%s%s [1/2]%s (Enter = %s): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF" "$_d"; read -r _c || _c=""
       [ -z "$_c" ] && _c="$_d"
       case "$_c" in 1) EDITOR_CHOICE="nvim" ;; 2) EDITOR_CHOICE="vim" ;; *) echo "${C_RED}$(t "Invalid option" "Opção inválida"): $_c${C_OFF}" >&2; exit 2 ;; esac
+
+      case "$SESSION_CHOICE" in full) _d=1 ;; lean) _d=2 ;; noai) _d=3 ;; *) _d=4 ;; esac
+      echo ""
+      hdr "$(t "tmux session (the dev windows):" "Sessão tmux (as janelas do dev):")"
+      opt 1 "$(t "full" "completa")  — agent | editor | files | dev | git"
+      opt 2 "$(t "lean" "enxuta")    — agent | editor | dev"
+      opt 3 "$(t "no AI" "sem IA")    — editor | files | dev | git"
+      opt 4 "$(t "code only" "só código") — editor | dev"
+      echo "  $(t "(applies to the next new session; a running one is left alone)" "(vale pra próxima sessão nova; a que está rodando fica como está)")"
+      printf "%s%s [1-4]%s (Enter = %s): " "$C_BOLD" "$(t "Choose" "Escolha")" "$C_OFF" "$_d"; read -r _c || _c=""
+      [ -z "$_c" ] && _c="$_d"
+      case "$_c" in 1) SESSION_CHOICE="full" ;; 2) SESSION_CHOICE="lean" ;; 3) SESSION_CHOICE="noai" ;; 4) SESSION_CHOICE="code" ;; *) echo "${C_RED}$(t "Invalid option" "Opção inválida"): $_c${C_OFF}" >&2; exit 2 ;; esac
 
       case "$LANGS_CHOICE" in both) _d=1 ;; python) _d=2 ;; node) _d=3 ;; *) _d=4 ;; esac
       echo ""
@@ -286,6 +320,7 @@ case "$SHELL_CHOICE" in fish|zsh) ;; *) echo "$(t "Invalid shell" "Shell inváli
 case "$FILES_CHOICE" in ranger|yazi|both|none) ;; *) echo "$(t "Invalid files" "Arquivos inválido"): $FILES_CHOICE (ranger, yazi, both $(t "or" "ou") none)" >&2; exit 2 ;; esac
 case "$EDITOR_CHOICE" in nvim|vim) ;; *) echo "$(t "Invalid editor" "Editor inválido"): $EDITOR_CHOICE (nvim $(t "or" "ou") vim)" >&2; exit 2 ;; esac
 case "$LANGS_CHOICE" in both|python|node|none) ;; *) echo "$(t "Invalid languages" "Linguagens inválido"): $LANGS_CHOICE (both, python, node $(t "or" "ou") none)" >&2; exit 2 ;; esac
+case "$SESSION_CHOICE" in full|lean|noai|code) ;; *) echo "$(t "Invalid session" "Sessão inválida"): $SESSION_CHOICE (full, lean, noai $(t "or" "ou") code)" >&2; exit 2 ;; esac
 
 case "$PROFILE" in
   ai) PROFILE_NAME="Dev + AI" ;;
@@ -327,7 +362,15 @@ esac
 
 echo ""
 hdr "PocketDev Kit v$VERSION — $(t "profile" "perfil"): $PROFILE_NAME"
+case "$SESSION_CHOICE" in
+  lean) SESSION_NAME="$(t "lean" "enxuta") (agent | editor | dev)" ;;
+  noai) SESSION_NAME="$(t "no AI" "sem IA") (editor | files | dev | git)" ;;
+  code) SESSION_NAME="$(t "code only" "só código") (editor | dev)" ;;
+  *) SESSION_NAME="$(t "full" "completa") (agent | editor | files | dev | git)" ;;
+esac
+
 echo "Shell: $SHELL_CHOICE$([ "$SET_SHELL" = "1" ] && echo " $(t "(becomes the Termux default)" "(vira o padrão do Termux)")") · $(t "Files" "Arquivos"): $FILES_NAME · Editor: $EDITOR_CHOICE · $(t "Languages" "Linguagens"): $LANGS_NAME"
+echo "$(t "Session" "Sessão"): $SESSION_NAME"
 echo "${C_DIM}$(t "Packages" "Pacotes"): $PKGS${C_OFF}"
 [ "$WITH_OPENCODE" = "1" ] && echo "$(t "Plus: OpenCode via the Hope2333/opencode-termux installer (64-bit only)" "Mais: OpenCode via instalador do Hope2333/opencode-termux (só 64-bit)")"
 echo "Configs: $SHELL_CHOICE, tmux (usr/etc), $EDITOR_CHOICE$([ "$FILES_CHOICE" != "none" ] && echo ", $FILES_NAME"), fastfetch, htop, termux.properties, motd ($(t "only" "só") \"Welcome to Termux!\") ($(t "with backup" "com backup"))"
@@ -343,7 +386,7 @@ fi
 
 if [ "$YES" != "1" ]; then
   echo "${C_YELLOW}$(t "Dry-run: nothing was installed or changed." "Dry-run: nada foi instalado nem alterado.")${C_OFF}"
-  echo "$(t "To install" "Pra instalar"): sh lib/install.sh --yes --profile $PROFILE --shell $SHELL_CHOICE --files $FILES_CHOICE --editor $EDITOR_CHOICE --langs $LANGS_CHOICE --lang $UI_LANG"
+  echo "$(t "To install" "Pra instalar"): sh lib/install.sh --yes --profile $PROFILE --shell $SHELL_CHOICE --files $FILES_CHOICE --editor $EDITOR_CHOICE --langs $LANGS_CHOICE --session $SESSION_CHOICE --lang $UI_LANG"
   exit 0
 fi
 
@@ -732,6 +775,7 @@ printf '%s\n' "$UI_LANG" > "$HOME/.config/pocketdev/language"
   printf 'files=%s\n' "$FILES_CHOICE"
   printf 'editor=%s\n' "$EDITOR_CHOICE"
   printf 'langs=%s\n' "$LANGS_CHOICE"
+  printf 'session=%s\n' "$SESSION_CHOICE"
 } > "$HOME/.config/pocketdev/choices"
 
 if [ "$PROFILE" = "full" ] || [ "$PROFILE" = "ai" ]; then

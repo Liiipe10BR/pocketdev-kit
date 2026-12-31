@@ -4,6 +4,58 @@
 Regra da casa: sem entrada aqui, sem release. / House rule: no entry
 here, no release.
 
+## v0.6.2 — 2026-12-31
+
+🇺🇸 The tmux session is yours to shape now. Until here `dev`
+always opened the same five windows — including an empty `agent`
+window for Root Dev, who picked no AI on purpose. Customize now
+asks which windows the session opens: **full**
+(`agent | editor | files | dev | git`, the classic), **lean**
+(`agent | editor | dev`), **no AI** (`editor | files | dev | git`)
+or **code only** (`editor | dev`). The choice is saved in
+`~/.config/pocketdev/choices` (`session=...`, also `--session` by
+flag), the summary line names it, the Doctor lists it, and the
+central menu shows the windows you actually have. A fresh install
+defaults to the preset that matches the style (Dev + AI full,
+Root Dev no AI, Vibe code lean); updating an install from before
+presets keeps the classic five — nobody's session changes behind
+their back. Changing the preset applies to the next new session:
+a running session is never rebuilt or killed. And the weekly
+update check moved to the background: until here, once a week,
+opening the menu could freeze for up to 3 seconds waiting on
+the network — exactly on the weak phone with bad network. Now
+opening the menu starts the check detached (at most once a
+week) and opens instantly; the result is saved and the update
+now / later / skip question appears on the next menu open,
+never interrupting a menu already on screen. Offline is still
+silence (it retries the next day), and `pocketdev update` still
+checks right now, in the foreground.
+
+🇧🇷 A sessão tmux agora tem o seu formato. Até aqui o `dev` sempre
+abria as mesmas cinco janelas — incluindo uma janela `agent`
+vazia pro Dev raiz, que escolheu não ter IA de propósito. O
+Personalizar agora pergunta quais janelas a sessão abre:
+**completa** (`agent | editor | files | dev | git`, a clássica),
+**enxuta** (`agent | editor | dev`), **sem IA**
+(`editor | files | dev | git`) ou **só código** (`editor | dev`).
+A escolha fica salva em `~/.config/pocketdev/choices`
+(`session=...`, também `--session` por flag), a linha de resumo
+cita ela, o Doctor lista ela e o menu central mostra as janelas
+que você realmente tem. Instalação nova já nasce no preset do
+estilo (Dev + AI completa, Dev raiz sem IA, Vibe code enxuta);
+atualizar uma instalação de antes dos presets mantém as cinco
+clássicas — a sessão de ninguém muda pelas costas. Mudar o preset
+vale pra próxima sessão nova: sessão rodando nunca é refeita nem
+morta. E a checagem semanal de atualização foi pro segundo
+plano: até aqui, 1 vez por semana, abrir o menu podia travar até
+3 segundos esperando a rede — justamente no celular fraco com
+rede ruim. Agora abrir o menu dispara a checagem destacada (no
+máximo 1 vez por semana) e abre na hora; o resultado fica
+gravado e a pergunta atualizar/depois/pular aparece na próxima
+abertura do menu, nunca interrompendo um menu já na tela. Sem
+internet continua silêncio (tenta de novo no dia seguinte), e
+`pocketdev update` continua checando na hora, na frente.
+
 ## v0.6.1 — 2026-12-31
 
 🇺🇸 Yazi ships a real kit config now, like ranger always did.

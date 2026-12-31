@@ -1,6 +1,6 @@
 #!/bin/sh
-# PocketDev — central menu of the PocketDev Kit v0.6.1.
-# PocketDev — menu central do PocketDev Kit v0.6.1.
+# PocketDev — central menu of the PocketDev Kit v0.6.2.
+# PocketDev — menu central do PocketDev Kit v0.6.2.
 #
 # One command for everything, without merging the code into one giant
 # script: this menu only calls the existing scripts (install, doctor,
@@ -22,12 +22,17 @@
 #   pocketdev update                # check for a new version now
 #   pocketdev update off|on         # weekly update check on/off
 #
-# Update check, deliberately un-Windows: at most once a week, only
-# when the menu opens (never on quit, never in the background,
-# never before session/doctor), Enter means "later", "later"
+# Update check, deliberately un-Windows: at most once a week, and
+# the menu never waits for the network. When the weekly check is
+# due, opening the menu starts it detached in the background and
+# opens instantly; the result is saved, and the question (update
+# now / later / skip this version) appears on the NEXT menu open,
+# never interrupting a menu already on screen, never on quit,
+# never before session/doctor. Enter means "later", "later"
 # silences it for a week, a skipped version is never mentioned
 # again, and nothing installs without an explicit "1". Offline is
 # silence. POCKETDEV_NO_UPDATE_CHECK=1 turns it off for one run.
+# pocketdev update still checks right now, in the foreground.
 #
 # Where it looks for each tool, in this order:
 #   1. in lib/ next to it (repo mode: lib/install.sh, lib/doctor.sh, ...)
@@ -39,7 +44,7 @@
 # install/update).
 
 set -u
-VERSION="0.6.1"
+VERSION="0.6.2"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CONFIG_DIR="$HOME/.config/pocketdev"
 LANG_FILE="$CONFIG_DIR/language"
@@ -567,35 +572,17 @@ fetch_latest_version() {
   printf '%s\n' "$_raw"
 }
 
-# check_for_update MANUAL(0|1)
+# check_for_update — the manual path (pocketdev update), in the
+# foreground, right now:
 #   0 = a newer version is available (UPD_LATEST)
-#   1 = up to date · 2 = could not check · 3 = quiet by design
-# Automatic checks run at most once a week and say nothing at
-# all when they cannot reach GitHub. A failed check retries the
-# next day (silently); a successful one waits a week.
+#   1 = up to date · 2 = could not check
 check_for_update() {
   load_update_state
   _now=$(now_epoch)
-  if [ "$1" != "1" ]; then
-    [ -n "${POCKETDEV_NO_UPDATE_CHECK:-}" ] && return 3
-    [ "$UPD_ENABLED" = "1" ] || return 3
-    [ "$_now" -lt "$UPD_NEXT" ] && return 3
-    [ "$_now" -lt "$UPD_SNOOZE" ] && return 3
-  fi
-  _latest=$(fetch_latest_version) || {
-    if [ "$1" != "1" ]; then
-      UPD_NEXT=$((_now + DAY_SECONDS))
-      save_update_state
-    fi
-    return 2
-  }
+  _latest=$(fetch_latest_version) || return 2
   UPD_LATEST="$_latest"
   UPD_NEXT=$((_now + WEEK_SECONDS))
   if version_newer "$UPD_LATEST" "$VERSION"; then
-    if [ "$1" != "1" ] && [ "$UPD_LATEST" = "$UPD_SKIPPED" ]; then
-      save_update_state
-      return 3
-    fi
     # Silence first, question second: whatever happens next
     # (later, skip, update, Ctrl-C, dead battery), this version
     # is not mentioned again for a week.
@@ -606,6 +593,39 @@ check_for_update() {
   UPD_SNOOZE=0
   save_update_state
   return 1
+}
+
+# The background worker: fetch once, save what was seen, say
+# nothing. It reloads the state before writing, so a skip, a
+# snooze or an "off" chosen while it was fetching is preserved.
+# If Android kills it mid-fetch, nothing is corrupted — the
+# claim written before spawning just retries tomorrow.
+background_check() {
+  _latest=$(fetch_latest_version) || return 0
+  load_update_state
+  [ "$UPD_ENABLED" = "1" ] || return 0
+  UPD_LATEST="$_latest"
+  UPD_NEXT=$(($(now_epoch) + WEEK_SECONDS))
+  # Up to date: any old snooze was about an older version.
+  version_newer "$UPD_LATEST" "$VERSION" || UPD_SNOOZE=0
+  save_update_state
+}
+
+# Start the weekly check detached, if it is due. The slot is
+# claimed (next_check = tomorrow) before spawning, so two menus
+# opening at once never fetch twice, and a worker that dies or
+# finds no network retries the next day, silently.
+maybe_start_background_check() {
+  [ -n "${POCKETDEV_NO_UPDATE_CHECK:-}" ] && return 0
+  load_update_state
+  [ "$UPD_ENABLED" = "1" ] || return 0
+  _now=$(now_epoch)
+  [ "$_now" -lt "$UPD_NEXT" ] && return 0
+  UPD_NEXT=$((_now + DAY_SECONDS))
+  save_update_state || return 0
+  # HUP-proof: quitting the menu (or closing its terminal) must
+  # not kill the check halfway; it finishes and saves quietly.
+  ( trap '' HUP; background_check ) </dev/null >/dev/null 2>&1 &
 }
 
 # Apply the update the person just approved with "1". A git clone
@@ -747,18 +767,34 @@ prompt_update() {
 }
 
 # Automatic path: only when the menu opens, only for an installed
-# kit, only on a real terminal. The notice stays on screen above
-# the menu instead of being cleared away.
+# kit, only on a real terminal — and the menu never waits for the
+# network. If a previous background check already saved a newer
+# version, the question is asked now, from the cache, with no
+# fetch. Then, if the weekly check is due, it starts detached
+# for next time. The notice stays on screen above the menu
+# instead of being cleared away.
 maybe_prompt_update() {
   [ -t 0 ] && [ -t 1 ] || return 0
   is_installed || return 0
-  check_for_update 0
-  [ $? -eq 0 ] || return 0
-  UPD_FROM_MENU=1
-  clear_screen
-  prompt_update
-  UPD_FROM_MENU=0
-  _keep_screen=1
+  [ -n "${POCKETDEV_NO_UPDATE_CHECK:-}" ] && return 0
+  load_update_state
+  _now=$(now_epoch)
+  if [ "$UPD_ENABLED" = "1" ] && [ -n "$UPD_LATEST" ] \
+     && [ "$UPD_LATEST" != "$UPD_SKIPPED" ] \
+     && [ "$_now" -ge "$UPD_SNOOZE" ] \
+     && version_newer "$UPD_LATEST" "$VERSION"; then
+    # Silence first, question second: whatever happens next
+    # (later, skip, update, Ctrl-C, dead battery), this version
+    # is not mentioned again for a week.
+    UPD_SNOOZE=$((_now + WEEK_SECONDS))
+    save_update_state
+    UPD_FROM_MENU=1
+    clear_screen
+    prompt_update
+    UPD_FROM_MENU=0
+    _keep_screen=1
+  fi
+  maybe_start_background_check
 }
 
 do_update_command() {
@@ -776,12 +812,12 @@ do_update_command() {
       UPD_ENABLED=1
       UPD_NEXT=0
       save_update_state
-      echo "$(t "Weekly update check on (at most once a week, only when the menu opens)." \
-                "Checagem semanal de atualização ligada (no máximo 1 vez por semana, só ao abrir o menu).")"
+      echo "$(t "Weekly update check on (background, at most once a week when the menu opens; the question appears on the next open)." \
+                "Checagem semanal de atualização ligada (em segundo plano, no máximo 1 vez por semana ao abrir o menu; a pergunta aparece na próxima abertura).")"
       return 0
       ;;
     "")
-      check_for_update 1
+      check_for_update
       _st=$?
       case "$_st" in
         0)
@@ -850,7 +886,7 @@ do_help() {
     cat <<'EOF'
 PocketDev — atalhos do dia a dia
   pocketdev (ou pd)    menu central (este)
-  dev [pasta]          sessão tmux: agent | editor | files | dev | git
+  dev [pasta]          sessão tmux (janelas do preset escolhido)
   doctor               diagnóstico do setup
   pocketdev lang       trocar o idioma (en/pt)
   pd-restore           voltar configs de um backup
@@ -860,7 +896,7 @@ EOF
     cat <<'EOF'
 PocketDev — everyday shortcuts
   pocketdev (or pd)    central menu (this one)
-  dev [folder]         tmux session: agent | editor | files | dev | git
+  dev [folder]         tmux session (windows from your preset)
   doctor               setup diagnostic
   pocketdev lang       change the language (en/pt)
   pd-restore           restore configs from a backup
@@ -962,8 +998,20 @@ while :; do
 
   if is_installed; then
     if session_active; then
-      SESSION_LABEL=$(t "Continue the tmux session (agent|editor|files|dev|git)" \
-                        "Continuar a sessão tmux (agent|editor|files|dev|git)")
+      _sess_preset=""
+      if [ -r "$CONFIG_DIR/choices" ]; then
+        while IFS='=' read -r _k _v; do
+          [ "$_k" = "session" ] && _sess_preset="$_v"
+        done < "$CONFIG_DIR/choices"
+      fi
+      case "$_sess_preset" in
+        lean) _sess_windows="agent|editor|dev" ;;
+        noai) _sess_windows="editor|files|dev|git" ;;
+        code) _sess_windows="editor|dev" ;;
+        *) _sess_windows="agent|editor|files|dev|git" ;;
+      esac
+      SESSION_LABEL=$(t "Continue the tmux session ($_sess_windows)" \
+                        "Continuar a sessão tmux ($_sess_windows)")
     else
       SESSION_LABEL="$(t "Start the tmux session in" "Iniciar a sessão tmux em") $(short_path)"
     fi
